@@ -569,7 +569,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v36'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v37'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -1635,14 +1635,17 @@ function voiceListen(){
     const ctl=vCtl=LDVoice.listen(t=>{heard=t;const h=$('#vHeard');if(h){h.textContent='“'+t+'”';h.classList.add('live')}});
     $('#vStop').onclick=()=>ctl.stop();
     $('#vCancel').onclick=()=>closeSheet();
-    ctl.result.then(text=>{if(vCtl!==ctl)return;vCtl=null;voiceHandle(text||heard)})
+    ctl.result.then(text=>{if(vCtl!==ctl)return;vCtl=null;
+      let list=Array.isArray(text)?text.map(t=>String(t||'').trim()).filter(Boolean):(text?[String(text).trim()].filter(Boolean):[]);
+      if(!list.length&&heard)list=[heard];
+      voiceHandle(list)})
       .catch(err=>{if(vCtl!==ctl)return;vCtl=null;voiceMiss('',err&&err.code||'error')});
   });
 }
 function voiceOpts(){const m=medNames();suppList().forEach(n=>{if(!m.some(x=>suppKey(x)===suppKey(n)))m.push(n)});return {unit:P.unit,meds:m}}
 function voiceHandle(text){
-  const r=parseVoice(text,Date.now(),voiceOpts());
-  if(!r.kind)return voiceMiss(text,r.reason);
+  const r=interpretVoice(text,Date.now(),voiceOpts());
+  if(!r||!r.kind)return voiceMiss((r&&r.heard)||'',(r&&r.reason)||'unknown');
   voiceConfirm(r);
 }
 function voiceMiss(heard,reason){
