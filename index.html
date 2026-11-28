@@ -530,6 +530,7 @@ body.night .goal[data-k=stool] .goalDot.on{background:#A48462}
       <div class="row" style="flex-wrap:wrap" id="settingsBtns"></div>
       <div class="legal" id="legalRow"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of Use</a> · <a href="mailto:hello@getbabyway.com">Contact us</a> · <button class="link" id="feedbackBtn">Send feedback</button><span id="delWrap"> · <button class="link" id="delAcct">Delete my account</button></span></div>
     </div>
+    <div class="muted" id="webVer" style="text-align:center;margin:0 0 8px;font-size:0.7059rem"></div>
   </section>
 </div>
 
@@ -568,7 +569,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v35'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v36'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -602,6 +603,7 @@ a11yPass();
 
 const DEMO_KEY='littledays.v2.demo', PREF_KEY='littledays.prefs', MODE_KEY='littledays.mode', QUEUE_KEY='littledays.queue', BABY_KEY='littledays.baby';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$('#webVer').textContent='Version '+WEB_VERSION;
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
 const COLORS=['#FFD9C4','#BFDDF5','#C6EBDD','#DCD3F5','#FFF0BF','#F8D3E3'];
 const BW_IMG='<img src="icons/icon-192.png" alt="">';
@@ -2253,6 +2255,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl||reloading)return;reloading=true;applyUpdate()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const chk=()=>reg.update().catch(()=>{});
+    chk(); // home-screen launches often miss the check that register() just did
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
     setInterval(chk,30*60*1000);window.__swCheck=chk;
   }).catch(()=>{});
