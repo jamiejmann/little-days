@@ -119,13 +119,13 @@ let fails = 0, passes = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FA
   ok(fresh.doses === 0, 'new demo supplements carry no dose (Vitamin D keeps the sample family\'s "1 drop" from before)');
 
   // voice (voice-mic): a fake Web Speech API says the phrase; the confirm sheet should be a supplement entry
-  const FAKE = `window.__say='';class FakeSR{start(){const t=window.__say;setTimeout(()=>{this.onresult&&this.onresult({results:[[{transcript:t}]]});setTimeout(()=>this.onend&&this.onend(),150)},200)}stop(){setTimeout(()=>this.onend&&this.onend(),50)}abort(){this.onend&&this.onend()}}window.webkitSpeechRecognition=FakeSR;window.SpeechRecognition=FakeSR;`;
+  const FAKE = `window.__say='';window.__alts=null;class FakeSR{start(){const alts=(window.__alts&&window.__alts.length)?window.__alts:[window.__say];setTimeout(()=>{this.onresult&&this.onresult({results:[alts.map(t=>({transcript:t}))]});setTimeout(()=>this.onend&&this.onend(),150)},200)}stop(){setTimeout(()=>this.onend&&this.onend(),50)}abort(){this.onend&&this.onend()}}window.webkitSpeechRecognition=FakeSR;window.SpeechRecognition=FakeSR;`;
   const vc = await b.newContext({ viewport: { width: 390, height: 844 } }); await vc.addInitScript(FAKE); const vp = await vc.newPage(); vp.on('pageerror', (e) => errs.push('voice: ' + e.message));
   await vp.goto(URL); await vp.evaluate(() => localStorage.clear()); await vp.reload(); await vp.click('#tryDemo'); await vp.waitForSelector('#app:not(.hidden)'); await vp.waitForTimeout(400);
   const hasMic = await vp.$('#micBtn');
   if (!hasMic || !(await vp.isVisible('#micBtn'))) console.log('SKIP voice checks (no mic button on this branch)');
   else {
-    const say = async (t) => { await vp.evaluate((t) => { window.__say = t; }, t); await vp.click('#micBtn'); await vp.waitForSelector('#vSave:visible', { timeout: 8000 }); };
+    const say = async (t) => { await vp.evaluate((t) => { window.__say = t; window.__alts = null; }, t); await vp.click('#micBtn'); await vp.waitForSelector('#vSave:visible', { timeout: 8000 }); };
     const lastE = () => vp.evaluate(() => { const e = window.__littledays.data.entries; return e[e.length - 1]; });
     await say('gave iron in her bottle');
     ok(/Supplement/.test(await vp.textContent('#sheet h2')) && await vp.inputValue('#vMName') === 'Iron', 'voice: "gave iron in her bottle" opens a supplement confirm for Iron');
@@ -138,6 +138,21 @@ let fails = 0, passes = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FA
     ok(le.details.supp === true && le.details.name === 'Vitamin D', 'voice: Vitamin D saved as a supplement');
     await say('gave tylenol');
     ok(/Medicine/.test(await vp.textContent('#sheet h2')) && !(await vp.$('[data-vhow]')), 'voice: Tylenol stays a plain medicine');
+    await vp.click('#vNo'); await vp.waitForTimeout(250);
+    const beforeNap = await vp.evaluate(() => window.__littledays.data.entries.length);
+    await say('map for 45 minutes');
+    ok(/Sleep/.test(await vp.textContent('#sheet h2')) && /map for 45 minutes/i.test(await vp.textContent('#sheet')), 'voice: "map for 45 minutes" opens a sleep confirm quoting what was heard');
+    const span = await vp.evaluate(() => (new Date(document.querySelector('#vE').value).getTime() - new Date(document.querySelector('#vT').value).getTime()) / 60000);
+    ok(span === 45, 'voice: the sleep confirm is 45 minutes (' + span + ')');
+    await vp.click('#vNo'); await vp.waitForTimeout(250);
+    ok(await vp.evaluate(() => window.__littledays.data.entries.length) === beforeNap, 'voice: nothing is saved until Save');
+    await say('gave vitamin dee');
+    ok(/Supplement/.test(await vp.textContent('#sheet h2')) && await vp.inputValue('#vMName') === 'Vitamin D', 'voice: "gave vitamin dee" confirms Vitamin D');
+    await vp.click('#vNo'); await vp.waitForTimeout(250);
+    await vp.evaluate(() => { window.__alts = ['blah blah blah', 'wet diaper']; window.__say = 'blah blah blah'; });
+    await vp.click('#micBtn'); await vp.waitForSelector('#vSave:visible', { timeout: 8000 });
+    ok(/Diaper/.test(await vp.textContent('#sheet h2')), 'voice: a later alternative is used when the first does not parse');
+    await vp.click('#vNo'); await vp.waitForTimeout(200);
   }
   await vc.close();
 

@@ -1,7 +1,10 @@
 /* Babyway voice logging.
    1) parseVoice(text, now, opts): plain local rules that turn a short phrase into a draft entry.
-      No AI, no network. The draft is always shown in a confirm sheet before anything is saved.
-   2) LDVoice: speech-to-text.
+      No AI, no network. Common speech-recognition mishearings are rewritten first ("map" -> "nap"),
+      whole words only, and only when that word means one thing in a baby log.
+   2) interpretVoice(transcripts, now, opts): tries each recognizer alternative, in order, and keeps
+      the first one that parses. The draft is always shown in a confirm sheet before anything is saved.
+   3) LDVoice: speech-to-text. Asks the recognizer for up to 5 alternatives.
       iPhone app: Apple's speech recognizer through @capgo/capacitor-speech-recognition, on-device only
       (requiresOnDeviceRecognition). If this phone can't do it on the device, voice is not offered.
       Browser/PWA: the Web Speech API when the browser has it (on-device when the browser supports that);
@@ -32,21 +35,86 @@
     }
     return out.join(' ');
   }
+  /* Mishearings. The string is already lowercased. Swaps are whole words.
+     "for" and "to"/"too" become 4 and 2 only beside a unit, or "to"/"too" before am/pm
+     ("at to pm" -> "at 2 pm"). "nap for 45 minutes" is left alone. */
+  const WORD_FIX = {
+    fad: 'fed',
+    model: 'bottle', models: 'bottles', battle: 'bottle', battles: 'bottles',
+    brest: 'breast', brestfed: 'breastfed', brestfeed: 'breastfeed', brestfeeding: 'breastfeeding',
+    dyper: 'diaper', dypers: 'diapers', diper: 'diaper', dipers: 'diapers', viper: 'diaper', vipers: 'diapers',
+    wit: 'wet', poob: 'poop', pupe: 'poop', pea: 'pee',
+    dirtie: 'dirty', dirdy: 'dirty', dertie: 'dirty', bof: 'both',
+    former: 'formula', formulas: 'formula',
+    bump: 'pump', bumps: 'pumps', bumped: 'pumped', bumping: 'pumping',
+    ion: 'iron', spitup: 'spit up', aunces: 'ounces',
+  };
+  const NAP_RE = 'mapped|mapping|maps|map|nabbed|nabbing|nabs|nab|knapped|knapping|knaps|knap|snapped|snapping|snaps|snap';
+  const SLEEP_RE = 'slipping|slipped|slips|slip|sleet';
+  const NUMISH = 'zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety|hundred|an?|for|to|too|of|\\d+(?:\\.\\d+)?';
+  function toNap(w) {
+    if (/(?:pped|bbed)$/.test(w)) return 'napped';
+    if (/(?:pping|bbing)$/.test(w)) return 'napping';
+    if (/s$/.test(w)) return 'naps';
+    return 'nap';
+  }
+  function toSleepWord(w) { return w === 'slipped' ? 'slept' : w === 'slipping' ? 'sleeping' : 'sleep'; }
+  // A near-miss counts when a length follows, it's "down for a …", or the phrase is basically just that word.
+  function swapLogged(s, re, fn) {
+    const ahead = '(?= (?:for |about |around )?(?:\\d+(?:\\.\\d+)?|an?|half|minutes?|mins?|min|hours?|hrs?)\\b)';
+    s = s.replace(new RegExp(' (' + re + ')' + ahead, 'g'), (m, w) => ' ' + fn(w));
+    s = s.replace(new RegExp(' down for (?:a |an )?(' + re + ')(?= )', 'g'), (m, w) => m.replace(w, fn(w)));
+    s = s.replace(new RegExp('^(?: (?:a|an|the|her|his|she|he|baby|just|is|was|short|long|good|little|quick|brief))? (' + re + ') $'), (m, w) => m.replace(w, fn(w)));
+    return s;
+  }
+  function normalizeHeard(s) {
+    s = ' ' + String(s || '').replace(/\s+/g, ' ').trim() + ' ';
+    s = s.replace(/ vitamins dee /g, ' vitamin d ').replace(/ vitamin dee /g, ' vitamin d ').replace(/ vitamins d /g, ' vitamin d ');
+    s = s.replace(/ die per /g, ' diaper ').replace(/ pee ?pee /g, ' pee ');
+    s = s.replace(/ em el /g, ' ml ').replace(/ m l /g, ' ml ');
+    s = s.replace(/ pro biotics /g, ' probiotics ').replace(/ pro biotic /g, ' probiotic ');
+    s = s.replace(/ (gave|give|giving|had|has|take|taking|took) eye on /g, ' $1 iron ').replace(/ eye on (drop|drops|dose|supplement) /g, ' iron $1 ');
+    s = s.replace(/ (on the |the )let(?= ) /g, ' $1left ').replace(/ let side /g, ' left side ');
+    s = s.replace(/ (on the |the )(write|rite)(?= ) /g, ' $1right ').replace(/ (write|rite|ride) (side|breast|boob) /g, ' right $2 ');
+    s = s.replace(/ breath (milk|fed|feed|feeding) /g, ' breast $1 ').replace(/ on the breath /g, ' on the breast ');
+    s = s.replace(/ breath(fed|feed|feeding) /g, ' breast$1 ');
+    s = s.replace(/ split up /g, ' spit up ').replace(/ boat sides /g, ' both sides ');
+    s = s.replace(/[a-z]+/g, (w) => (Object.prototype.hasOwnProperty.call(WORD_FIX, w) ? WORD_FIX[w] : w));
+    s = swapLogged(s, NAP_RE, toNap);
+    s = swapLogged(s, SLEEP_RE, toSleepWord);
+    s = swapLogged(s, 'nursery', () => 'nursing');
+    s = swapLogged(s, 'versed', () => 'nursed');
+    s = s.replace(/ (?<!swimming )pools?(?= ) /g, ' poop ');
+    const diaperTalk = / (changed|diaper|diapers|nappy|nappies|pee|poop|poopy|poo|wet|dirty) /.test(s);
+    const feedCue = / (oz|ounce|ounces|formula|milk|fed|feed|feeding|bottle) /.test(s);
+    if (!diaperTalk || feedCue) s = s.replace(/ bottoms(?= ) /g, ' bottles ').replace(/ bottom(?= ) /g, ' bottle ');
+    s = s.replace(/ (what|went) (diaper|diapers|nappy|nappies) /g, ' wet $2 ');
+    s = s.replace(/ (bed|feet)(?= (?:for |of )?(?:\d+(?:\.\d+)? )?(?:oz|ounces?|ml|mls|mils?|milliliters?|millilitres?|minutes?|mins?|min) )/g, (m, w, offset, str) => {
+      if (/ (?:to|in) $/.test(str.slice(0, offset + 1))) return m;
+      return w === 'feet' ? ' feed' : ' fed';
+    });
+    s = s.replace(new RegExp(' (' + NUMISH + ') (owns|outs) ', 'g'), ' $1 ounces ');
+    s = s.replace(/ p /g, ' pee ');
+    return s.replace(/\s+/g, ' ');
+  }
   function clean(text) {
     let s = ' ' + String(text || '').toLowerCase().replace(/[’‘]/g, "'").replace(/½/g, ' 1/2') + ' ';
     s = s.replace(/\bp\.?\s?m\.?(?=[\s,!?]|$)/g, 'pm').replace(/\ba\.?\s?m\.?(?=[\s,!?]|$)/g, 'am');
     s = s.replace(/(\d)\s*(am|pm)\b/g, '$1 $2');
     s = s.replace(/\boz\./g, 'oz').replace(/o'clock/g, 'oclock');
     s = s.replace(/[^a-z0-9:.\/' ]+/g, ' ').replace(/(\D)\.|\.(\D)/g, '$1 $2').replace(/\.$/, '');
-    s = s.replace(/\s+/g, ' ');
+    s = normalizeHeard(s);
     s = numify(s.trim());
     s = ' ' + s + ' ';
     s = s.replace(/ (\d+) and a half /g, (m, n) => ' ' + (+n + 0.5) + ' ').replace(/ (\d+) 1\/2 /g, (m, n) => ' ' + (+n + 0.5) + ' ');
     s = s.replace(/ (an?|1) hour and a half /g, ' 1.5 hours ').replace(/ (an?|1) and a half hours? /g, ' 1.5 hours ');
     s = s.replace(/ half an? hour /g, ' 30 minutes ').replace(/ (a|an) hour /g, ' 1 hour ').replace(/ (an?|1) hour and (\d+) min(ute)?s? /g, ' 1 hour $2 minutes ');
     s = s.replace(/ a half (oz|ounces?) /g, ' 0.5 oz ').replace(/ half an? (oz|ounce) /g, ' 0.5 oz ');
-    // homophones right before a unit: "for ounces", "to ounces"
-    s = s.replace(/ (for) (oz|ounces?) /g, ' 4 $2 ').replace(/ (to|too) (oz|ounces?) /g, ' 2 $2 ');
+    // "for"/"to"/"too" are numbers only next to a unit. "to"/"too" before am/pm is a clock ("at to pm").
+    const U = '(oz|ounces?|ml|mls|mils?|milliliters?|millilitres?)';
+    s = s.replace(new RegExp(' for ' + U + ' ', 'g'), ' 4 $1 ');
+    s = s.replace(new RegExp(' (?:to|too) ' + U + ' ', 'g'), ' 2 $1 ');
+    s = s.replace(/ (at |around |about )?(?:to|too) (am|pm) /g, (m, prep, mer) => ' ' + (prep || '') + '2 ' + mer + ' ');
     s = s.replace(/ (an?|1) (drop) /g, ' 1 drop ');
     return s.replace(/\s+/g, ' ');
   }
@@ -172,7 +240,7 @@
     wake: / (woke|wake|waking|awake|got up|up from|end(ed)? (the |her |his )?(sleep|nap)|stop(ped)? (the |her |his )?(sleep|nap)|done (sleeping|napping)|is up) /,
     sleepStart: / (fell asleep|asleep|went down|down for|going down|start(ed|ing)? (a |the |her |his )?(sleep|nap)|sleeping now|is sleeping|nap time|bedtime|bed time|to bed|put (her|him|them|baby|the baby) down) /,
     bottle: / (bottle|bottles|formula|breast ?milk|expressed milk|pumped milk|oz|ounces?|ml|mls|milliliters?) /,
-    breast: / (breast ?fed|breast ?feed|breast ?feeding|breastfed|breastfeeding|nursed|nursing|nurse|left|right|boob|latched|on the breast) /,
+    breast: / (breast ?fed|breast ?feed|breast ?feeding|breastfed|breastfeeding|nursed|nursing|nurse|left|right|boob|latched|on the breast|both sides|both breasts|both boobs) /,
     feed: / (fed|feed|feeding|feeds|ate|eat|eating|drank|meal) /,
     start: / (start|started|starting|begin|began|beginning) /,
     nowish: / (now|currently) /,
@@ -231,7 +299,7 @@
     // feeds
     const sd = sidesOf(amt ? s.replace(amt.raw, ' ') : s);
     const bottleWords = / (bottle|bottles|formula|breast ?milk|expressed milk|pumped milk) /.test(s);
-    const breastWords = / (breast ?fed|breast ?feed|breast ?feeding|breastfed|breastfeeding|nursed|nursing|nurse|boob|latched|on the breast) /.test(s) || sd.side;
+    const breastWords = / (breast ?fed|breast ?feed|breast ?feeding|breastfed|breastfeeding|nursed|nursing|nurse|boob|latched|on the breast|both sides|both breasts|both boobs) /.test(s) || sd.side;
     if (amt || (bottleWords && !breastWords)) {
       const milk = / (formula) /.test(s) ? 'Formula' : / (breast ?milk|expressed milk|pumped milk) /.test(s) ? 'Breast milk' : null;
       return Object.assign(out, { kind: 'bottle', action: 'log', amount: amt ? amt.amount : null, unit: amt ? amt.unit : null, milk });
@@ -254,6 +322,22 @@
     }
     // "fed at 2" with nothing else: a feed, kind to be picked in the confirm sheet
     return Object.assign(out, { kind: 'feed', action: 'log' });
+  }
+
+  // First alternative that parses wins. The rest are tried only when an earlier one does not.
+  function interpretVoice(text, now, opts) {
+    const list = Array.isArray(text) ? text : [text];
+    let first = null; const seen = new Set();
+    for (let i = 0; i < list.length; i++) {
+      const heard = String(list[i] == null ? '' : list[i]).trim();
+      const key = heard.toLowerCase();
+      if (!heard || seen.has(key)) continue;
+      seen.add(key);
+      const r = parseVoice(heard, now, opts);
+      if (!first) first = r;
+      if (r.kind) return r;
+    }
+    return first || { kind: null, reason: 'empty', heard: '' };
   }
 
   /* ---------------- speech to text ---------------- */
@@ -283,14 +367,44 @@
       try { const W = WebSR(); if (W && W.available) { const r = await W.available({ langs: [lang()], processLocally: true }); webLocal = r === 'available'; } } catch (x) { webLocal = false; }
       return true;
     },
-    // listen once. Returns { result: Promise<string>, stop(), cancel() }. onPartial gets live text.
+    // listen once. result resolves to alternative transcripts, best first (up to 5). onPartial gets the top one.
     listen(onPartial) { return this.engine() === 'native' ? listenNative(onPartial) : listenWeb(onPartial); },
   };
 
+  function uniqHeard(list) {
+    const out = [], seen = new Set();
+    for (const item of list) {
+      const t = String(item || '').trim(); const k = t.toLowerCase();
+      if (!t || seen.has(k)) continue;
+      seen.add(k); out.push(t);
+      if (out.length >= 5) break;
+    }
+    return out;
+  }
+  function altsFromEvent(e) {
+    const results = e && e.results;
+    if (!results || !results.length) return [];
+    let prefix = '';
+    const last = results.length - 1;
+    for (let i = 0; i < last; i++) prefix = (prefix + ' ' + ((results[i] && results[i][0] && results[i][0].transcript) || '')).trim();
+    const res = results[last];
+    const n = res && typeof res.length === 'number' ? Math.min(res.length, 5) : 0;
+    const built = [];
+    for (let j = 0; j < n; j++) built.push((prefix ? prefix + ' ' : '') + ((res[j] && res[j].transcript) || ''));
+    return uniqHeard(built);
+  }
+  function matchesFromNative(e) {
+    const raw = e && (e.matches || e.transcripts);
+    const arr = Array.isArray(raw) ? raw : raw ? [raw] : [];
+    const list = uniqHeard(arr);
+    if (list.length) return list;
+    return e && e.accumulatedText ? uniqHeard([e.accumulatedText]) : [];
+  }
+
   function listenNative(onPartial) {
-    const SR = nativeSR(); let latest = '', hs = [], done = false, settle, silence, cap, cancelled = false;
+    const SR = nativeSR(); let latest = '', alts = [], hs = [], done = false, settle, silence, cap, cancelled = false;
     const result = new Promise((res, rej) => { settle = { res, rej }; });
-    const finish = (err) => { if (done) return; done = true; clearTimeout(silence); clearTimeout(cap); hs.forEach((h) => { try { h.remove(); } catch (x) {} }); if (err) settle.rej(err); else settle.res(cancelled ? '' : latest); };
+    const finish = (err) => { if (done) return; done = true; clearTimeout(silence); clearTimeout(cap); hs.forEach((h) => { try { h.remove(); } catch (x) {} }); if (err) settle.rej(err); else settle.res(cancelled ? [] : (alts.length ? alts : (latest ? [latest] : []))); };
     const stop = async () => { if (done) return; try { await SR.stop(); } catch (x) {} setTimeout(() => finish(), 700); };
     (async () => {
       try {
@@ -300,14 +414,14 @@
         const od = await SR.isOnDeviceRecognitionAvailable({ language, preferLegacyRecognizer: true });
         if (!od || !od.available) { language = 'en-US'; const od2 = await SR.isOnDeviceRecognitionAvailable({ language, preferLegacyRecognizer: true }); if (!od2 || !od2.available) throw fail('ondevice'); }
         hs.push(await SR.addListener('partialResults', (e) => {
-          const m = (e && ((e.matches && e.matches[0]) || e.accumulatedText)) || ''; if (!m) return;
-          latest = m; onPartial && onPartial(m);
+          const list = matchesFromNative(e); if (!list.length) return;
+          alts = list; latest = list[0]; onPartial && onPartial(latest);
           clearTimeout(silence); silence = setTimeout(stop, 1800); // a short pause ends the phrase
         }));
         hs.push(await SR.addListener('listeningState', (e) => { if (e && (e.status === 'stopped' || e.state === 'stopped')) setTimeout(() => finish(), 250); }));
         hs.push(await SR.addListener('error', (e) => { if (!latest) finish(fail(e && e.code === 'ON_DEVICE_RECOGNITION_UNAVAILABLE' ? 'ondevice' : 'error', e && e.message)); }));
         // on-device only: the plugin sets requiresOnDeviceRecognition and refuses if this phone can't do it locally
-        await SR.start({ language, partialResults: true, maxResults: 1, useOnDeviceRecognition: true, preferLegacyRecognizer: true, addPunctuation: false, contextualStrings: CONTEXT });
+        await SR.start({ language, partialResults: true, maxResults: 5, useOnDeviceRecognition: true, preferLegacyRecognizer: true, addPunctuation: false, contextualStrings: CONTEXT });
         cap = setTimeout(stop, 12000);
         silence = setTimeout(stop, 6000); // nothing said at all
       } catch (x) {
@@ -315,24 +429,24 @@
         finish(fail(code, x && x.message));
       }
     })();
-    return { result, stop, cancel() { cancelled = true; latest = ''; try { SR.forceStop ? SR.forceStop() : SR.stop(); } catch (x) {} finish(); } };
+    return { result, stop, cancel() { cancelled = true; latest = ''; alts = []; try { SR.forceStop ? SR.forceStop() : SR.stop(); } catch (x) {} finish(); } };
   }
 
   function listenWeb(onPartial) {
-    const W = WebSR(); const r = new W(); let latest = '', done = false, settle, cap;
+    const W = WebSR(); const r = new W(); let latest = '', alts = [], done = false, settle, cap;
     const result = new Promise((res, rej) => { settle = { res, rej }; });
-    const finish = (err) => { if (done) return; done = true; clearTimeout(cap); if (err) settle.rej(err); else settle.res(latest); };
-    r.lang = lang(); r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    const finish = (err) => { if (done) return; done = true; clearTimeout(cap); if (err) settle.rej(err); else settle.res(alts.length ? alts : (latest ? [latest] : [])); };
+    r.lang = lang(); r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
     if (webLocal && 'processLocally' in r) r.processLocally = true; // Chrome: on-device when the language pack is there
-    r.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; latest = t.trim(); onPartial && onPartial(latest); };
+    r.onresult = (e) => { const list = altsFromEvent(e); if (!list.length) return; alts = list; latest = list[0]; onPartial && onPartial(latest); };
     r.onerror = (e) => { const c = e && e.error; if (c === 'no-speech' || c === 'aborted') return finish(); finish(fail(c === 'not-allowed' || c === 'service-not-allowed' ? 'denied' : c === 'network' ? 'network' : c === 'audio-capture' ? 'nomic' : 'error', c)); };
     r.onend = () => finish();
     try { r.start(); } catch (x) { finish(fail('error', String(x))); }
     cap = setTimeout(() => { try { r.stop(); } catch (x) {} }, 12000);
-    return { result, stop() { try { r.stop(); } catch (x) {} }, cancel() { latest = ''; try { r.abort(); } catch (x) {} finish(); } };
+    return { result, stop() { try { r.stop(); } catch (x) {} }, cancel() { latest = ''; alts = []; try { r.abort(); } catch (x) {} finish(); } };
   }
 
-  const api = { parseVoice, clean, LDVoice };
+  const api = { parseVoice, clean, interpretVoice, LDVoice };
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else { root.parseVoice = parseVoice; root.LDVoice = LDVoice; }
+  else { root.parseVoice = parseVoice; root.interpretVoice = interpretVoice; root.LDVoice = LDVoice; }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,7 @@
 // Parser tests for voice logging. Run from the repo root: node --test tests/*.test.js
 const test = require('node:test'); const assert = require('node:assert/strict');
-const { parseVoice } = require('../voice.js');
+const fs = require('node:fs'); const path = require('node:path');
+const { parseVoice, clean, interpretVoice } = require('../voice.js');
 const NOW = new Date(2026, 10, 25, 14, 0).getTime(); // Wed Nov 25 2026, 2:00 PM local
 const at = (h, m = 0, dayOffset = 0) => new Date(2026, 10, 25 + dayOffset, h, m).getTime();
 const MIN = 60000;
@@ -58,3 +59,108 @@ test('never returns a future time', () => {
 });
 test('compound number words', () => { assert.equal(p('twenty five ml bottle').amount, 25); assert.equal(p('ninety milliliters of formula').amount, 90); });
 test('am/pm spoken as "p.m."', () => { assert.equal(p('wet diaper at 11 a.m.').at, at(11)); assert.equal(p('4 oz at 1:15 p.m.').at, at(13, 15)); });
+
+const sleep45 = (t) => { const r = p(t); assert.equal(r.kind, 'sleep', t); assert.equal(r.action, 'log', t); assert.equal(r.minutes, 45, t); assert.equal(r.amount, undefined, t); };
+test('nap mishearings: map, nab, knap, snap and the real phrase are a 45 minute sleep', () => {
+  for (const t of ['nap for 45 minutes', 'Nap for 45 minutes', 'map for 45 minutes', 'Map for 45 minutes', 'nab for 45 minutes', 'knap for 45 minutes', 'snap for 45 minutes', 'mapped 45 minutes', 'nabbed 45 minutes', 'knapped 45 minutes', 'snapped 45 minutes']) sleep45(t);
+  assert.equal(p('down for a map').action, 'start'); assert.equal(p('a map').action, 'start'); assert.equal(p('map').action, 'start');
+  assert.equal(clean('nap for 45 minutes').trim(), 'nap for 45 minutes');
+  assert.equal(p('open the maps').kind, null); assert.equal(p('snapshot of the baby').kind, null); assert.equal(p('roadmap to the park').kind, null);
+});
+test('sleep mishearings: slip, sleet, slipped', () => {
+  assert.equal(p('slip for 20 minutes').minutes, 20); assert.equal(p('sleet for 20 minutes').kind, 'sleep');
+  assert.equal(p('slipped for 30 minutes').minutes, 30); assert.equal(p('she slipped').action, 'start');
+  assert.equal(p('slipping').action, 'start');
+});
+test('feed mishearings only beside a unit: bed, fad, feet', () => {
+  for (const t of ['bed 4 ounces', 'fad 4 ounces', 'feet 4 ounces', 'feet 4 oz']) { const r = p(t); assert.equal(r.kind, 'bottle', t); assert.equal(r.amount, 4, t); assert.equal(r.unit, 'oz', t); }
+  assert.equal(p('feet for 20 minutes').kind, 'breast'); assert.equal(p('feet for 20 minutes').minutes, 20);
+  assert.equal(p('bed for 45 minutes').kind, 'breast'); assert.equal(p('put her to bed').kind, 'sleep'); assert.equal(p('put her to bed').action, 'start');
+  assert.equal(p('in bed for 45 minutes').kind, null); assert.equal(p('to bed').action, 'start');
+});
+test('bottle mishearings: bottom, model, battle', () => {
+  for (const t of ['model of formula', 'battle of formula', 'bottom of formula', 'gave a bottom']) assert.equal(p(t).kind, 'bottle', t);
+  assert.equal(p('model of formula').milk, 'Formula'); assert.equal(p('4 ounce bottom').amount, 4);
+  assert.equal(p('changed her bottom').kind, 'diaper'); assert.equal(p('changed her bottom').kind !== 'bottle', true);
+});
+test('breast mishearings: brest, and breath only in a feeding phrase', () => {
+  assert.equal(p('3 ounces of brest milk').milk, 'Breast milk'); assert.equal(p('3 ounces of breath milk').milk, 'Breast milk');
+  assert.equal(p('brestfed 10 minutes').kind, 'breast'); assert.equal(p('on the breath for 10 minutes').minutes, 10);
+  assert.equal(p('breath').kind, null);
+});
+test('nursed mishearings: nurse, nursery, versed', () => {
+  assert.equal(p('nurse 10 minutes').kind, 'breast'); assert.equal(p('nurse 10 minutes').minutes, 10);
+  assert.equal(p('nursery for 10 minutes').kind, 'breast'); assert.equal(p('in the nursery').kind, null);
+  const r = p('versed 15 minutes on the left'); assert.equal(r.kind, 'breast'); assert.equal(r.left, 15); assert.equal(r.right, 0);
+});
+test('left and right side mishearings', () => {
+  assert.equal(p('let side 12 minutes').left, 12); assert.equal(p('write side 8 minutes').right, 8);
+  assert.equal(p('on the write for 8 minutes').right, 8); assert.equal(p('ride side 5 minutes').right, 5);
+  assert.equal(p('left side 12 minutes').left, 12); assert.equal(p('right side 8 minutes').right, 8);
+  assert.equal(p('let her sleep').kind, 'sleep'); assert.equal(p('on the ride').kind, null);
+});
+test('ounce and ml mishearings, including for/to/too only next to a unit', () => {
+  for (const t of ['4 owns', '4 aunces', '4 outs', '4 ounce', '4 oz']) { const r = p(t); assert.equal(r.amount, 4, t); assert.equal(r.unit, 'oz', t); }
+  assert.equal(p('two oz').amount, 2); assert.equal(p('too oz').amount, 2); assert.equal(p('to ounces').amount, 2); assert.equal(p('for milliliters').amount, 4);
+  for (const [t, n] of [['120 em el', 120], ['120 mils', 120], ['120 mL', 120], ['120 milliliters', 120], ['90 m.l.', 90]]) { const r = p(t); assert.equal(r.unit, 'ml', t); assert.equal(r.amount, n, t); }
+  const heard = p('for ounces at to pm'); assert.equal(heard.kind, 'bottle'); assert.equal(heard.amount, 4); assert.equal(heard.unit, 'oz'); assert.equal(heard.at, at(14));
+  const plain = p('4 ounces at 2pm'); assert.equal(plain.kind, 'bottle'); assert.equal(plain.amount, 4); assert.equal(plain.unit, 'oz'); assert.equal(plain.at, at(14));
+  assert.equal(p('3 oz at too pm').at, at(14)); assert.equal(p('3 oz around to pm').at, at(14));
+  assert.equal(clean('for ounces at to pm').trim(), '4 ounces at 2 pm');
+  assert.equal(p('she owns a toy').kind, null); assert.equal(p('nap from 11 to 12:30').minutes, 90);
+});
+test('diaper mishearings: dyper, viper, die per, diapers', () => {
+  for (const t of ['dyper', 'diper', 'die per', 'viper', 'diaper', 'diapers']) assert.equal(p(t).kind, 'diaper', t);
+});
+test('wet mishearings: what and went only before a diaper, wit always', () => {
+  for (const t of ['what diaper', 'wit diaper', 'went diaper', 'wet diaper']) assert.equal(p(t).subtype, 'pee', t);
+  assert.equal(p('went down for a nap').kind, 'sleep'); assert.equal(p('what time is lunch').kind, null); assert.equal(p('went to the store').kind, null);
+});
+test('poop and pee mishearings', () => {
+  for (const t of ['pool', 'poob', 'pupe', 'poo', 'pooped', 'poopy diaper', 'poop']) assert.equal(p(t).subtype, 'poop', t);
+  assert.equal(p('swimming pool').kind, null);
+  for (const t of ['pea', 'p', 'pee pee', 'pee']) assert.equal(p(t).subtype, 'pee', t);
+});
+test('dirty and both mishearings', () => {
+  for (const t of ['dirtie diaper', 'dirdy diaper', 'dertie diaper', 'dirty diaper']) assert.equal(p(t).subtype, 'poop', t);
+  assert.equal(p('thirty milliliters').kind, 'bottle'); assert.equal(p('thirty milliliters').amount, 30);
+  assert.equal(p('diaper bof').subtype, 'both'); assert.equal(p('diaper both').subtype, 'both');
+  const r = p('boat sides 20 minutes'); assert.equal(r.kind, 'breast'); assert.equal(r.left + r.right, 20);
+  assert.equal(p('nursed boat sides 20 minutes').left + p('nursed boat sides 20 minutes').right, 20);
+  assert.equal(p('boat').kind, null);
+});
+test('supplement mishearings: vitamin dee, iron, probiotic', () => {
+  for (const [t, name] of [['gave vitamin dee', 'Vitamin D'], ['Gave Vitamin Dee', 'Vitamin D'], ['gave vitamins d', 'Vitamin D'], ['vitamins dee', 'Vitamin D'], ['gave vitamin d', 'Vitamin D'], ['gave eye on', 'Iron'], ['gave ion', 'Iron'], ['gave iron', 'Iron'], ['pro biotic', 'Probiotic'], ['pro biotics', 'Probiotic'], ['probiotics', 'Probiotic'], ['probiotic', 'Probiotic']]) {
+    const r = p(t); assert.equal(r.kind, 'medicine', t); assert.equal(r.name, name, t);
+  }
+  assert.equal(p('keep an eye on her').kind, null);
+});
+test('formula and pumped mishearings', () => {
+  assert.equal(p('4 ounces of former').milk, 'Formula'); assert.equal(p('4 oz of formulas').milk, 'Formula'); assert.equal(p('formula').milk, 'Formula');
+  assert.equal(p('bumped 3 ounces').kind, 'pump'); assert.equal(p('bumped 3 ounces').amount, 3);
+  assert.equal(p('bump 2 ounces').kind, 'pump'); assert.equal(p('pump 3 ounces').amount, 3); assert.equal(p('pumped 3 ounces').amount, 3);
+});
+test('spit up is recognized as spit up and is not logged as something else', () => {
+  for (const t of ['spit up', 'spit-up', 'spitup', 'split up']) {
+    assert.match(clean(t), / spit up /); assert.equal(p(t).kind, null, t); assert.equal(p(t).reason, 'unknown', t);
+  }
+});
+test('unrelated sentences still fail gracefully', () => {
+  for (const t of ['hello there', 'good morning', 'what a lovely day', 'the cat sat down']) { const r = p(t); assert.equal(r.kind, null, t); assert.equal(r.reason, 'unknown', t); }
+});
+test('alternatives: the first transcript that parses is the one confirmed', () => {
+  const r = interpretVoice(['hello there', 'map for 45 minutes', 'wet diaper'], NOW);
+  assert.equal(r.kind, 'sleep'); assert.equal(r.minutes, 45); assert.equal(r.heard, 'map for 45 minutes');
+  const top = interpretVoice(['wet diaper', 'napped 45 minutes'], NOW);
+  assert.equal(top.kind, 'diaper'); assert.equal(top.subtype, 'pee'); assert.equal(top.heard, 'wet diaper');
+  const miss = interpretVoice(['hello there', 'good morning'], NOW);
+  assert.equal(miss.kind, null); assert.equal(miss.reason, 'unknown'); assert.equal(miss.heard, 'hello there');
+  assert.equal(interpretVoice(['', '   '], NOW).reason, 'empty');
+  const oz = interpretVoice(['blah blah', 'for ounces at to pm'], NOW);
+  assert.equal(oz.kind, 'bottle'); assert.equal(oz.amount, 4); assert.equal(oz.at, at(14));
+});
+test('recognizer asks for up to 5 alternatives', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'voice.js'), 'utf8');
+  assert.match(src, /maxAlternatives\s*=\s*5/);
+  assert.match(src, /maxResults:\s*5/);
+});

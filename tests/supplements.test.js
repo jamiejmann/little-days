@@ -127,7 +127,7 @@ test('voice: plain medicine and non-medicine results are left alone', () => {
 });
 test('voice parser on the voice-mic branch: "gave iron" / "vitamin D" are medicine results the mapper accepts', { skip: !fs.existsSync(path.join(__dirname, '..', 'voice.js')) && 'voice.js not on this branch yet (voice-mic)' }, () => {
   const { parseVoice } = require('../voice.js');
-  for (const [t, n] of [['gave iron', 'Iron'], ['vitamin D', 'Vitamin D'], ['gave her iron in the bottle', 'Iron'], ['probiotic', 'Probiotic']]) {
+  for (const [t, n] of [['gave iron', 'Iron'], ['vitamin D', 'Vitamin D'], ['gave vitamin dee', 'Vitamin D'], ['gave her iron in the bottle', 'Iron'], ['probiotic', 'Probiotic']]) {
     const r = parseVoice(t, NOW); assert.equal(r.kind, 'medicine', t); assert.equal(r.name, n, t);
     assert.equal(L.suppFromVoice(r, t).details.supp, true, t);
   }
