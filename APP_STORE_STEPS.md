@@ -5,7 +5,7 @@ The iOS app is ready to build. These are the steps only you can do, because they
 **Bundle ID:** `com.jamiejmann.littledays`
 
 > **Renamed from Little Days.** The bundle ID stays `com.jamiejmann.littledays` because Apple doesn't let you change it, and users never see it. If the app record already exists in App Store Connect as "Little Days", rename it under **App Information → Name** (and the subtitle on the version page). Steps below that say "Apps → Little Days" mean the same app record.
-**App name:** Babyway (App Store name: "Babyway: Baby Tracker") · **Price:** free download, 14-day trial, then a one-time $9.99 Family Unlock in-app purchase for the whole family · **Countries:** US, CA, AU, NZ · **Devices:** iPhone only
+**App name:** Babyway (App Store name: "Babyway: Baby Tracker") · **Price:** free download, 14-day free trial, then an optional one-time $9.99 Babyway Family Unlock (non-consumable, Family Sharing). After the trial the app stays read-only until unlocked. No subscription and no ads. · **Countries:** US, CA, AU, NZ · **Devices:** iPhone only
 
 > **Keep keys out of chat.** Apple gives you two secret files (`.p8`) and a few IDs. Never paste them into a chat, email, or the code. Paste them yourself into the two places listed in step 5: GitHub's **Secrets** page and Supabase's **Edge Function Secrets** page. If you'd like me to do it for you, ask me for a **secure form** and I'll send one. Don't paste them in a message.
 
@@ -127,14 +127,14 @@ Two more pieces live in the code, but they are not live until you apply them:
 
 You can run the workflow again any time. Each run uploads a new build number automatically.
 
-## 7. Price: free app, a 14-day trial, then a $9.99 Family Unlock (updated Nov 25, 2026)
+## 7. Price: free download, a 14-day free trial, then an optional $9.99 Babyway Family Unlock (updated Nov 28, 2026)
 1. First, in App Store Connect, go to **Business** (or **Agreements, Tax, and Banking**). Accept the **Paid Apps Agreement** and add your bank account and tax forms. In-app purchases can't go on sale until this shows "Active".
 2. Open **Apps → Babyway → Pricing and Availability**. Leave the app itself **Free**.
 3. Availability: **United States, Canada, Australia and New Zealand only.** No UK and no EU at first launch.
 4. In-app purchases (created in December with the paywall build; see /workspace/little-days-marketing/plans/trial-family-unlock-tech-plan.md):
    - `com.jamiejmann.littledays.trial14`: non-consumable, **Free**, display name **14-day Trial** (Apple guideline 3.1.1 naming).
    - `com.jamiejmann.littledays.family_unlock`: non-consumable, **$9.99**, display name **Babyway Family Unlock**. Turn on **Family Sharing** (it can't be turned off later).
-5. Price wording anywhere (site, emails, listing, videos): "$9.99, paid once". Don't call any price "regular" and don't advertise a later higher price until about Jan 22, 2027 (Massachusetts 940 CMR 6.05 60-day rule). Any scheduled price change must be checked against /workspace/little-days-marketing/plans/price-bearing-assets.md first.
+5. Price wording anywhere (site, emails, listing, videos): Babyway is free to download, with a 14-day free trial, then an optional one-time **Babyway Family Unlock** for **$9.99, paid once**. After the trial the app stays read-only until unlocked. No subscription and no ads. Do not describe it as a paid download with no in-app purchases.
 
 ## 8. App Privacy ("nutrition label")
 Go to **Apps → Little Days → App Privacy**, then **Get Started**.
@@ -171,7 +171,7 @@ The result is **4+**. Don't choose the "Made for Kids" category, because the app
 - **Account deletion (required by Apple):** done. It's under **Family → Settings → Delete my account**, and also on the welcome screen. You confirm by typing DELETE. Mention it in the review notes.
 - **Screenshots:** upload 6.9-inch iPhone screenshots (1320×2868 or 1290×2796). I can make these.
 - **App Review information:** create a demo login yourself in the app (don't send the password in chat). Then, when you're ready, run `supabase/seed_reviewer_demo.sql` in the Supabase SQL editor (change the email at the top first). That script adds only fake sample data for that login. It will refuse to run if you haven't changed the email, if the account doesn't exist, or if that account is already on a baby. Put the email and password only in App Store Connect. A copy-paste checklist, including review notes, is in `/workspace/little-days-marketing/app-store-connect-checklist-babyway.txt`.
-- **Review notes, something like:** "Babyway is a shared baby tracker for parents. Demo account is preloaded with a sample baby, Olive (review sample). The Family screen shows invite code REVIEW. Continue with Apple is on the sign-in screen in the iPhone app. Account deletion: Family → Settings → Delete my account (type DELETE). Feeding alarms use local notifications and APNs. Growth percentiles are WHO charts, labeled information only, not medical advice. $9.99 paid app, no in-app purchases."
+- **Review notes, something like:** "Babyway is a shared baby tracker for parents. Demo account is preloaded with a sample baby, Olive (review sample). The Family screen shows invite code REVIEW. Continue with Apple is on the sign-in screen in the iPhone app. Account deletion: Family → Settings → Delete my account (type DELETE). Feeding alarms use local notifications and APNs. Growth percentiles are WHO charts, labeled information only, not medical advice. Free to download, with a 14-day free trial, then an optional one-time Babyway Family Unlock in-app purchase for $9.99, paid once. No subscription and no ads."
 - **Description, keywords, support URL:** the support URL can be the GitHub Pages site.
 
 ## What's already done (no action needed)
