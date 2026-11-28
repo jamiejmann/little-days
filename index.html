@@ -633,7 +633,7 @@ function toastUndo(m,fn){const t=$('#toast');t.innerHTML=esc(m)+'<button class="
 function ageText(b){if(!b)return'';const days=Math.floor((Date.now()-new Date(b+'T00:00'))/864e5);if(days<0)return'Arriving soon';if(days<14)return days+' days old';if(days<90)return Math.floor(days/7)+' weeks old';const mo=Math.floor(days/30.44);return mo<24?mo+' months old':Math.floor(mo/12)+' years old'}
 const person=id=>(D&&D.people.find(c=>c.id===id))||{name:'Former caregiver',color:'#eee'};
 const running=(type,sub)=>D.entries.find(e=>e.type===type&&!e.end&&(!sub||e.subtype===sub));
-function show(id){['offlineScreen','authScreen','setupScreen','app'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));$('#nav').classList.toggle('hidden',id!=='app')}
+function show(id){['offlineScreen','authScreen','setupScreen','app'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));$('#nav').classList.toggle('hidden',id!=='app');window.scrollTo(0,0)}
 function setMsg(el,text,ok){el.textContent=text;el.className='msg '+(ok?'ok':'err');el.classList.toggle('hidden',!text)}
 // Friendly, generic error text for people; the technical details only go to the console.
 function logErr(where,err){try{console.error('[Babyway] '+where,err)}catch(_){}}
