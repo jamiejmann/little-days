@@ -5,7 +5,7 @@ The iOS app is ready to build. These are the steps only you can do, because they
 **Bundle ID:** `com.jamiejmann.littledays`
 
 > **Renamed from Little Days.** The bundle ID stays `com.jamiejmann.littledays` because Apple doesn't let you change it, and users never see it. If the app record already exists in App Store Connect as "Little Days", rename it under **App Information → Name** (and the subtitle on the version page). Steps below that say "Apps → Little Days" mean the same app record.
-**App name:** Babyway (App Store name: "Babyway: Baby Tracker") · **Price:** free download, 14-day free trial that starts when the baby's first entry is logged, then an optional one-time $9.99 Babyway Family Unlock (non-consumable, Family Sharing). After the trial the app stays read-only until unlocked. You can still see everything you logged, and you can export it (CSV). The unlock is for one household's own children, not a childcare business. No subscription and no ads. · **Countries:** US, CA, AU, NZ · **Devices:** iPhone only
+**App name:** Babyway (App Store name: "Babyway: Baby Tracker") · **Price:** free download, 14-day free trial, then an optional one-time $9.99 Babyway Family Unlock (non-consumable, Family Sharing). The trial starts at the first logged entry. One unlock covers the whole household (every baby, every caregiver; soft cap 6 children / 10 caregivers); any caregiver can buy. $9.99 is permanent (decided Nov 28, 2026). After the trial the app stays read-only until unlocked. No subscription and no ads. · **Countries:** US, CA, AU, NZ · **Devices:** iPhone only
 
 > **Keep keys out of chat.** Apple gives you two secret files (`.p8`) and a few IDs. Never paste them into a chat, email, or the code. Paste them yourself into the two places listed in step 5: GitHub's **Secrets** page and Supabase's **Edge Function Secrets** page. If you'd like me to do it for you, ask me for a **secure form** and I'll send one. Don't paste them in a message.
 
@@ -127,14 +127,15 @@ Two more pieces live in the code, but they are not live until you apply them:
 
 You can run the workflow again any time. Each run uploads a new build number automatically.
 
-## 7. Price: free download, a 14-day free trial that starts at the first logged entry, then an optional $9.99 Babyway Family Unlock (updated Nov 29, 2026)
+## 7. Price: free download, a 14-day free trial, then an optional one-time $9.99 Babyway Family Unlock (non-consumable, Family Sharing). The trial starts at the first logged entry. One unlock covers the whole household (every baby, every caregiver; soft cap 6 children / 10 caregivers); any caregiver can buy. $9.99 is permanent (decided Nov 28, 2026).
 1. First, in App Store Connect, go to **Business** (or **Agreements, Tax, and Banking**). Accept the **Paid Apps Agreement** and add your bank account and tax forms. In-app purchases can't go on sale until this shows "Active".
 2. Open **Apps → Babyway → Pricing and Availability**. Leave the app itself **Free**.
 3. Availability: **United States, Canada, Australia and New Zealand only.** No UK and no EU at first launch.
 4. In-app purchases (created in December with the paywall build; see /workspace/little-days-marketing/plans/trial-family-unlock-tech-plan.md):
    - `com.jamiejmann.littledays.trial14`: non-consumable, **Free**, display name **14-day Trial** (Apple guideline 3.1.1 naming).
-   - `family_unlock`: non-consumable, **$9.99**, display name **Babyway Family Unlock**. Turn on **Family Sharing** (it can't be turned off later).
-5. Price wording anywhere (site, emails, listing, videos): Babyway is free to download, with a 14-day free trial that starts when the baby's first entry is logged, then an optional one-time **Babyway Family Unlock** for **$9.99, paid once**. After the trial the app stays read-only until unlocked. You can still see everything you logged, and you can export it (CSV). The unlock is for one household's own children, not a childcare business. No subscription and no ads. Do not describe it as a paid download with no in-app purchases.
+   - `com.jamiejmann.littledays.family_unlock`: non-consumable, **$9.99**, display name **Babyway Family Unlock**. Turn on **Family Sharing** (it can't be turned off later).
+   - Do **not** schedule any price change. $9.99 is permanent (Nov 28, 2026).
+5. Price wording anywhere (site, emails, listing, videos): Babyway is free to download, with a 14-day free trial, then an optional one-time **Babyway Family Unlock** for **$9.99, paid once**. After the trial the app stays read-only until unlocked. No subscription and no ads. Do not describe it as a paid download with no in-app purchases. The 14-day trial starts at the first logged entry. One Family Unlock covers the whole household, every baby and every caregiver, whoever buys it. Never write "regular price", "launch price" or a future price.
 
 ## 8. App Privacy ("nutrition label")
 Go to **Apps → Little Days → App Privacy**, then **Get Started**.
