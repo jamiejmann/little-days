@@ -88,8 +88,9 @@ nav button.on{background:var(--lav);color:var(--ink)}
 .btn.full{width:100%}
 a.btn{display:block;text-align:center;text-decoration:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.btn.apple{background:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.apple .ap{font-size:1.2941rem;line-height:1;font-weight:700}
+.btn.apple{background:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;height:44px;padding:0 16px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;font-weight:500;font-size:19px;letter-spacing:-.024em;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body.night .btn.apple{background:#fff;color:#000}
+.btn.apple .ap{height:44px;width:12px;flex:none;display:block;overflow:visible}
 .row{display:flex;gap:10px;align-items:center}
 .row>*{flex:1}
 /* sheet */
@@ -425,7 +426,7 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
     <div class="muted" style="margin-bottom:16px">Feeds, diapers, sleep, pumping, medicine &amp; supplements, shared by everyone who loves your baby</div>
     <div class="msg ok hidden" id="inviteNote">💌 You've been invited to join a baby! Sign in or create an account and you'll be added automatically.</div>
     <div id="appleWrap" class="hidden">
-      <button class="btn apple full" id="appleBtn" type="button"><span class="ap" aria-hidden="true"></span> Continue with Apple</button>
+      <button class="btn apple full" id="appleBtn" type="button"><svg class="ap" viewBox="6 0 12 44" width="12" height="44" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="nonzero" d="M12.2337427,16.9879688 C12.8896607,16.9879688 13.7118677,16.5445313 14.2014966,15.9532812 C14.6449341,15.4174609 14.968274,14.6691602 14.968274,13.9208594 C14.968274,13.8192383 14.9590357,13.7176172 14.9405591,13.6344727 C14.2107349,13.6621875 13.3330982,14.1241016 12.8065162,14.7430664 C12.3907935,15.2142188 12.012024,15.9532812 12.012024,16.7108203 C12.012024,16.8216797 12.0305005,16.9325391 12.0397388,16.9694922 C12.0859302,16.9787305 12.1598365,16.9879688 12.2337427,16.9879688 Z M9.92417241,28.1662891 C10.8202857,28.1662891 11.2175318,27.5658008 12.3353638,27.5658008 C13.4716724,27.5658008 13.721106,28.1478125 14.7188404,28.1478125 C15.6980982,28.1478125 16.3540162,27.2424609 16.972981,26.3555859 C17.6658521,25.339375 17.9522388,24.3416406 17.9707154,24.2954492 C17.9060474,24.2769727 16.0306763,23.5101953 16.0306763,21.3576758 C16.0306763,19.491543 17.5088013,18.6508594 17.5919459,18.5861914 C16.612688,17.1819727 15.1253248,17.1450195 14.7188404,17.1450195 C13.6194849,17.1450195 12.7233716,17.8101758 12.1598365,17.8101758 C11.5501099,17.8101758 10.7463794,17.1819727 9.79483648,17.1819727 C7.98413335,17.1819727 6.14571538,18.6785742 6.14571538,21.5054883 C6.14571538,23.2607617 6.8293482,25.1176563 7.67003179,26.3186328 C8.39061773,27.3348438 9.01882085,28.1662891 9.92417241,28.1662891 Z"/></svg> Continue with Apple</button>
       <div class="or">or</div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -642,7 +643,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v46'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v47'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------

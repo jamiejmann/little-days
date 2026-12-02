@@ -53,3 +53,17 @@ test('weak or leaked password errors are specific and friendly', () => {
   assert.equal(f({ message: 'Password should be at least 8 characters' }, true), 'Please use at least 8 characters for your password.');
   assert.match(f({ message: 'Invalid login credentials' }, false), /don't match/);
 });
+
+test('Continue with Apple uses Apple’s official logo SVG, not a star or  glyph', () => {
+  const auth = html.slice(html.indexOf('id="authScreen"'), html.indexOf('id="setupScreen"'));
+  const btn = auth.slice(auth.indexOf('id="appleBtn"'), auth.indexOf('</button>', auth.indexOf('id="appleBtn"')) + 9);
+  assert.equal((btn.match(/Continue with Apple/g) || []).length, 1);
+  assert.doesNotMatch(btn, /|★|⭐|&#xF8FF;|&#63743;/i);
+  assert.match(btn, /<svg class="ap" viewBox="6 0 12 44"/);
+  // Official small logo path from Apple’s Sign in with Apple JS (appleid.auth.js)
+  assert.match(btn, /M12\.2337427,16\.9879688/);
+  assert.match(btn, /9\.92417241,28\.1662891/);
+  assert.match(html, /\.btn\.apple\{[^}]*min-height:44px;height:44px/);
+  assert.match(html, /\.btn\.apple \.ap\{height:44px;width:12px/);
+  assert.match(html, /body\.night \.btn\.apple\{background:#fff;color:#000\}/);
+});
