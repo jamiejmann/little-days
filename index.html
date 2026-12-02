@@ -264,6 +264,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .perr{text-align:center;color:#B0504F;font-weight:700;font-size:0.7647rem;min-height:18px;margin:6px 0 2px}
 .toast.act{pointer-events:auto;display:flex;align-items:center;white-space:nowrap}
 .toast .undo{background:var(--peach);border:none;border-radius:999px;padding:4px 12px;margin-left:10px;font:inherit;font-weight:800;color:#4A4560;cursor:pointer}
+/* night: the toast turns light, so the Undo pill is the brand teal with white text (5.0:1); light keeps peach + ink (6.9:1) */
+body.night .toast .undo{background:#0E7C7B;color:#fff}
 /* growth */
 .gstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .gs{border-radius:18px;padding:10px 8px;text-align:center}
@@ -569,7 +571,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v39'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v40'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
