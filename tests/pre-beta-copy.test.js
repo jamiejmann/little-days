@@ -42,7 +42,7 @@ test('chick on the empty states', () => { assert.equal((html.match(/class="chick
 test('save toasts are warm, short, and keep Undo', () => {
   assert.equal((code.match(/savedUndo\('Nice, logged/g) || []).length >= 9, true);
   assert.ok(!/savedUndo\('(Feed|Bottle|Diaper|Pumping|Sleep) saved/.test(code));
-  assert.ok(/class="undo" id="undoBtn">Undo<\/button>/.test(code));
+  assert.ok(/class="undo" data-ta="\$\{i\}"\$\{a\.label==='Undo'\?' id="undoBtn"':''\}>/.test(code) && /toastActs\(m,\[\{label:'Undo',fn\}\]\)/.test(code));
 });
 
 test('poop sheet: colors in a 2-column grid ordered by how common, texture and amount 3 across, no labels on red or pale', () => {
@@ -56,7 +56,7 @@ test('poop sheet: colors in a 2-column grid ordered by how common, texture and a
 test('sleep sheet: duration chips first (30m, 45m, 1h, 1h 30m, 2h, Custom), timer second, long-timer offer thresholds', () => {
   const picks = html.match(/const SLEEP_PICKS=\[([^\]]*)\]/)[1].split(',').map(Number);
   assert.deepEqual(picks, [30, 45, 60, 90, 120]);
-  const sheet = code.slice(code.indexOf('function sleepStart'), code.indexOf('function sleepStart') + 1800);
+  const sheet = code.slice(code.indexOf('function sleepStart'), code.indexOf('function sleepStart') + 3400);
   assert.ok(sheet.indexOf('sleepChips(') < sheet.indexOf('id="sNow"'), 'chips come before the timer button');
   assert.ok(/data-sd/.test(sheet) && /Custom|custom/.test(sheet));
   const fn = html.match(/const longSleepMs=[^\n]*/)[0]; const c = {}; vm.createContext(c); vm.runInContext(fn + '\nthis.f=longSleepMs;', c);

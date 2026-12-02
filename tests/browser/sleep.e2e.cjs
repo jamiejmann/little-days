@@ -10,6 +10,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const D = () => p.evaluate(() => window.__littledays.data);
   // demo may start napping: wake up first so the sheet is the "not asleep" one
   if (await p.evaluate(() => document.querySelector('#bSleep').classList.contains('running'))) { await p.click('#bSleep'); await p.waitForTimeout(300); }
+  await p.evaluate(() => { const d = window.__littledays.data; d.entries = d.entries.filter((x) => x.type !== 'sleep'); }); // a clean day: overlap handling is covered in simple-logging.e2e
   const n0 = (await D()).entries.length;
   await p.click('#bSleep'); await p.waitForSelector('[data-sd]');
   const chips = await p.$$eval('[data-sd]', (a) => a.map((x) => ({ t: x.textContent.trim(), w: Math.round(x.getBoundingClientRect().width), h: Math.round(x.getBoundingClientRect().height) })));
@@ -23,8 +24,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await p.textContent('#toast')).startsWith('Nice, logged · 45m of sleep'), 'toast: ' + (await p.textContent('#toast')).slice(0, 40));
   await p.click('#undoBtn'); await p.waitForTimeout(300); ok((await D()).entries.length === n0, 'Undo removes it');
   // end time editable
-  await p.click('#bSleep'); await p.click('#sEndBtn'); const t = await p.$eval('#sEndIn', (i) => { const d = new Date(Date.now() - 3600e3); d.setSeconds(0, 0); const z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); });
-  await p.fill('#sEndIn', t); await p.click('[data-sd="30"]'); await p.waitForTimeout(300);
+  await p.click('#bSleep'); await p.click('[data-wk="pick"]'); const t = await p.$eval('#wkIn', (i) => { const d = new Date(Date.now() - 3600e3); d.setSeconds(0, 0); const z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); });
+  await p.fill('#wkIn', t); await p.click('[data-sd="30"]'); await p.waitForTimeout(300);
   d = await D(); const e2 = d.entries[d.entries.length - 1]; ok(Math.abs((Date.now() - e2.end) - 3600e3) < 120000 && Math.round((e2.end - e2.start) / 6e4) === 30, 'edited wake-up time (1h ago) is used');
   // timer: one tap starts, one tap ends
   await p.click('#bSleep'); await p.click('#sNow'); await p.waitForTimeout(300);
