@@ -45,7 +45,7 @@ const devChange = async (what: "expired" | "sandbox", dev: Dev) => {
   else await admin.from("device_tokens").update({ environment: "sandbox" }).eq("token", dev.token);
 };
 
-const fmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : `${m}m`);
+const fmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`);
 async function devicesFor(userIds: string[]) {
   if (!userIds.length) return { subs: [] as Sub[], devs: [] as Dev[] };
   const [s, d] = await Promise.all([
