@@ -50,7 +50,7 @@ body.night .blob{display:none}
 .wrap{max-width:520px;margin:0 auto;padding:16px 18px;position:relative;z-index:1}
 header{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--peach),var(--lav));display:grid;place-items:center;font-size:26px;flex:none;box-shadow:var(--shadow);overflow:hidden}
-.hname{font-size:1.2941rem;font-weight:800;line-height:1.1}
+.hname{font-size:min(1.2941rem,6vw);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hage{font-size:0.8235rem;color:var(--soft)}
 .iconbtn{margin-left:auto;border:none;background:var(--card);width:44px;height:44px;border-radius:50%;font-size:1.1765rem;box-shadow:var(--shadow);cursor:pointer;color:var(--ink)}
 .who{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:6px 6px 6px 14px;box-shadow:var(--shadow);margin-bottom:14px;font-size:0.8235rem;color:var(--soft)}
@@ -93,6 +93,7 @@ body.night .btn.apple{background:#fff;color:#000}
 .btn.apple .ap{height:44px;width:12px;flex:none;display:block;overflow:visible}
 .row{display:flex;gap:10px;align-items:center}
 .row>*{flex:1}
+.row.wrapf{flex-wrap:wrap}.row.wrapf>*{flex:1 1 9rem;min-width:0}.row.wrapf input{width:100%;min-width:0}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(60,50,80,.35);z-index:10;display:none;align-items:flex-end;justify-content:center}
 .scrim.on{display:flex}
@@ -138,7 +139,7 @@ svg text{fill:var(--soft);font-family:inherit}
 .cg:last-child{border-bottom:none}
 .cg .ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#4A4560}
 .code{font-size:30px;letter-spacing:6px;font-weight:800;text-align:center;background:var(--bg);border-radius:18px;padding:12px;margin:8px 0;font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:0.8235rem;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--navh,84px) + 8px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:22px;font-weight:700;font-size:0.8235rem;line-height:1.3;max-width:calc(100vw - 24px);width:max-content;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .hidden{display:none!important}
 .alarmBanner{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:500px;z-index:15;background:#FFE3D3;color:#5a3020;border-radius:24px;padding:14px 16px;box-shadow:0 12px 34px rgba(160,90,60,.25);display:flex;gap:12px;align-items:center;animation:up .3s ease}
@@ -149,15 +150,15 @@ svg text{fill:var(--soft);font-family:inherit}
 .switch input:checked{background:var(--mint-d)}.switch input:checked:before{left:25px}
 .steps{background:var(--bg);border-radius:18px;padding:12px 14px;font-size:0.8235rem;line-height:1.5;margin-top:10px}
 .steps ol{margin:6px 0 0;padding-left:20px}
-.l24head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
-.l24head h3{margin:0}
+.l24head{margin-bottom:10px}.l24head .muted{display:block;margin-top:2px}
+.l24head h3{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .l24grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.l24grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .l24t{border-radius:16px;padding:10px 4px;text-align:center;min-width:0;grid-column:span 2}
 .l24grid.three .l24t{grid-column:auto}
 .l24grid:not(.three) .l24t:nth-child(4){grid-column:2 / span 2}.l24grid:not(.three) .l24t:nth-child(5){grid-column:4 / span 2}
-.l24t .v{font-size:1rem;font-weight:800;line-height:1.15;white-space:nowrap;letter-spacing:-.3px}
-.l24t .l{white-space:nowrap}.l24t .v.sm{font-size:0.8235rem;letter-spacing:-.4px}
-.l24t .l{font-size:0.6471rem;color:var(--soft-t);font-weight:700;margin-top:2px}
+.l24t .v{font-size:min(1rem,4.4vw);font-weight:800;line-height:1.15;white-space:nowrap;letter-spacing:-.3px}
+.l24t .l{white-space:nowrap}.l24t .v.sm{font-size:min(0.8235rem,3.7vw);letter-spacing:-.4px}
+.l24t .l{font-size:min(0.6471rem,3vw);color:var(--soft-t);font-weight:700;margin-top:2px}
 .daysub{font-size:0.7059rem;color:var(--soft-t);font-weight:700}
 .auth{max-width:420px;margin:0 auto;padding-top:16px;text-align:center}
 .logo{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,var(--peach),var(--lav));display:grid;place-items:center;font-size:48px;box-shadow:var(--shadow);overflow:hidden}
@@ -212,7 +213,8 @@ textarea.note{margin-top:10px;min-height:0;resize:none;font-size:0.8824rem}
 body.night .micBtn{background:#2E6E6C}
 .micBtn:not(.hidden)+.iconbtn{margin-left:0}
 header>div:nth-child(2){min-width:0;flex:0 1 auto}
-.hname,.hage{overflow-wrap:break-word}
+.hage{overflow-wrap:break-word}
+.hage{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .micGlyph{width:1.5rem;height:1.5rem}
 .vMic{display:grid;place-items:center;width:max(96px,5.6rem);height:max(96px,5.6rem);margin:12px auto 4px;border:none;border-radius:50%;background:#E5484D;color:#fff;cursor:pointer;box-shadow:var(--shadow);animation:rec 1.4s ease-in-out infinite}
 .vMic .micGlyph{width:2.4rem;height:2.4rem}
@@ -255,7 +257,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .mins input{text-align:center;font-weight:800}
 .pastSum{text-align:center;font-weight:800;margin:14px 0 4px;color:var(--ink)}
 .perr{text-align:center;color:#B0504F;font-weight:700;font-size:0.7647rem;min-height:18px;margin:6px 0 2px}
-.toast.act{pointer-events:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px;white-space:normal;max-width:calc(100vw - 24px);width:max-content;border-radius:24px;text-align:left}
+/* web-v48: the toast with buttons is .hasact (it was .act, which the v46 big Today buttons also use, so they painted the toast text ink-on-ink and made it a 116px slab). One compact row: message left, Undo right; extra buttons wrap under the message. */
+.toast.hasact{pointer-events:auto;justify-content:flex-start;flex-wrap:wrap;gap:2px 8px;min-height:56px;width:calc(100vw - 24px);max-width:460px;padding:6px 8px 6px 18px;border-radius:28px;text-align:left}
+.toast .tmsg{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere;padding:4px 0}
+.toast.hasact .undo{flex:none}
 .toast .undo{background:var(--peach);border:none;border-radius:999px;padding:4px 12px;margin-left:10px;font:inherit;font-weight:800;color:#4A4560;cursor:pointer}
 /* night: the toast turns light, so the Undo pill is the brand teal with white text (5.0:1); light keeps peach + ink (6.9:1) */
 body.night .toast .undo{background:#0E7C7B;color:#fff}
@@ -334,7 +339,7 @@ details.more[open]>summary::after{content:"\25B4"}
 .gentle{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:var(--lav);color:var(--ink);font-size:0.8235rem;font-weight:700;line-height:1.3;text-align:center}
 .gentle .chip{width:100%;min-height:44px;margin-top:8px;background:var(--card)}
 .customBox{margin:0 0 10px}.customBox input{width:100%}
-.toast .undo+.undo{margin-left:4px}.toast .undo:not(:last-child){margin-right:0}
+
 /* web-v41 audit pass: contrast (WCAG AA), 44pt tap targets, Reduce Motion. Look and layout stay the same. */
 .link,.notelink,.pastlink{color:var(--link)}
 .gs .l,.gs .c{opacity:.92}
@@ -342,7 +347,7 @@ details.more[open]>summary::after{content:"\25B4"}
 .link{min-height:44px}
 .seg button,.chip,.who select,.notelink{min-height:44px}
 .legal a,.legal .link{display:inline-block;padding:15px 6px}
-.toast .undo{min-height:44px;margin:-10px -8px -10px 8px;padding:0 14px;white-space:nowrap}
+.toast .undo{min-height:44px;margin:0;padding:0 16px;white-space:nowrap}
 .docbar .btn.mint{background:#C6EBDD}.docbar .btn.peach{background:#FFD9C4}.docbar .btn{color:#4A4560}
 body.night .vRec{color:#FF8A8F}
 body.night .vRec i{background:#FF8A8F}
@@ -350,21 +355,23 @@ body.night .vRec i{background:#FF8A8F}
 
 /* web-v46 simpler Today and Reports: three big buttons with their own last-time, one slim Medicine row, Today's log behind a row; Reports = 24h row, week table, doctor card, compact rows */
 .acts{margin-top:2px}
-.act{display:flex;align-items:center;gap:16px;width:100%;min-height:116px;border:none;border-radius:28px;padding:0 20px;font:inherit;color:var(--ink);text-align:left;box-shadow:var(--shadow);margin-bottom:12px;cursor:pointer;transition:transform .1s}
+.act{display:flex;align-items:center;gap:16px;width:100%;min-height:116px;border:none;border-radius:28px;padding:12px 18px;font:inherit;color:var(--ink);text-align:left;box-shadow:var(--shadow);margin-bottom:12px;cursor:pointer;transition:transform .1s}
 .act:active{transform:scale(.98)}
-.act .em{flex:none;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.65);display:grid;place-items:center;font-size:34px}
+.act .em{flex:none;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.65);display:grid;place-items:center;font-size:34px}
 body.night .act .em{background:rgba(255,255,255,.08)}
 .act .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .act .tx b{font-size:1.45rem;font-weight:800;line-height:1.1}
 .act .tx .ago{font-size:1.05rem;font-weight:800;line-height:1.2}
-.act .tx small{font-size:0.7647rem;font-weight:700;color:var(--soft-t);line-height:1.25}
-.act .plus{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:1.8rem;font-weight:800;line-height:1;color:var(--ink)}
+.act .tx b,.act .tx .ago,.act .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .tx small{font-size:min(0.7647rem,3.7vw);font-weight:700;color:var(--soft-t);line-height:1.25}
+.act .plus{flex:none;min-width:46px;height:46px;padding:0 2px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:1.8rem;font-weight:800;line-height:1;color:var(--ink)}
 body.night .act .plus{background:rgba(255,255,255,.12)}
+.act{gap:14px}
 .act.feed{background:var(--peach)}.act.diaper{background:var(--mint)}.act.sleep{background:var(--blue)}
 .dueln.over{font-weight:800}
-.medRow{display:flex;align-items:center;gap:6px;margin:0 0 12px;min-width:0;min-height:52px;background:var(--card);border-radius:999px;box-shadow:var(--shadow);padding:4px 6px 4px 4px}
+.medRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-width:0;min-height:52px;background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:4px 6px 4px 4px}
 .medRow .medBtn,.medBtn.icon{flex:none;background:none;box-shadow:none;padding:0 12px 0 14px;min-height:44px;font-size:0.8824rem}
-.medRow .suppChips{margin:0;padding:0;justify-content:flex-start}
+.medRow .suppChips{margin:0;padding:0;justify-content:flex-start;flex-wrap:wrap;overflow:visible}
 .medRow .suppChip{background:var(--yellow);box-shadow:none}
 .medRow .suppChip .st{color:var(--soft-t)}
 .medRow .lastMed{background:none;box-shadow:none;padding:0 6px 0 4px}
@@ -382,11 +389,11 @@ body.night .act .plus{background:rgba(255,255,255,.12)}
 .pg{font-size:1.25rem;margin:0 2px 12px}
 .l24grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .l24grid.four .l24t{grid-column:auto !important}
-.wk{display:grid;grid-template-columns:minmax(56px,1.15fr) 1fr 1fr 1fr 1.7fr;align-items:center;width:100%;min-height:44px;border:none;border-top:1px dashed var(--line);border-radius:0;background:none;font:inherit;color:var(--ink);padding:0 10px;text-align:center;font-variant-numeric:tabular-nums;cursor:pointer}
+.wk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.65fr) minmax(0,.65fr) minmax(0,.65fr) minmax(0,1.5fr);align-items:center;width:100%;min-height:44px;border:none;border-top:1px dashed var(--line);border-radius:0;background:none;font:inherit;color:var(--ink);padding:0 10px;text-align:center;font-variant-numeric:tabular-nums;cursor:pointer}
 .wk>*{min-width:0}
-.wk b{font-weight:800;font-size:0.9412rem}
-.wk .d{text-align:left;font-weight:800;font-size:0.9412rem}
-.wk.head{min-height:30px;border-top:none;cursor:default;font-size:0.7647rem;font-weight:800;color:var(--soft-t)}
+.wk b{font-weight:800;font-size:min(0.9412rem,4.4vw);white-space:nowrap}
+.wk .d{white-space:nowrap;text-align:left;font-weight:800;font-size:min(0.9412rem,4.4vw)}
+.wk.head{min-height:30px;border-top:none;cursor:default;white-space:nowrap;font-size:min(0.7647rem,3.3vw);font-weight:800;color:var(--soft-t)}
 .wk.today{background:var(--lav);border-radius:14px;border-top-color:transparent}
 .wkcard{padding-bottom:12px}
 .docc{background:var(--peach);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
@@ -405,6 +412,7 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
 #detTotals .totals{grid-template-columns:repeat(2,1fr)}
 #sheet .again{min-height:48px;box-shadow:none;border:2px solid var(--line);margin:0 0 12px}
 .banner{padding:6px 8px 6px 14px;margin-bottom:12px;font-size:0.7647rem}
+.banner .bt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.banner .btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -492,9 +500,9 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
 
   <section class="view on" id="v-today">
     <div class="acts">
-      <button class="act feed" id="bFeed"><span class="em" aria-hidden="true">🍼</span><span class="tx"><b>Feed</b><span class="ago" id="sFeed">Tap to log</span><small class="dueln hidden" id="feedDue"></small></span><span class="plus" aria-hidden="true">+</span></button>
-      <button class="act diaper" id="bDiaper"><span class="em" aria-hidden="true">🧷</span><span class="tx"><b>Diaper</b><span class="ago" id="sDiaper">Tap to log</span></span><span class="plus" aria-hidden="true">+</span></button>
-      <button class="act sleep" id="bSleep"><span class="em" aria-hidden="true">🌙</span><span class="tx"><b id="sleepLbl">Sleep</b><span class="ago" id="sSleep">Tap to log</span></span><span class="plus" id="sleepPlus" aria-hidden="true">+</span></button>
+      <button class="act feed" id="bFeed" aria-label="Log a feed"><span class="em" aria-hidden="true">🍼</span><span class="tx"><b>Feed</b><span class="ago" id="sFeed">Tap to log</span><small class="dueln hidden" id="feedDue"></small></span></button>
+      <button class="act diaper" id="bDiaper" aria-label="Log a diaper"><span class="em" aria-hidden="true">🧷</span><span class="tx"><b>Diaper</b><span class="ago" id="sDiaper">Tap to log</span></span></button>
+      <button class="act sleep" id="bSleep" aria-label="Log sleep"><span class="em" aria-hidden="true">🌙</span><span class="tx"><b id="sleepLbl">Sleep</b><span class="ago" id="sSleep">Tap to log</span></span><span class="plus hidden" id="sleepPlus" aria-hidden="true"></span></button>
     </div>
     <button class="fixend hidden" id="fixEnd"></button>
     <div class="medRow"><button class="medBtn" id="addMed">💊 Medicine</button><div class="suppChips hidden" id="suppChips" role="group" aria-label="Supplements today"></div><button class="lastMed hidden" id="lastMed" aria-label="Log the last medicine again"></button></div>
@@ -551,7 +559,7 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
     <div class="card">
       <div id="babySwitch"></div>
       <label class="f">Baby's name</label><input id="pName">
-      <div class="row"><div><label class="f">Birthdate</label><input id="pBirth" type="date"></div><div><label class="f">Birth time (optional)</label><input id="pBirthTime" type="time"></div></div>
+      <div class="row wrapf"><div><label class="f">Birthdate</label><input id="pBirth" type="date"></div><div><label class="f">Birth time (optional)</label><input id="pBirthTime" type="time"></div></div>
       <label class="f">Each day starts at</label>
       <div class="seg" id="dayStartSeg" style="margin-bottom:6px"><button data-ds="midnight">Midnight</button><button data-ds="birth">Baby's birth time</button></div>
       <div class="muted" id="dayStartHint" style="margin-bottom:12px"></div>
@@ -643,7 +651,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v47'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v48'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -707,9 +715,10 @@ function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':dur
 /* FMT_END */
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toLocalInput(t){const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
-function toastActs(m,acts,ms){const t=$('#toast');t.innerHTML=esc(m)+acts.map((a,i)=>`<button class="undo" data-ta="${i}"${a.label==='Undo'?' id="undoBtn"':''}>${esc(a.label)}</button>`).join('');t.classList.add('on','act');
-  $$('#toast [data-ta]').forEach(b=>b.onclick=()=>{t.classList.remove('on','act');acts[+b.dataset.ta].fn()});clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on','act'),ms||5000)}
+function toast(m){const t=$('#toast');setNavH();t.textContent=m;t.classList.remove('hasact');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function setNavH(){const n=document.querySelector('nav');document.documentElement.style.setProperty('--navh',((n&&n.offsetHeight)||76)+'px')} /* toasts sit just above the tab bar, whatever the text size */
+function toastActs(m,acts,ms){const t=$('#toast');setNavH();t.innerHTML='<span class="tmsg">'+esc(m)+'</span>'+acts.map((a,i)=>`<button class="undo" data-ta="${i}"${a.label==='Undo'?' id="undoBtn"':''}>${esc(a.label)}</button>`).join('');t.classList.add('on','hasact');
+  $$('#toast [data-ta]').forEach(b=>b.onclick=()=>{t.classList.remove('on','hasact');acts[+b.dataset.ta].fn()});clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on','hasact'),ms||5000)}
 function toastUndo(m,fn){toastActs(m,[{label:'Undo',fn}])}
 function ageText(b){if(!b)return'';const days=Math.floor((Date.now()-new Date(b+'T00:00'))/864e5);if(days<0)return'Arriving soon';if(days<14)return days+' days old';if(days<90)return Math.floor(days/7)+' weeks old';const mo=Math.floor(days/30.44);return mo<24?mo+' months old':Math.floor(mo/12)+' years old'}
 const person=id=>(D&&D.people.find(c=>c.id===id))||{name:'Former caregiver',color:'#eee'};
@@ -1023,8 +1032,8 @@ function delGrowth(id){D.growth=(D.growth||[]).filter(x=>x.id!==id);
 /* ======================= RENDER ======================= */
 /* SLEEPCARD-START: the Today Sleep card text (unit-tested in tests/simple-logging.test.js). Plain words, shared duration format, never "0m". */
 function sleepGlance(running,lastEnded,now){
-  if(running){const ms=now-running.start;return ms<6e4?'Asleep · just now':'Asleep '+dur(ms)}
-  if(lastEnded){const ms=now-lastEnded.end;return ms<6e4?'Awake · just now':'Awake '+dur(ms)}
+  if(running){const ms=now-running.start;return ms<6e4?'Just fell asleep':'Asleep '+dur(ms)}
+  if(lastEnded){const ms=now-lastEnded.end;return ms<6e4?'Just woke up':'Awake '+dur(ms)}
   return 'No sleep yet'}
 /* when did they wake up? A wake time plus a length can run into the future or into a sleep that is already logged. This returns a gentle
    message and, when there is room, one fix that fits (null when everything is fine). ft formats a time. */
@@ -1098,7 +1107,7 @@ function render(){
   $('#hname').textContent=D.baby.name||'Baby';$('#hage').textContent=ageText(D.baby.birthdate);$('#avatar').innerHTML=babyPic(D.baby.emoji);
   renderWho();
   const hasSample=MODE==='demo'&&D.entries.some(e=>e.sample);
-  $('#banner').innerHTML=MODE==='demo'?`<div class="banner">✨ <span><b>Demo mode</b> · stays on this device</span><button class="btn sm" id="goReal">Make it real</button></div>`:'';
+  $('#banner').innerHTML=MODE==='demo'?`<div class="banner"><span class="bt">✨ <b>Demo mode</b></span><button class="btn sm" id="goReal">Make it real</button></div>`:'';
   if(MODE==='demo')$('#goReal').onclick=leaveDemo;
   renderToday();renderReports();renderFamily();
 }
@@ -1135,12 +1144,13 @@ function renderToday(){
   const sl=running('sleep'), ls=E.find(e=>e.type==='sleep'&&e.end);
   $('#sDiaper').textContent=ld?ago(ld.start):'Tap to log';
   $('#sSleep').textContent=sleepGlance(sl,ls,Date.now());
-  $('#bSleep').classList.toggle('running',!!sl);$('#sleepLbl').textContent=sl?'Wake up':'Sleep';$('#sleepPlus').textContent=sl?'☀️':'+';
+  $('#bSleep').classList.toggle('running',!!sl);$('#sleepLbl').textContent=sl?'Wake up':'Sleep';$('#sleepPlus').textContent=sl?'☀️':'';$('#sleepPlus').classList.toggle('hidden',!sl);
   const ft=running('feed','breast'),pt=running('pump');$('#bFeed').classList.toggle('running',!!(ft||pt));
   $('#sFeed').textContent=ft?'Nursing '+clock(feedTotal(ft)*1000):pt?'Pumping '+clock(Date.now()-pt.start):lf?ago(lf.start):'Tap to log';
   const sups=renderSupps(),lm=E.find(e=>e.type==='medicine'&&e.start<=Date.now()+6e4&&e.start>Date.now()-7*864e5&&!(sups.length&&isSupp(e)));
   $('#lastMed').classList.toggle('hidden',!lm);$('#lastMed').dataset.id=lm?lm.id:'';
   if(lm)$('#lastMed').innerHTML=`<span>Last: <b style="background:none;padding:0">${esc((lm.details&&lm.details.name)||'Medicine')}</b> · ${esc(ago(lm.start))}</span><b>↻ Again</b>`;
+  [['#bFeed','Log a feed','#sFeed'],['#bDiaper','Log a diaper','#sDiaper'],['#bSleep',sl?'Wake up':'Log sleep','#sSleep']].forEach(([b,l,t])=>$(b).setAttribute('aria-label',l+'. '+$(t).textContent)); /* the whole card is the tap target; its name says what it does and the last time */
   renderDue();renderFixEnd();
   const le=E.find(e=>e.start<=Date.now()+6e4||!e.end);
   $('#logLatest').textContent=le?'Latest: '+describe(le).t+' · '+fmtT(le.start):'Nothing logged yet';
@@ -2502,7 +2512,7 @@ async function boot(forceAuth){
   const {data}=await sb.auth.getSession();
   if(data.session){user=data.session.user;startCloud()}else showAuth();
 }
-window.__littledays={get mode(){return MODE},get data(){return D},get queue(){return Q},startDemo,sampleEntries,demoSampleStale,refreshDemoSample,docText};
+window.__littledays={savedUndo,toast,get mode(){return MODE},get data(){return D},get queue(){return Q},startDemo,sampleEntries,demoSampleStale,refreshDemoSample,docText};
 boot();
 })();
 </script>

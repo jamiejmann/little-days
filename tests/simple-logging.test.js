@@ -73,8 +73,8 @@ test('Medicine: name, dose, time and the Today checkbox stay; how given, which m
   assert.ok(m.indexOf('id="mDose"') > m.indexOf('</details>') && /Supplement · show on Today/.test(m) && /\['Vitamin D','Tylenol'\]/.test(code));
 });
 test('web-v46: version in step with the service worker', () => {
-  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v47');
-  assert.ok(/little-days-v47/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
+  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v48');
+  assert.ok(/little-days-v48/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
 });
 
 // ---- Today Sleep card wording (Jamie, t450u) ----
@@ -89,8 +89,8 @@ test('Sleep card: Awake with the time since the last wake-up, in 1h 5m style', (
 });
 test('Sleep card: Asleep while the timer runs; just now under a minute; No sleep yet; never 0m', () => {
   assert.equal(sleepGlance({ start: NOW - 20 * MIN }, null, NOW), 'Asleep 20m');
-  assert.equal(sleepGlance(null, { end: NOW - 20000 }, NOW), 'Awake · just now');
-  assert.equal(sleepGlance({ start: NOW - 5000 }, null, NOW), 'Asleep · just now');
+  assert.equal(sleepGlance(null, { end: NOW - 20000 }, NOW), 'Just woke up');
+  assert.equal(sleepGlance({ start: NOW - 5000 }, null, NOW), 'Just fell asleep');
   assert.equal(sleepGlance(null, null, NOW), 'No sleep yet');
   for (const x of [0, 1000, 59000, 60000, 3600000]) assert.ok(!/\b0m\b/.test(sleepGlance(null, { end: NOW - x }, NOW)));
 });
@@ -212,7 +212,7 @@ test('web-v46 Today: three big buttons with the last time inside, a Medicine row
 });
 test('web-v46: header has no "Day N"; the demo banner is one slim line; Logging as lives on Family', () => {
   assert.ok(!/' · Day '/.test(code.slice(code.indexOf("$('#hage')"), code.indexOf("$('#hage')") + 200)));
-  assert.ok(/<b>Demo mode<\/b> · stays on this device/.test(html));
+  assert.ok(/<b>Demo mode<\/b>/.test(html));
   const fam = html.slice(html.indexOf('<section class="view" id="v-family">'));
   assert.ok(fam.indexOf('id="whoBar"') > 0 && fam.indexOf('id="whoBar"') < fam.indexOf('Baby profile'));
   assert.ok(/id="syncNote"/.test(html) && /classList\.toggle\('hidden',!\(o\|\|q\)\)/.test(code), 'offline note shows only when offline or waiting to sync');
@@ -256,3 +256,12 @@ test('web-v46 Reports: nothing lost. Every chart, the totals, colors and growth 
   assert.ok(/Today' \)?\+' so far'|' so far'/.test(code), 'Today so far totals stay in the detail screens');
 });
 
+
+test('web-v48: the toast with buttons never reuses the Today big-button class (.act painted its text ink-on-ink); no + circles on the three Today buttons', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!/\.toast\.act\b|classList\.(add|remove)\([^)]*'act'/.test(html));
+  assert.ok(/\.toast\.hasact/.test(html));
+  const today = html.slice(html.indexOf('<div class="acts">'), html.indexOf('<button class="fixend'));
+  assert.equal((today.match(/class="plus/g) || []).length, 1); // only the sun, shown while asleep
+  assert.ok(/id="bFeed" aria-label="Log a feed"/.test(today) && /id="bDiaper" aria-label="Log a diaper"/.test(today));
+});

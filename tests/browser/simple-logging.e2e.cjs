@@ -13,7 +13,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const D = () => p.evaluate(() => window.__littledays.data); const last = async () => { const d = await D(); return d.entries[d.entries.length - 1]; };
   const stopRunning = async () => { await p.evaluate(() => { const d = window.__littledays.data; d.entries.forEach((e) => { if (!e.end && e.type !== 'sleep' || (e.type === 'sleep' && !e.end)) e.end = Date.now(); }); }); };
   await stopRunning();
-  const hide = () => p.evaluate(() => document.querySelector('#toast').classList.remove('on', 'act'));
+  const hide = () => p.evaluate(() => document.querySelector('#toast').classList.remove('on', 'hasact'));
   // web-v46: the day's entries live on the Today's log screen; go there to tap an entry, come back to the home buttons after
   const goLog = async () => { await p.click('nav [data-v=today]'); await p.click('#logRow'); await p.waitForSelector('#v-log.on'); };
   const goHome = () => p.click('nav [data-v=today]');
@@ -144,7 +144,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.evaluate(() => { const d = window.__littledays.data; d.entries.push({ id: 'sl1', type: 'sleep', start: Date.now() - 125 * 6e4, end: Date.now() - 65 * 6e4, by: d.me, details: {} }); }); await p.click('#nightBtn'); await p.click('#nightBtn');
   ok((await p.textContent('#sSleep')).trim() === 'Awake 1h 5m', 'Sleep card after a wake-up: ' + (await p.textContent('#sSleep')).trim());
   await p.evaluate(() => { window.__littledays.data.entries.find((x) => x.id === 'sl1').end = Date.now() - 20000; }); await p.click('#nightBtn'); await p.click('#nightBtn');
-  ok((await p.textContent('#sSleep')).trim() === 'Awake · just now', 'under a minute says "Awake · just now": ' + (await p.textContent('#sSleep')).trim());
+  ok((await p.textContent('#sSleep')).trim() === 'Just woke up', 'under a minute says "Just woke up": ' + (await p.textContent('#sSleep')).trim());
   await p.evaluate(() => { const d = window.__littledays.data; d.entries.push({ id: 'sl2', type: 'sleep', start: Date.now() - 20 * 6e4, end: null, by: d.me, details: {} }); }); await p.click('#nightBtn'); await p.click('#nightBtn');
   ok((await p.textContent('#sSleep')).trim() === 'Asleep 20m', 'timer running: ' + (await p.textContent('#sSleep')).trim());
   ok(!/\b0m\b/.test(await p.textContent('#sSleep')) && (await p.textContent('#sleepLbl')) === 'Wake up', 'no "0m"; button flips to Wake up while asleep');
