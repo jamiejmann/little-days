@@ -1,4 +1,4 @@
-// web-v45 "simpler logging" checks: one-tap dirty diaper, Feed opens on the last type, breastfeed with no side and no prefill,
+// web-v46 (simplified Today and Reports on top of the v45 "simpler logging") checks: one-tap dirty diaper, Feed opens on the last type, breastfeed with no side and no prefill,
 // pump leads with the amount, medicine extras under More details. Run: node --test tests/
 const test = require('node:test'); const assert = require('node:assert/strict');
 const fs = require('node:fs'); const path = require('node:path'); const vm = require('node:vm');
@@ -72,9 +72,9 @@ test('Medicine: name, dose, time and the Today checkbox stay; how given, which m
   assert.ok(m.indexOf('id="mSupp"') < m.indexOf('id="mMore"') && m.indexOf('id="mMore"') < m.indexOf('data-mh="dropper"') && m.indexOf('id="mMore"') < m.indexOf('data-mk="Formula"') && m.indexOf('id="mMore"') < m.indexOf('id="mFeedBox"'));
   assert.ok(m.indexOf('id="mDose"') > m.indexOf('</details>') && /Supplement · show on Today/.test(m) && /\['Vitamin D','Tylenol'\]/.test(code));
 });
-test('web-v45: version in step with the service worker', () => {
-  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v45');
-  assert.ok(/little-days-v45/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
+test('web-v46: version in step with the service worker', () => {
+  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v46');
+  assert.ok(/little-days-v46/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
 });
 
 // ---- Today Sleep card wording (Jamie, t450u) ----
@@ -95,7 +95,7 @@ test('Sleep card: Asleep while the timer runs; just now under a minute; No sleep
   for (const x of [0, 1000, 59000, 60000, 3600000]) assert.ok(!/\b0m\b/.test(sleepGlance(null, { end: NOW - x }, NOW)));
 });
 test('Sleep: home button stays "Sleep", one sheet for logging and editing, titled "Log a sleep" / "Edit sleep"', () => {
-  assert.ok(/<span id="sleepLbl">Sleep<\/span>/.test(html));
+  assert.ok(/<b id="sleepLbl">Sleep<\/b>/.test(html));
   const sh = code.slice(code.indexOf('function sleepSheet'), code.indexOf('function sleepSheet') + 1200);
   assert.ok(/\$\{edit\?'Edit sleep':'Log a sleep'\}/.test(sh) && /How long\?/.test(sh) && /When did they wake up\?/.test(sh));
   assert.ok(/if\(e\.type==='sleep'&&e\.end\)return sleepSheet\(e\)/.test(code), 'editing a saved sleep opens the same chip sheet');
@@ -166,11 +166,10 @@ test('When? is two even rows of three, including 2h ago, labels on one line', ()
   assert.deepEqual(html.match(/const WHEN_AGO=\[([^\]]*)\]/)[1].split(',').map(Number), [15, 30, 60, 120]);
   assert.ok(/white-space:nowrap/.test(html.slice(html.indexOf('.chips.wake'), html.indexOf('.chips.wake')+180)));
 });
-test('Last 24 hours uses an even 3+2 tile grid that can hold 12h 54m', () => {
-  assert.ok(/l24grid\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/.test(html));
-  assert.ok(/l24t:nth-child\(4\)\{grid-column:2 \/ span 2\}/.test(html));
-  assert.ok(/l24t:nth-child\(5\)\{grid-column:4 \/ span 2\}/.test(html));
-  assert.ok(/s\.bottle\?bottleTotal\(s\):'—'/.test(html) && !/bottleTotal\(s\)\.replace\(' ',''\)/.test(html), 'Bottle tile keeps a space before oz or ml');
+test('Reports: Last 24 hours is one even row of four (Feeds, Wet, Dirty, Sleep) that can hold 12h 54m', () => {
+  assert.ok(/l24grid\.four\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}/.test(html));
+  assert.ok(/\['🍼','Feeds'/.test(html) && /\['💧','Wet'/.test(html) && /\['💩','Dirty'/.test(html) && /\['🌙','Sleep'/.test(html));
+  assert.ok(/\.l24t \.v\{[^}]*white-space:nowrap/.test(html));
 });
 test('toast action labels stay on one line', () => {
   assert.ok(/\.toast \.undo\{[^}]*white-space:nowrap/.test(html));
@@ -199,7 +198,61 @@ test('Reports poop card and PDF show only Colors logged; texture and amount stay
 test('Reports view can scroll the last card fully above the tab bar', () => {
   assert.ok(/padding-bottom:calc\(128px \+ env\(safe-area-inset-bottom\)\)/.test(html));
 });
-test('Reports tiles and averages make the unit obvious (count, oz/ml, duration)', () => {
-  assert.ok(/Feeds \(count\)/.test(html) && /Bottle total/.test(html) && /Nursing time/.test(html));
+test('Reports: units stay obvious (oz/ml, durations) in the compact rows, detail tiles and averages', () => {
+  assert.ok(/Nursing time/.test(html) && /in the last 24 hours/.test(html) && /bottleTotal\(t24\)/.test(html));
   assert.ok(/feeds a day/.test(html) && /of sleep a day/.test(html));
 });
+
+// ---- web-v46: Today A ----
+const today = html.slice(html.indexOf('<section class="view on" id="v-today">'), html.indexOf('<section class="view" id="v-log">'));
+test('web-v46 Today: three big buttons with the last time inside, a Medicine row and a Today\'s log row, nothing else', () => {
+  for (const id of ['bFeed', 'bDiaper', 'bSleep', 'sFeed', 'sDiaper', 'sSleep', 'feedDue', 'addMed', 'logRow', 'logLatest', 'suppChips', 'lastMed']) assert.ok(new RegExp('id="' + id + '"').test(today), id);
+  for (const gone of [/id="gFeed"/, /id="gDiaper"/, /id="gSleep"/, /class="glance"/, /id="l24"/, /id="l24card"/, /id="goalsCard"/, /id="dguide"/, /id="bAgain"/, /id="timeline"/, /id="whoBar"/, /class="due /]) assert.doesNotMatch(today, gone, String(gone));
+  assert.equal((today.match(/class="act /g) || []).length, 3);
+});
+test('web-v46: header has no "Day N"; the demo banner is one slim line; Logging as lives on Family', () => {
+  assert.ok(!/' · Day '/.test(code.slice(code.indexOf("$('#hage')"), code.indexOf("$('#hage')") + 200)));
+  assert.ok(/<b>Demo mode<\/b> · stays on this device/.test(html));
+  const fam = html.slice(html.indexOf('<section class="view" id="v-family">'));
+  assert.ok(fam.indexOf('id="whoBar"') > 0 && fam.indexOf('id="whoBar"') < fam.indexOf('Baby profile'));
+  assert.ok(/id="syncNote"/.test(html) && /classList\.toggle\('hidden',!\(o\|\|q\)\)/.test(code), 'offline note shows only when offline or waiting to sync');
+});
+test('web-v46 Today\'s log: day arrows, summary line and the timeline moved to their own screen', () => {
+  const log = html.slice(html.indexOf('<section class="view" id="v-log">'), html.indexOf('<section class="view" id="v-reports">'));
+  for (const id of ['logBack', 'prevDay', 'nextDay', 'dayTitle', 'daySub', 'daySum', 'timeline']) assert.ok(new RegExp('id="' + id + '"').test(log), id);
+  const f = vm.runInContext('(' + code.match(/function sumLine\(r\)\{[\s\S]*?\n/)[0].replace(/\n$/, '') + ')', Object.assign(ctx, { dur: (ms) => { const m = Math.round(ms / 6e4); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : ''); } }));
+  assert.equal(f({ feeds: 5, pee: 4, poop: 0, both: 1, sleepMs: (7 * 60 + 21) * 6e4 }), '5 feeds · 5 wet · 1 dirty · 7h 21m sleep');
+  assert.equal(f({ feeds: 1, pee: 0, poop: 0, both: 0, sleepMs: 0 }), '1 feed · 0 wet · 0 dirty');
+});
+test('web-v46: Same bottle again lives in the Bottle sheet (new entries only), not on Today', () => {
+  const b = code.slice(code.indexOf('function bottleSheet'), code.indexOf('function bottleSheet') + 700);
+  assert.ok(/const lb=edit\?null:lastBottle\(\)/.test(b) && /\$\{lb\?againHtml\(lb\):''\}/.test(b));
+  assert.ok(/Same bottle again/.test(html) && /\$\('#bAgain'\)\.onclick=\(\)=>\{closeSheet\(\);repeatBottle\(\)\}/.test(code));
+});
+test('web-v46: the feed reminder is small text inside the Feed button, only when the alarm is on', () => {
+  assert.ok(/id="bFeed"[^]*id="feedDue"[^]*id="bDiaper"/.test(today));
+  const d = code.slice(code.indexOf('function renderDue'), code.indexOf('function renderDue') + 600);
+  assert.ok(/Next feed '\+fmtT\(i\.due\)/.test(d) && /i\.state==='feeding'/.test(d));
+});
+
+// ---- web-v46: Reports C ----
+const rep = html.slice(html.indexOf('<section class="view" id="v-reports">'), html.indexOf('<section class="view" id="v-detail">'));
+test('web-v46 Reports: 24h row, week table, pediatrician card right under it, then compact rows', () => {
+  const order = ['id="r24"', 'id="wkTable"', 'id="avgText"', 'id="docBtn"', 'id="copySum"', 'id="csvBtn"', 'id="moreRows"'].map((x) => rep.indexOf(x));
+  assert.ok(order.every((x) => x > 0) && order.every((x, i, a) => !i || x > a[i - 1]), String(order));
+  for (const gone of [/id="totals24"/, /id="totals"/, /Today so far/, /id="chFeeds"/, /id="growthCard"/]) assert.doesNotMatch(rep, gone, String(gone));
+  assert.ok(/Print or share summary/.test(rep) && /Copy summary/.test(rep) && /Export all \(CSV\)/.test(rep));
+});
+test('web-v46 Reports: week table has Feeds / Wet / Dirty / Sleep, today highlighted, a tap opens that day\'s log', () => {
+  assert.ok(/<span>Feeds<\/span><span>Wet<\/span><span>Dirty<\/span><span>Sleep<\/span>/.test(rep));
+  const r = code.slice(code.indexOf('function renderReports'), code.indexOf('function renderReports') + 3000);
+  assert.ok(/class="wk\$\{x\.i\?'':' today'\}"/.test(r) && /openLog\(\+b\.dataset\.off,'reports'\)/.test(r));
+  assert.ok(/\.wk\.today\{background:var\(--lav\)/.test(html) && /\.wk\{[^}]*min-height:44px/.test(html));
+});
+test('web-v46 Reports: nothing lost. Every chart, the totals, colors and growth sit one tap deeper', () => {
+  const det = html.slice(html.indexOf('<section class="view" id="v-detail">'), html.indexOf('<section class="view" id="v-family">'));
+  for (const id of ['chFeeds', 'chDiapers', 'chPump', 'poopDet', 'chSleep', 'growthCard', 'gAdd', 'detTotals']) assert.ok(new RegExp('id="' + id + '"').test(det), id);
+  for (const t of ['charts', 'bottle', 'nursing', 'pumped', 'colors', 'growth']) assert.ok(new RegExp(t + ":\\{t:").test(code), t);
+  assert.ok(/Today' \)?\+' so far'|' so far'/.test(code), 'Today so far totals stay in the detail screens');
+});
+

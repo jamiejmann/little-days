@@ -24,9 +24,9 @@ test('colors logged: plain facts, newest first, last date of each', () => {
 test('no colors logged: no line at all', () => { ctx.D.entries = [poop(29, null)]; assert.equal(ctx.poopColorsLine(ctx.poopStats(0, Date.now() + 1e9)), ''); });
 test('a normal color list reads the same as a red one (nothing is singled out)', () => { ctx.D.entries = [poop(30, 'yellow'), poop(29, 'green')]; assert.equal(ctx.poopColorsLine(ctx.poopStats(0, Date.now() + 1e9)), 'Colors logged: yellow (Nov 30), green (Nov 29)'); });
 
-test('"Today so far" has no targets, dots, checkmarks or disclaimer', () => {
-  const g = code.slice(code.indexOf('function renderGoals'), code.indexOf('function renderGoals') + 1200);
-  assert.ok(/Today so far/.test(g)); for (const bad of [/goalRange/, /goalDot/, /goalMark/, /\/ \$\{/, /disclaim/]) assert.ok(!bad.test(g), String(bad));
+test('web-v46: the "Today so far" card is gone and no targets, dots or checkmarks came back', () => {
+  assert.ok(!/id="goalsCard"/.test(html) && !/function renderGoals/.test(code));
+  for (const bad of [/goalRange/, /goalDot/, /goalMark/]) assert.ok(!bad.test(code), String(bad));
   assert.ok(!/Today's goals|today's goals/.test(code));
 });
 

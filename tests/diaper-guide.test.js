@@ -29,8 +29,6 @@ test('min is never above max', () => { for (const b of ctx.DIAPER_GUIDE) for (co
 test('wording stays neutral: no alarm or diagnosis words in the guide text', () => {
   const bad = /dehydrat|warning|danger|alert|abnormal|too (few|low|many)|not enough|urgent|diagnos|emergency/i;
   for (let d = 1; d <= 182; d++) assert.doesNotMatch(g(d).text, bad);
-  const sheet = html.slice(html.indexOf('function openDiaperGuideInfo'), html.indexOf('function renderToday'));
-  assert.doesNotMatch(sheet, bad); assert.match(sheet, /call your pediatrician/); assert.match(sheet, /Every baby is different/);
   assert.doesNotMatch(html, /Zoaks/i);
 });
 test("Today's goals use the same wet and dirty ranges", () => {
@@ -48,9 +46,7 @@ test('typical poop look matches the age band', () => {
   for (const d of [43, 182]) assert.match(g(d).look, /soft, like pudding, and yellow, tan or brown\.$/);
   for (let d = 1; d <= 182; d++) assert.doesNotMatch(g(d).look, /red|white|pale|blood|warning|abnormal|dehydrat/i);
 });
-test('poop look adds no new UI: it lives only inside the info sheet', () => {
-  const sheet = html.slice(html.indexOf('function openDiaperGuideInfo'), html.indexOf('function renderToday'));
-  assert.match(sheet, /g\.look/);
-  const line = html.slice(html.indexOf('function renderDiaperGuide'), html.indexOf('function openDiaperGuideInfo'));
-  assert.doesNotMatch(line, /look/);
+test('web-v46: no typical-range line, info sheet or Today so far card anywhere in the UI (the data stays for later)', () => {
+  for (const gone of [/id="dguide"/, /function renderDiaperGuide/, /function openDiaperGuideInfo/, /dgInfo/, /id="goalsCard"/, /function renderGoals/, /Typical diaper counts/, /id="goalsOn"/]) assert.doesNotMatch(html, gone, String(gone));
+  assert.match(html, /function goalTargets/); assert.match(html, /DIAPER_GUIDE_START/);
 });

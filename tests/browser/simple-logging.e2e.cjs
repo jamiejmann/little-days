@@ -14,6 +14,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const stopRunning = async () => { await p.evaluate(() => { const d = window.__littledays.data; d.entries.forEach((e) => { if (!e.end && e.type !== 'sleep' || (e.type === 'sleep' && !e.end)) e.end = Date.now(); }); }); };
   await stopRunning();
   const hide = () => p.evaluate(() => document.querySelector('#toast').classList.remove('on', 'act'));
+  // web-v46: the day's entries live on the Today's log screen; go there to tap an entry, come back to the home buttons after
+  const goLog = async () => { await p.click('nav [data-v=today]'); await p.click('#logRow'); await p.waitForSelector('#v-log.on'); };
+  const goHome = () => p.click('nav [data-v=today]');
 
   // ---- 1. Diaper: one tap saves ----
   let n0 = (await D()).entries.length;
@@ -42,10 +45,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.evaluate(() => { const d = window.__littledays.data; d.entries.push({ id: 'old1', type: 'diaper', subtype: 'poop', start: Date.now() - 3600e3, end: Date.now() - 600e3, by: d.me, details: { color: 'green', texture: 'runny', amount: 'big' } }); });
   await hide(); await p.click('#nightBtn'); await p.click('#nightBtn'); await p.waitForTimeout(200);
   ok(/Green · Runny · big amount/.test(await p.textContent('#timeline li[data-id="old1"]')), 'old poop entry still shows color, texture and amount in the day');
-  await p.click('#timeline li[data-id="old1"]'); await p.waitForSelector('#dSaveEdit');
+  await goLog(); await p.click('#timeline li[data-id="old1"]'); await p.waitForSelector('#dSaveEdit');
   ok((await p.textContent('#sheet h2')) === 'Edit diaper' && !!(await p.$('[data-dw]')) && !!(await p.$('#ePoop')), 'editing a diaper opens the chip sheet (type, When?, + Color or note)');
   ok(await p.$eval('.dbtn[data-k=poop]', (x) => x.classList.contains('on')) && await p.$eval('details.more', (d) => d.open) && await p.$eval('[data-pk=texture][data-pv=runny]', (x) => x.classList.contains('on')) && await p.$eval('[data-pk=amount][data-pv=big]', (x) => x.classList.contains('on')), 'Dirty is selected and + Color or note opens with the saved texture and amount');
-  await p.click('#dSaveEdit'); await p.waitForTimeout(250); const o1 = (await D()).entries.find((x) => x.id === 'old1'); ok(o1.details.color === 'green' && o1.details.texture === 'runny' && o1.details.amount === 'big', 'saving without changes keeps every field'); await hide();
+  await p.click('#dSaveEdit'); await p.waitForTimeout(250); const o1 = (await D()).entries.find((x) => x.id === 'old1'); ok(o1.details.color === 'green' && o1.details.texture === 'runny' && o1.details.amount === 'big', 'saving without changes keeps every field'); await hide(); await goHome();
 
   // ---- 2. Feed opens on the last type used, no chooser ----
   const setSide = (on) => p.evaluate((v) => { const c = document.querySelector('#trackSideOn'); if (c.checked !== v) c.click(); }, on);
@@ -117,13 +120,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     { id: 'old3', type: 'feed', subtype: 'breast', start: n - 2100e3, end: n - 1200e3, by: d.me, details: { left: 900, right: 0, acc: { L: 900, R: 0 }, lastSide: 'L' } }); });
   await hide(); await p.click('#nightBtn'); await p.click('#nightBtn'); await p.waitForTimeout(200);
   ok(/L 5m · R 5m/.test(await p.textContent('#timeline li[data-id="old2"]')) && /15m · Left/.test(await p.textContent('#timeline li[data-id="old3"]')), 'old two-side and one-side feeds still display');
-  await p.click('#timeline li[data-id="old2"]'); await p.waitForSelector('#fSaveEdit');
+  await goLog(); await p.click('#timeline li[data-id="old2"]'); await p.waitForSelector('#fSaveEdit');
   ok((await p.textContent('#sheet h2')) === 'Edit feed' && !!(await p.$('[data-fd]')) && !!(await p.$('[data-fw]')), 'editing a breastfeed opens the same How long? / When? chip sheet');
   ok(await p.$eval('details.more', (d) => d.open) && (await p.inputValue('#fL')) === '5' && (await p.inputValue('#fR')) === '5', 'a two-side feed opens + Side or note with 5m and 5m filled in');
   const before2 = (await D()).entries.find((x) => x.id === 'old2'); await p.click('#fSaveEdit'); await p.waitForTimeout(250); const same2 = (await D()).entries.find((x) => x.id === 'old2'); ok(same2.start === before2.start && same2.end === before2.end && same2.details.left === 300 && same2.details.right === 300, 'saving the split without changes keeps Left and Right'); await hide();
   await p.click('#timeline li[data-id="old3"]'); await p.waitForSelector('#fSaveEdit');
   ok(await p.$eval('[data-fd="15"]', (x) => x.classList.contains('on')) && await p.$eval('[data-bs=L]', (x) => x.classList.contains('on')), 'a one-side feed starts on 15m with Left selected');
-  await p.click('[data-fd="20"]'); await p.click('#fSaveEdit'); await p.waitForTimeout(250); const o3 = (await D()).entries.find((x) => x.id === 'old3'); ok(o3.details.left === 1200 && o3.details.right === 0 && Math.round((o3.end - o3.start) / 6e4) === 20, 'changing the minutes keeps the side'); await hide();
+  await p.click('[data-fd="20"]'); await p.click('#fSaveEdit'); await p.waitForTimeout(250); const o3 = (await D()).entries.find((x) => x.id === 'old3'); ok(o3.details.left === 1200 && o3.details.right === 0 && Math.round((o3.end - o3.start) / 6e4) === 20, 'changing the minutes keeps the side'); await goHome(); await hide();
   // ---- 4. Medicine ----
   await p.evaluate(() => document.querySelector('#scrim').classList.remove('on')); await hide();
   await p.click('#addMed'); await p.waitForSelector('#mName');
@@ -137,14 +140,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // ---- 5. Sleep wording (t450u) ----
   await p.evaluate(() => document.querySelector('#scrim').classList.remove('on')); await hide();
   await p.evaluate(() => { const d = window.__littledays.data; d.entries = d.entries.filter((x) => x.type !== 'sleep'); }); await p.click('#nightBtn'); await p.click('#nightBtn');
-  ok((await p.textContent('#gSleep')).trim() === 'No sleep yet', 'Sleep card with nothing logged: ' + (await p.textContent('#gSleep')).trim());
+  ok((await p.textContent('#sSleep')).trim() === 'No sleep yet', 'Sleep card with nothing logged: ' + (await p.textContent('#sSleep')).trim());
   await p.evaluate(() => { const d = window.__littledays.data; d.entries.push({ id: 'sl1', type: 'sleep', start: Date.now() - 125 * 6e4, end: Date.now() - 65 * 6e4, by: d.me, details: {} }); }); await p.click('#nightBtn'); await p.click('#nightBtn');
-  ok((await p.textContent('#gSleep')).trim() === 'Awake 1h 5m', 'Sleep card after a wake-up: ' + (await p.textContent('#gSleep')).trim());
+  ok((await p.textContent('#sSleep')).trim() === 'Awake 1h 5m', 'Sleep card after a wake-up: ' + (await p.textContent('#sSleep')).trim());
   await p.evaluate(() => { window.__littledays.data.entries.find((x) => x.id === 'sl1').end = Date.now() - 20000; }); await p.click('#nightBtn'); await p.click('#nightBtn');
-  ok((await p.textContent('#gSleep')).trim() === 'Awake · just now', 'under a minute says "Awake · just now": ' + (await p.textContent('#gSleep')).trim());
+  ok((await p.textContent('#sSleep')).trim() === 'Awake · just now', 'under a minute says "Awake · just now": ' + (await p.textContent('#sSleep')).trim());
   await p.evaluate(() => { const d = window.__littledays.data; d.entries.push({ id: 'sl2', type: 'sleep', start: Date.now() - 20 * 6e4, end: null, by: d.me, details: {} }); }); await p.click('#nightBtn'); await p.click('#nightBtn');
-  ok((await p.textContent('#gSleep')).trim() === 'Asleep 20m', 'timer running: ' + (await p.textContent('#gSleep')).trim());
-  ok(!/\b0m\b/.test(await p.textContent('#gSleep')) && (await p.textContent('#sleepLbl')) === 'Wake up', 'no "0m"; button flips to Wake up while asleep');
+  ok((await p.textContent('#sSleep')).trim() === 'Asleep 20m', 'timer running: ' + (await p.textContent('#sSleep')).trim());
+  ok(!/\b0m\b/.test(await p.textContent('#sSleep')) && (await p.textContent('#sleepLbl')) === 'Wake up', 'no "0m"; button flips to Wake up while asleep');
   await p.evaluate(() => { window.__littledays.data.entries = window.__littledays.data.entries.filter((x) => x.id !== 'sl2'); }); await p.click('#nightBtn'); await p.click('#nightBtn');
   ok((await p.textContent('#sleepLbl')) === 'Sleep', 'home button is labeled Sleep');
   await p.click('#bSleep'); await p.waitForSelector('[data-sd]'); ok((await p.textContent('#sheet h2')).trim() === 'Log a sleep', 'sheet title is "Log a sleep"'); await p.evaluate(() => document.querySelector('#scrim').classList.remove('on'));
@@ -181,13 +184,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   n0 = (await D()).entries.length; await p.click('#sdGo'); await p.waitForTimeout(200); ok((await D()).entries.length === n0, 'Save with no minutes logs nothing');
   await p.fill('#sdIn', '20'); await p.click('#sdGo'); await p.waitForTimeout(300); e = await last(); ok(Math.round((e.end - e.start) / 6e4) === 20 && Math.abs((NOW - e.end) - 900e3) < 120000, 'Custom 20m with wake 15m ago saved'); await hide();
   // 7. Editing a saved sleep opens the same chip sheet
-  const sid = e.id; await p.click('#nightBtn'); await p.click('#nightBtn'); await p.waitForTimeout(200); await p.click('#timeline li[data-id="' + sid + '"]'); await p.waitForSelector('[data-sd]');
+  const sid = e.id; await p.click('#nightBtn'); await p.click('#nightBtn'); await p.waitForTimeout(200); await goLog(); await p.click('#timeline li[data-id="' + sid + '"]'); await p.waitForSelector('[data-sd]');
   ok((await p.textContent('#sheet h2')) === 'Edit sleep' && !!(await p.$('[data-wk]')) && !(await p.$('#eStart')), 'edit opens the chip sheet (How long? / When did they wake up?), not date fields');
   ok(await p.$eval('[data-sd=custom]', (x) => x.classList.contains('on')) && (await p.inputValue('#sdIn')) === '20' && await p.$eval('[data-wk=pick]', (x) => x.classList.contains('on')), 'it starts from what was saved (Custom 20m, exact wake time)');
   const before = (await D()).entries.find((x) => x.id === sid); await p.click('#sSaveEdit'); await p.waitForTimeout(300); const same = (await D()).entries.find((x) => x.id === sid);
   ok(same.start === before.start && same.end === before.end, 'saving without changes leaves the times exactly as they were');
   await hide(); await p.click('#timeline li[data-id="' + sid + '"]'); await p.waitForSelector('[data-sd]'); await p.click('[data-sd="45"]'); await p.click('#sSaveEdit'); await p.waitForTimeout(300); const ch = (await D()).entries.find((x) => x.id === sid);
-  ok(Math.round((ch.end - ch.start) / 6e4) === 45 && ch.end === before.end, 'changing the length keeps the wake-up time'); await hide();
+  ok(Math.round((ch.end - ch.start) / 6e4) === 45 && ch.end === before.end, 'changing the length keeps the wake-up time'); await hide(); await goHome();
   // 8. Woke up, then Asleep now: always a new entry, the gap is never counted
   await p.evaluate(() => { const d = window.__littledays.data; d.entries = d.entries.filter((x) => x.type !== 'sleep'); });
   await p.click('#bSleep'); await p.click('#sNow'); await p.waitForTimeout(300); await p.click('#bSleep'); await p.waitForTimeout(300); await hide();
@@ -197,18 +200,20 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.click('#bSleep'); await p.waitForTimeout(200);
   // ---- Reports wording, Last 24 hours fit, no wrapping chips ----
   await p.evaluate(() => document.querySelector('#scrim').classList.remove('on')); await hide();
-  const l24 = await p.evaluate(() => { const g = document.querySelector('#l24'), tiles = [...g.children].map((t) => { const r = t.getBoundingClientRect(), v = t.querySelector('.v'); return { l: t.textContent.trim(), right: r.right, w: r.width, vr: v ? v.getBoundingClientRect().right : r.right, overflow: t.scrollWidth > t.clientWidth + 1 }; }); return { vw: innerWidth, gridRight: g.getBoundingClientRect().right, tiles, n: tiles.length }; });
-  ok(l24.n === 5 && l24.gridRight <= l24.vw + 1 && l24.tiles.every((t) => t.right <= l24.vw + 1 && !t.overflow), 'Last 24 hours: 5 tiles fit the width with no overflow');
+  await p.click('nav [data-v=reports]'); await p.waitForTimeout(300);
+  const l24 = await p.evaluate(() => { const g = document.querySelector('#r24'), tiles = [...g.children].map((t) => { const r = t.getBoundingClientRect(), v = t.querySelector('.v'); return { l: t.textContent.trim(), right: r.right, w: r.width, vr: v ? v.getBoundingClientRect().right : r.right, overflow: t.scrollWidth > t.clientWidth + 1 }; }); return { vw: innerWidth, gridRight: g.getBoundingClientRect().right, tiles, n: tiles.length }; });
+  ok(l24.n === 4 && l24.gridRight <= l24.vw + 1 && l24.tiles.every((t) => t.right <= l24.vw + 1 && !t.overflow), 'Last 24 hours: 4 tiles fit the width with no overflow');
   await p.evaluate(() => { const d = window.__littledays.data, n = Date.now(); d.entries.push({ id: 'longsleep', type: 'sleep', start: n - 13 * 3600e3, end: n - 6e4, by: d.me, details: {} }); });
   await p.click('#nightBtn'); await p.click('#nightBtn'); await p.waitForTimeout(200);
-  const long = await p.evaluate(() => { const t = [...document.querySelectorAll('#l24 .l24t')].find((x) => /Sleep/.test(x.textContent)); const v = t.querySelector('.v'); const r = v.getBoundingClientRect(), tr = t.getBoundingClientRect(); return { text: v.textContent.trim(), clip: v.scrollWidth > v.clientWidth + 1 || r.right > tr.right + 1 || tr.right > innerWidth + 1 }; });
+  const long = await p.evaluate(() => { const t = [...document.querySelectorAll('#r24 .l24t')].find((x) => /Sleep/.test(x.textContent)); const v = t.querySelector('.v'); const r = v.getBoundingClientRect(), tr = t.getBoundingClientRect(); return { text: v.textContent.trim(), clip: v.scrollWidth > v.clientWidth + 1 || r.right > tr.right + 1 || tr.right > innerWidth + 1 }; });
   ok(/12h 5?4m|12h 5[0-9]m/.test(long.text) && !long.clip, 'a long Sleep value like 12h 54m fits in its tile: ' + long.text);
-  await p.click('nav [data-v=reports]'); await p.waitForTimeout(400);
+  await p.click('#moreRows [data-det=charts]'); await p.waitForTimeout(300);
   const rep = await p.evaluate(() => ({ legend: (document.querySelector('#chDiapers') && document.querySelector('#chDiapers').parentElement.querySelector('.legend') || {}).textContent, pump: (document.querySelector('#pumpTitle') || {}).textContent, poop: ((document.querySelector('#poopCard') || {}).innerText || ''), pee: /Pee/.test((document.querySelector('#chDiapers') && document.querySelector('#chDiapers').parentElement.querySelector('.legend') || { textContent: '' }).textContent) }));
   ok(/Wet/.test(rep.legend) && /Dirty/.test(rep.legend) && /Both/.test(rep.legend) && !rep.pee && !/Poop/.test(rep.legend), 'Reports diaper legend is Wet / Dirty / Both: ' + (rep.legend || '').trim());
   ok(/Colors logged/.test(rep.poop) && /Color on \d+ of \d+ dirty diaper/.test(rep.poop) && !/Poop details/.test(rep.poop) && !/Colors logged:/.test(rep.poop), 'Reports poop card is the summary plus Color on N of M, no dated list: ' + (rep.poop || ''));
   if (rep.pump) ok(/Pumped \((oz|ml)\) per day/.test(rep.pump), 'Pumped chart title includes the unit: ' + rep.pump);
-  const ov = await p.evaluate(() => { const vw = innerWidth, bad = []; document.querySelectorAll('#app .card, #l24, #l24 .l24t, #totals24, #totals, #chFeeds, #chDiapers, #chPump, #chSleep, #avgText').forEach((el) => { const r = el.getBoundingClientRect(); if (r.width < 2) return; if (r.right > vw + 2 || el.scrollWidth > el.clientWidth + 2) bad.push((el.id || el.className || el.tagName) + ' r=' + Math.round(r.right)); }); return bad; });
+  await p.click('#detailBack'); await p.waitForTimeout(200);
+  const ov = await p.evaluate(() => { const vw = innerWidth, bad = []; document.querySelectorAll('#app .card, #r24, #r24 .l24t, #wkTable, #moreRows, #avgText').forEach((el) => { const r = el.getBoundingClientRect(); if (r.width < 2) return; if (r.right > vw + 2 || el.scrollWidth > el.clientWidth + 2) bad.push((el.id || el.className || el.tagName) + ' r=' + Math.round(r.right)); }); return bad; });
   ok(ov.length === 0, 'Reports and Today have no horizontal overflow: ' + ov.join(', '));
   await p.click('nav [data-v=today]').catch(() => {});
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs[0] : ''));
