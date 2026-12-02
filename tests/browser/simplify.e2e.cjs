@@ -57,6 +57,8 @@ const MEASURE = () => {
   // ---- Today's log screen ----
   await p.click('#logRow'); await p.waitForSelector('#v-log.on');
   ok(/Today/.test(await txt('#dayTitle')) && /\d+ feeds? · \d+ wet · \d+ dirty/.test(await txt('#daySum')), 'log shows a day summary line: ' + await txt('#daySum'));
+  ok(!/Day \d+ of life/.test(await txt('#v-log')), 'Today’s log header does not repeat Day N of life');
+  ok(/weeks old|days old|months old/.test(await txt('#hage')), 'age stays in the header: ' + await txt('#hage'));
   ok((await p.$$('#timeline li')).length > 3, 'log lists the day’s entries');
   ok(await p.$eval('#nextDay', (n) => n.disabled || n.getAttribute('aria-disabled') === 'true'), 'next-day arrow is disabled on today');
   await p.click('#prevDay'); await p.waitForTimeout(300);

@@ -117,6 +117,12 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .dbtn b{font-size:34px}.dbtn.on{box-shadow:inset 0 0 0 3px var(--ink)}
 .bigtime{font-size:46px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 4px}
 label.f{display:block;font-size:0.7647rem;font-weight:700;color:var(--soft);margin:10px 0 4px}
+.pwrow{position:relative}
+.pwrow input{padding-right:56px}
+.pwToggle{position:absolute;right:2px;top:50%;transform:translateY(-50%);min-width:44px;min-height:44px;border:none;background:none;color:var(--link);font:inherit;font-weight:800;font-size:0.7647rem;cursor:pointer;padding:0 8px}
+.pwhint{font-size:0.7647rem;color:var(--soft-t);font-weight:600;margin:6px 0 0;text-align:left;line-height:1.35}
+#magicSlotUp .or{margin-top:8px}.auth .btn{min-height:44px}
+.daysub:empty{display:none}
 input,select,textarea{width:100%;border:2px solid var(--line);border-radius:16px;padding:11px 14px;font:inherit;background:var(--bg);color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lav-d)}
 /* reports */
@@ -151,8 +157,8 @@ svg text{fill:var(--soft);font-family:inherit}
 .l24t .v{font-size:1rem;font-weight:800;line-height:1.15;white-space:nowrap;letter-spacing:-.3px}
 .l24t .l{white-space:nowrap}.l24t .v.sm{font-size:0.8235rem;letter-spacing:-.4px}
 .l24t .l{font-size:0.6471rem;color:var(--soft-t);font-weight:700;margin-top:2px}
-.daysub{font-size:0.7059rem;color:var(--soft);font-weight:700}
-.auth{max-width:420px;margin:0 auto;padding-top:28px;text-align:center}
+.daysub{font-size:0.7059rem;color:var(--soft-t);font-weight:700}
+.auth{max-width:420px;margin:0 auto;padding-top:16px;text-align:center}
 .logo{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,var(--peach),var(--lav));display:grid;place-items:center;font-size:48px;box-shadow:var(--shadow);overflow:hidden}
 .logo img,.avatar img,.doc .dh .av img{width:100%;height:100%;display:block;object-fit:cover}
 .chip img.bw{width:1.35em;height:1.35em;border-radius:30%;vertical-align:-.3em;display:inline-block}
@@ -160,11 +166,13 @@ svg text{fill:var(--soft);font-family:inherit}
 .auth .card{text-align:left}
 .msg{border-radius:16px;padding:10px 14px;font-size:0.8235rem;margin-top:10px}
 .msg.err{background:#F8D3D3;color:#7A3A3A}.msg.ok{background:var(--mint)}
-.consent{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 14px;text-align:left;font-size:0.7647rem;line-height:1.45}
+.consent{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin:0 0 10px;text-align:left;font-size:0.7647rem;line-height:1.4}
 .consent.need{border-color:#E39A9A}
-.consentRow{display:flex;gap:10px;align-items:flex-start;cursor:pointer;color:var(--ink)}
-.consentRow input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--lav-d)}
-.consentTerms{margin-top:8px;color:var(--soft)}.consentTerms a{color:var(--soft);font-weight:700}
+.auth .card #consentBox{margin:12px 0 0}
+.consentRow{display:flex;gap:10px;align-items:flex-start;cursor:pointer;color:var(--ink);min-height:44px}
+.consentRow input{width:22px;height:22px;flex:none;margin:11px 0 0;accent-color:var(--lav-d)}
+.consentTerms{margin-top:4px;color:var(--soft-t);font-weight:600}
+.consentTerms a{color:var(--link);font-weight:800;display:inline-block;min-height:44px;padding:12px 4px;margin:-8px 0}
 .legal{text-align:center;margin-top:14px;font-size:0.7647rem;color:var(--soft)}.legal a,.legal .link{color:var(--soft);font-size:0.7647rem;font-weight:700;padding:4px}
 .delbox{background:#FFF4F2;border-radius:18px;padding:12px 14px;margin:10px 0;font-size:0.8235rem;line-height:1.45}.delbox p{margin:6px 0}
 .link{background:none;border:none;color:var(--lav-d);font:inherit;font-weight:700;cursor:pointer;padding:6px;text-decoration:underline}
@@ -416,10 +424,6 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
     <h1>Babyway</h1>
     <div class="muted" style="margin-bottom:16px">Feeds, diapers, sleep, pumping, medicine &amp; supplements, shared by everyone who loves your baby</div>
     <div class="msg ok hidden" id="inviteNote">💌 You've been invited to join a baby! Sign in or create an account and you'll be added automatically.</div>
-    <div class="consent hidden" id="consentBox">
-      <label class="consentRow"><input type="checkbox" id="aConsent"><span>I agree that Babyway stores the baby information I log (feeds, diapers, sleep, pumping, medicine and supplements, growth and notes) so the caregivers I invite and I can see it. I can withdraw this anytime by deleting my account.</span></label>
-      <div class="consentTerms">By creating an account, you agree to the <a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy policy</a>.</div>
-    </div>
     <div id="appleWrap" class="hidden">
       <button class="btn apple full" id="appleBtn" type="button"><span class="ap" aria-hidden="true"></span> Continue with Apple</button>
       <div class="or">or</div>
@@ -427,11 +431,19 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
     <div class="card" style="margin-top:14px">
       <div class="seg" id="authSeg"><button data-a="in" class="on">Sign in</button><button data-a="up">Create account</button></div>
       <div id="nameRow" class="hidden"><label class="f">Your name</label><input id="aName" placeholder="e.g. Jamie" autocomplete="name"></div>
-      <label class="f">Email</label><input id="aEmail" type="email" placeholder="you@example.com" autocomplete="email">
-      <label class="f">Password</label><input id="aPass" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+      <label class="f" for="aEmail">Email</label><input id="aEmail" type="email" placeholder="you@example.com" autocomplete="email">
+      <div id="magicSlotUp"></div>
+      <label class="f" for="aPass">Password</label>
+      <div class="pwrow"><input id="aPass" type="password" placeholder="Password" autocomplete="current-password" aria-describedby="aPassHint"><button type="button" class="pwToggle" id="aPassToggle" aria-label="Show password" aria-pressed="false">Show</button></div>
+      <p class="pwhint hidden" id="aPassHint">At least 8 characters. Avoid common passwords.</p>
       <div id="forgotRow" style="text-align:right"><button class="link" id="aForgot" type="button">Forgot password?</button></div>
+      <div class="consent hidden" id="consentBox">
+        <label class="consentRow"><input type="checkbox" id="aConsent"><span>I agree that Babyway stores the baby information I log (feeds, diapers, sleep, pumping, medicine and supplements, growth and notes) so the caregivers I invite and I can see it. I can withdraw this anytime by deleting my account.</span></label>
+        <div class="consentTerms">By creating an account, you agree to the <a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy policy</a>.</div>
+      </div>
       <button class="btn full" id="aGo" style="margin-top:16px">Sign in</button>
-      <div style="text-align:center"><button class="link" id="aMagic">Email me a sign-in link instead</button></div>
+      <div class="or" id="magicOr">or</div>
+      <button class="btn ghost full" id="aMagic">Email me a sign-in link</button>
       <div class="msg hidden" id="aMsg"></div>
     </div>
     <div class="or">or</div>
@@ -672,7 +684,7 @@ const babyPic=e=>(!e||e==='🐣')?BW_IMG:esc(e);
 const chipPic=e=>e==='🐣'?'<img class="bw" src="icons/icon-192.png" alt="Babyway chick">':e;
 const EMOJIS=['🐣','🌸','⭐','🌙','🐻','🐰','🦋','🍓'];
 
-let P=Object.assign({unit:'oz',night:false,hideGoals:false,trackSide:false},JSON.parse(localStorage.getItem(PREF_KEY)||'{}'));
+let P=Object.assign({unit:'oz',night:false,trackSide:false},JSON.parse(localStorage.getItem(PREF_KEY)||'{}'));
 const savePrefs=()=>localStorage.setItem(PREF_KEY,JSON.stringify(P));
 let MODE=null;          // 'demo' | 'cloud'
 let D=null;             // current data: {baby, people:[{id,name,color,role}], me, entries:[]}
@@ -714,7 +726,8 @@ function friendly(err,what){logErr(what||'error',err);const m=errText(err),c=(er
 function authFriendly(err,signUp){logErr('auth',err);const c=(err&&(err.code||err.error_code))||'',m=errText(err);
   if(!navigator.onLine||/failed to fetch|network|load failed/i.test(m))return "Can't reach the internet right now. Please try again.";
   if(/rate.?limit|too many/i.test(c+' '+m))return 'Too many tries. Please wait a few minutes and try again.';
-  if(c==='weak_password'||/password.*(weak|short|characters)|pwned|leaked/i.test(m))return 'Please choose a stronger password (at least 8 characters, and not one that is easy to guess).';
+  if(/password.*(short|characters|at least 8)/i.test(m)&&!/pwned|leaked|breach|common|easy to guess/i.test(m))return 'Please use at least 8 characters for your password.';
+  if(c==='weak_password'||/password.*(weak|pwned|leaked)|pwned|leaked|data breach|too common/i.test(m))return 'That password is too common or showed up in a data leak. Try a longer phrase, like three random words.';
   if(c==='email_address_invalid'||/invalid.*email|email.*invalid|unable to validate email/i.test(m))return 'Please check your email address.';
   if(c==='email_not_confirmed'||/not confirmed/i.test(m))return 'Please tap the link in your confirmation email first, then sign in.';
   if(signUp)return "We couldn't create an account with those details. If you already have an account, tap Sign in, or use “Email me a sign-in link” below.";
@@ -1110,9 +1123,9 @@ function lifeDay(ws){if(!D.baby.birthdate)return null;const n=Math.round((startO
 function windowTitle(ws){const cur=+ws===+curWindow(),n=lifeDay(ws);
   if(useBirthDay())return (n?'Day '+n:ws.toLocaleDateString([], {month:'short',day:'numeric'}))+' · '+fmtT(ws)+' – '+fmtT(shiftWindow(ws,1));
   return cur?'Today':ws.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})}
-function windowSub(ws){const cur=+ws===+curWindow(),n=lifeDay(ws);
+function windowSub(ws){const cur=+ws===+curWindow();
   if(useBirthDay()){const e=shiftWindow(ws,1),f=d=>d.toLocaleDateString([], {month:'short',day:'numeric'});return (cur?'Current baby-day · ':'')+f(ws)+' → '+f(e)}
-  return n?'Day '+n+' of life':''}
+  return ''}
 function summaryLine(s){return `${s.pee+s.both} wet, ${s.poop+s.both} dirty diapers (${s.pee+s.poop+s.both} total); ${s.feeds} feed${s.feeds===1?'':'s'}${s.bottle?' (bottles '+bottleTotal(s)+')':''}; sleep ${dur(s.sleepMs)}`}
 function sumLine(r){return [r.feeds+' feed'+(r.feeds===1?'':'s'),(r.pee+r.both)+' wet',(r.poop+r.both)+' dirty'].concat(r.sleepMs>=6e4?[dur(r.sleepMs)+' sleep']:[]).join(' · ')}
 function renderToday(){
@@ -2249,8 +2262,9 @@ const consentData=()=>({health_consent_at:new Date().toISOString(),health_consen
 function needConsent(m){if($('#aConsent').checked){$('#consentBox').classList.remove('need');return true}
   $('#consentBox').classList.remove('hidden');$('#consentBox').classList.add('need');setMsg(m,"Please tick the box to agree to how Babyway stores your baby's information.");return false}
 $('#aConsent').onchange=e=>{if(e.target.checked)$('#consentBox').classList.remove('need')};
+function placeMagic(){const or=$('#magicOr'),btn=$('#aMagic'),up=$('#magicSlotUp');if(!or||!btn||!up)return;if(authMode==='up'){up.appendChild(or);up.appendChild(btn)}else{$('#aGo').after(or);or.after(btn)}}
 $$('#authSeg button').forEach(b=>b.onclick=()=>{authMode=b.dataset.a;$$('#authSeg button').forEach(x=>x.classList.toggle('on',x===b));
-  $('#nameRow').classList.toggle('hidden',authMode!=='up');$('#consentBox').classList.toggle('hidden',authMode!=='up');$('#forgotRow').classList.toggle('hidden',authMode==='up');$('#aGo').textContent=authMode==='up'?'Create account':'Sign in';$('#aPass').autocomplete=authMode==='up'?'new-password':'current-password';setMsg($('#aMsg'),'')});
+  $('#nameRow').classList.toggle('hidden',authMode!=='up');$('#consentBox').classList.toggle('hidden',authMode!=='up');$('#forgotRow').classList.toggle('hidden',authMode==='up');$('#aPassHint').classList.toggle('hidden',authMode!=='up');$('#aGo').textContent=authMode==='up'?'Create account':'Sign in';$('#aPass').autocomplete=authMode==='up'?'new-password':'current-password';placeMagic();setMsg($('#aMsg'),'')});
 $('#aGo').onclick=async()=>{
   const email=$('#aEmail').value.trim(),password=$('#aPass').value,m=$('#aMsg');
   if(!email||!password)return setMsg(m,'Please enter your email and password.');
@@ -2271,10 +2285,15 @@ $('#aForgot').onclick=async()=>{const email=$('#aEmail').value.trim(),m=$('#aMsg
   const redirectTo=appLinkBase();
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
   setMsg(m,error&&/rate|too many|security purposes/i.test(error.message||'')?'Please wait a minute before asking for another reset email.':'If that email has a Babyway account, a link to set a new password is on its way. Check your email 💌',!error)};
+function bindPassToggle(input,btn){if(!input||!btn)return;const sync=()=>{const show=input.type==='text';btn.textContent=show?'Hide':'Show';btn.setAttribute('aria-pressed',show?'true':'false');btn.setAttribute('aria-label',show?'Hide password':'Show password')};btn.onclick=()=>{input.type=input.type==='password'?'text':'password';sync()};sync()}
+bindPassToggle($('#aPass'),$('#aPassToggle'));
 function openNewPassword(){
   openSheet(`<h2>Set a new password</h2><div class="muted" style="margin-bottom:8px">Choose a new password for ${esc((user&&user.email)||'your account')}.</div>
-    <label class="f" for="npPass">New password</label><input id="npPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <label class="f" for="npPass">New password</label>
+    <div class="pwrow"><input id="npPass" type="password" autocomplete="new-password" placeholder="Password" aria-describedby="npHint"><button type="button" class="pwToggle" id="npToggle" aria-label="Show password" aria-pressed="false">Show</button></div>
+    <p class="pwhint" id="npHint">At least 8 characters. Avoid common passwords.</p>
     <button class="btn full" id="npSave" style="margin-top:14px">Save new password</button><div class="msg hidden" id="npMsg"></div>`,()=>{
+    bindPassToggle($('#npPass'),$('#npToggle'));
     $('#npSave').onclick=async()=>{const pw=$('#npPass').value,m=$('#npMsg');if(pw.length<8)return setMsg(m,'Please use at least 8 characters.');
       $('#npSave').disabled=true;const {error}=await sb.auth.updateUser({password:pw});$('#npSave').disabled=false;
       if(error)return setMsg(m,/different from the old/i.test(error.message||'')?'Please pick a password you haven\'t used before.':"We couldn't save that password. Please try again, or ask for a new reset email.");
