@@ -40,7 +40,7 @@ html{font-size:106.25%}
 body{font-size:0.9412rem} /* = 16px, the size text without its own size had before */
 @media print{html{font-size:17px!important}}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Quicksand","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;transition:background .3s}
-body{min-height:100vh;padding-bottom:96px;position:relative;overflow-x:hidden}
+body{min-height:100vh;padding-bottom:calc(128px + env(safe-area-inset-bottom));position:relative;overflow-x:hidden}
 /* soft background shapes */
 .blob{position:fixed;border-radius:50%;filter:blur(2px);opacity:.55;z-index:0;pointer-events:none}
 .b1{width:260px;height:260px;background:var(--lav);top:-90px;right:-80px}
@@ -595,7 +595,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v44'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v45'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -1176,8 +1176,7 @@ function renderPoop(){const now=Date.now(),r=poopStats(now-7*864e5,now),el=$('#p
   const nCol=Object.keys(r.color).length,colored=Object.values(r.color).reduce((a,n)=>a+n,0);
   if(!nCol){el.innerHTML=`<div class="empty"><img class="chick" src="icons/icon-192.png" alt="" width="56" height="56">${r.dirty?'No colors logged yet. ':'No dirty diapers in the last 7 days. '}You can add a color when you log a dirty diaper.</div>`;return}
   el.innerHTML=`<div class="pdet"><b>Colors logged</b><span>${esc(poopCounts(r,'color'))}</span></div>
-    <div class="muted" style="margin-top:8px">Color on ${colored} of ${r.dirty} dirty diaper${r.dirty===1?'':'s'}.</div>
-    ${poopColorsLine(r)?`<div class="muted" style="margin-top:6px">${esc(poopColorsLine(r))}</div>`:''}`}
+    <div class="muted" style="margin-top:8px">Color on ${colored} of ${r.dirty} dirty diaper${r.dirty===1?'':'s'}.</div>`}
 
 const fmtD2=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})+' '+fmtT(t);
 function bars(labels,data,suffix='',fmt){
@@ -2129,8 +2128,7 @@ function docText(){const {d24,d7,span,days}=docData(),b=D.baby,n=lifeDay(curWind
   const gl=['w','l','h'].map(m=>{const c=gChange(m);if(!c)return null;const p=whoPct(m,c.cur);return `${GNAME[m]}${m==='h'?' circumference':''}: ${fmtGV(m,c.cur[m])} (${fmtD(c.cur.date)}) · ${changeText(m,c)}${p!=null?' · WHO '+pctText(p)+' percentile':''}`}).filter(Boolean);
   if(gl.length){L.push('','GROWTH (latest)',...gl);if(gl.some(x=>x.includes('WHO')))L.push('Percentiles: WHO Child Growth Standards, for information only, not medical advice.')}
   const pr=poopStats(Date.now()-7*864e5,Date.now());
-  if(Object.keys(pr.color).length){L.push('','COLORS LOGGED (last 7 days, '+Object.values(pr.color).reduce((a,n)=>a+n,0)+' of '+pr.dirty+' dirty diapers)');const c=poopCounts(pr,'color');if(c)L.push('Colors logged: '+c);
-    if(poopColorsLine(pr))L.push(poopColorsLine(pr))}
+  if(Object.keys(pr.color).length){L.push('','COLORS LOGGED (last 7 days, '+Object.values(pr.color).reduce((a,n)=>a+n,0)+' of '+pr.dirty+' dirty diapers)');const c=poopCounts(pr,'color');if(c)L.push('Colors logged: '+c)}
   const ss=suppSummary();if(ss.length){L.push('','SUPPLEMENTS, LAST 7 DAYS (days given, as logged)');ss.forEach(r=>{if(r.a7)L.push(adherenceText(r.name,r.a7)+suppSince(r.a7))});
     L.push('','SUPPLEMENTS, LAST 30 DAYS');ss.forEach(r=>{if(r.a30)L.push(adherenceText(r.name,r.a30)+suppSince(r.a30)+(r.how?' · '+r.how:''))});
     L.push(useBirthDay()?'Days start at birth time. Today counts once it is logged.':'Today counts once it is logged.')}
@@ -2168,8 +2166,7 @@ function renderDoc(){
     ${(()=>{const pr=poopStats(Date.now()-7*864e5,Date.now());if(!Object.keys(pr.color).length)return'';
       const colored=Object.values(pr.color).reduce((a,n)=>a+n,0);
       return `<div class="keep"><h2>Colors logged · last 7 days</h2><table><tbody><tr><td>Colors logged</td><td>${esc(poopCounts(pr,'color')||'—')}</td></tr></tbody></table>
-      <div class="fine" style="margin-top:4px">Color on ${colored} of ${pr.dirty} dirty diapers.</div>
-      ${poopColorsLine(pr)?`<div class="fine" style="margin-top:4px">${esc(poopColorsLine(pr))}</div>`:''}</div>`})()}
+      <div class="fine" style="margin-top:4px">Color on ${colored} of ${pr.dirty} dirty diapers.</div></div>`})()}
     ${(()=>{const ss=suppSummary();if(!ss.length)return'';return `<div class="keep" id="docSupp"><h2>Supplements · days given</h2><table><tbody>${ss.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.how?` <span style="color:#6B6684">· ${esc(r.how)}</span>`:''}${r.a7?`<br>Last 7 days: ${esc(adherenceText('',r.a7)+suppSince(r.a7))}`:''}${r.a30&&(!r.a7||r.a30.total>r.a7.total)?`<br>Last 30 days: ${esc(adherenceText('',r.a30)+suppSince(r.a30))}`:''}</td></tr>`).join('')}</tbody></table><div class="fine" style="margin-top:4px">As logged by the family${useBirthDay()?', with days starting at birth time':''}. Today counts once it’s logged. The way it was given is from the latest log; doses are what the family entered.</div>`})()}
     ${(()=>{const md=recentMeds();if(!md.length)return'';return `<div class="keep"><h2>Medicine · last 7 days</h2><table><tbody>${md.map(e=>`<tr><td style="white-space:nowrap">${esc(fmtD2(e.start))}</td><td><b>${esc(e.details.name||'')}</b></td><td>${esc(e.details.dose||'')}</td><td>${esc(person(e.by).name)}</td></tr>`).join('')}</tbody></table><div class="fine" style="margin-top:4px">As logged by the family.</div></div>`})()}
     ${(()=>{const rn=recentNotes();if(!rn.length)return'';return `<div class="keep"><h2>Notes from the log · last 7 days</h2><table><tbody>${rn.map(e=>`<tr><td style="white-space:nowrap">${esc(fmtD2(e.start))}</td><td>${esc(noteType(e))}</td><td>${esc(e.details.note)}</td></tr>`).join('')}</tbody></table></div>`})()}

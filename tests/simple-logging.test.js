@@ -1,4 +1,4 @@
-// web-v44 "simpler logging" checks: one-tap dirty diaper, Feed opens on the last type, breastfeed with no side and no prefill,
+// web-v45 "simpler logging" checks: one-tap dirty diaper, Feed opens on the last type, breastfeed with no side and no prefill,
 // pump leads with the amount, medicine extras under More details. Run: node --test tests/
 const test = require('node:test'); const assert = require('node:assert/strict');
 const fs = require('node:fs'); const path = require('node:path'); const vm = require('node:vm');
@@ -72,9 +72,9 @@ test('Medicine: name, dose, time and the Today checkbox stay; how given, which m
   assert.ok(m.indexOf('id="mSupp"') < m.indexOf('id="mMore"') && m.indexOf('id="mMore"') < m.indexOf('data-mh="dropper"') && m.indexOf('id="mMore"') < m.indexOf('data-mk="Formula"') && m.indexOf('id="mMore"') < m.indexOf('id="mFeedBox"'));
   assert.ok(m.indexOf('id="mDose"') > m.indexOf('</details>') && /Supplement · show on Today/.test(m) && /\['Vitamin D','Tylenol'\]/.test(code));
 });
-test('web-v44: version in step with the service worker', () => {
-  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v44');
-  assert.ok(/little-days-v44/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
+test('web-v45: version in step with the service worker', () => {
+  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v45');
+  assert.ok(/little-days-v45/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
 });
 
 // ---- Today Sleep card wording (Jamie, t450u) ----
@@ -188,9 +188,16 @@ test('Reports poop card and PDF show only Colors logged; texture and amount stay
   assert.ok(/Colors logged · last 7 days/.test(html) && !/Poop details · last 7 days/.test(html));
   const card = html.slice(html.indexOf('function renderPoop'), html.indexOf('function bars'));
   assert.ok(/poopCounts\(r,'color'\)/.test(card) && !/poopCounts\(r,'texture'\)/.test(card) && !/pediatrician/i.test(card));
+  assert.ok(!/poopColorsLine/.test(card), 'the dated Colors logged line is not on the Reports card');
   const doc = html.slice(html.indexOf('function docText'), html.indexOf('function closeDoc'));
   assert.ok(/COLORS LOGGED/.test(doc) && !/\['color','texture','amount'\]/.test(doc));
+  assert.ok(!/poopColorsLine/.test(doc), 'the dated Colors logged line is not in the text export');
+  const pdf = html.slice(html.indexOf('function renderDoc'), html.indexOf('function closeDoc'));
+  assert.ok(/Color on \$\{colored\} of \$\{pr.dirty\}/.test(pdf) && !/poopColorsLine/.test(pdf), 'the PDF keeps the summary and drops the dated duplicate');
   assert.ok(/function csvText/.test(html)); // CSV export remains; describe() still includes texture/amount of saved entries
+});
+test('Reports view can scroll the last card fully above the tab bar', () => {
+  assert.ok(/padding-bottom:calc\(128px \+ env\(safe-area-inset-bottom\)\)/.test(html));
 });
 test('Reports tiles and averages make the unit obvious (count, oz/ml, duration)', () => {
   assert.ok(/Feeds \(count\)/.test(html) && /Bottle total/.test(html) && /Nursing time/.test(html));
