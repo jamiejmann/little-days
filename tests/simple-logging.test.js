@@ -1,4 +1,4 @@
-// web-v43 "simpler logging" checks: one-tap dirty diaper, Feed opens on the last type, breastfeed with no side and no prefill,
+// web-v44 "simpler logging" checks: one-tap dirty diaper, Feed opens on the last type, breastfeed with no side and no prefill,
 // pump leads with the amount, medicine extras under More details. Run: node --test tests/
 const test = require('node:test'); const assert = require('node:assert/strict');
 const fs = require('node:fs'); const path = require('node:path'); const vm = require('node:vm');
@@ -28,14 +28,16 @@ test('old entries still display and count: left+right, left only, total only', (
   assert.equal(breastLine({ left: 4200, right: 0 }), '1h 10m · Left'); // durations in 1h 15m style
 });
 
-test('Diaper: Wet, Dirty or Both saves in one tap; "More details" is in the toast, never a second form', () => {
+test('Diaper: Wet, Dirty or Both saves in one tap; "+ Color or note" is in the toast, never a second form', () => {
   const d = code.slice(code.indexOf('function diaperSheet'), code.indexOf('function poopDetailsSheet'));
-  assert.ok(/addEntry\(e\);closeSheet\(\)/.test(d) && /Wet<\/button>[^]*Dirty<\/button>[^]*Both<\/button>/.test(d));
-  assert.ok(/label:'More details'/.test(d) && /label:'Undo'/.test(d) && !/Pee<|Poop</.test(d));
+  assert.ok(/addEntry\(e\);closeSheet\(\)/.test(d) && /\['pee','💧','Wet'\],\['poop','💩','Dirty'\],\['both','💧💩','Both'\]/.test(d));
+  assert.ok(/label:'\+ Color or note'/.test(d) && /label:'Undo'/.test(d) && !/'Pee'|"Pee"/.test(d));
+  assert.ok(/\$\('#bDiaper'\)\.onclick=\(\)=>diaperSheet\(\)/.test(html), 'the Diaper button must not pass the click event as an entry to edit');
+  assert.ok(/if\(edit&&edit\.type!=='diaper'\)edit=undefined/.test(d), 'diaperSheet ignores a click event passed as edit');
 });
-test('Poop sheet: color up front, texture and amount under More details (open when already set)', () => {
+test('Poop sheet: color up front, texture and amount under + Texture or amount (open when already set)', () => {
   const f = code.slice(code.indexOf('function poopChips'), code.indexOf('function bindPoopChips'));
-  assert.ok(f.indexOf("grp('color')") < f.indexOf('<details class="more"') && /summary>More details</.test(f) && /d\.texture\|\|d\.amount\?' open'/.test(f));
+  assert.ok(f.indexOf("grp('color')") < f.indexOf('<details class="more"') && /summary>\+ Texture or amount</.test(f) && /d\.texture\|\|d\.amount\?' open'/.test(f));
 });
 test('Feed has no chooser step: opens on the last type, tabs switch it', () => {
   assert.ok(/function feedStart\(\)\{feedSheet\(\)\}/.test(code) && !/id="cTimer"|id="cPast"|id="cBottle"|id="cPump"/.test(code));
@@ -44,10 +46,10 @@ test('Feed has no chooser step: opens on the last type, tabs switch it', () => {
 test('Breast sheet: How long? 5m 10m 15m 20m 30m Custom, When?, no side unless Track nursing side is on, timer link last', () => {
   assert.deepEqual(html.match(/const FEED_PICKS=\[([^\]]*)\]/)[1].split(',').map(Number), [5, 10, 15, 20, 30]);
   const b = code.slice(code.indexOf('function breastSheet'), code.indexOf('function breastTimerSheet'));
-  assert.ok(/Log a feed<\/h2>/.test(b) && b.indexOf('How long?') < b.indexOf("whenRow('fw')") && b.indexOf("whenRow('fw')") < b.indexOf('<details class="more">') && b.indexOf('<details class="more">') < b.indexOf('id="fTimer"'));
-  assert.ok(/Start a timer instead/.test(b) && /let side=null/.test(b) && /\$\{sideRow\('data-bs',side\)\}/.test(b));
-  assert.ok(/const sideRow=\(attr,cur\)=>\{if\(!P\.trackSide\)return ''/.test(html) && /Last: \$\{ls==='L'\?'Left':'Right'\}/.test(html), 'side row and Last hint only when the setting is on');
-  assert.ok(/\$\{P\.trackSide\?`<label class="f">Minutes on each side/.test(b), 'per-side minutes only under More details when on');
+  assert.ok(/Log a feed/.test(b) && b.indexOf('How long?') < b.indexOf("whenRow('fw')") && b.indexOf("whenRow('fw')") < b.indexOf('<details class="more"') && b.indexOf('<details class="more"') < b.indexOf('id="fTimer"'));
+  assert.ok(/Start a timer instead/.test(b) && /sideRow\('data-bs',side/.test(b));
+  assert.ok(/const sideRow=\(attr,cur,force\)=>\{if\(!P\.trackSide&&!force\)return ''/.test(html) && /Last: \$\{ls==='L'\?'Left':'Right'\}/.test(html), 'side row and Last hint only when the setting is on');
+  assert.ok(/showSplit\?`<label class="f">Minutes on each side/.test(b), 'per-side minutes only when side tracking is on (or a split was already saved)');
   assert.ok(!/value="10"|placeholder="10"|minsField/.test(b), 'no prefilled minutes, no steppers');
   assert.ok(/trackSide:false/.test(html) && /id="trackSideOn"/.test(html) && />Track nursing side</.test(html), 'Settings toggle, off by default');
 });
@@ -58,21 +60,21 @@ test('Report never mentions a breastfeeding side', () => {
 });
 test('Pump leads with the amount; When?, side only with the setting, timer link, no steppers', () => {
   const p = code.slice(code.indexOf('function pumpSheet'), code.indexOf('const SUPP_RX') > 0 ? code.indexOf('const SUPP_RX') : undefined);
-  assert.ok(p.indexOf("amtChips('pa')") < p.indexOf("whenRow('pw')") && p.indexOf("whenRow('pw')") < p.indexOf('<details class="more">'));
-  assert.ok(/\$\{sideRow\('data-ps',side\)\}/.test(p) && !/lastPumpSide|class="amount"|aMinus/.test(p) && /Start a timer instead/.test(p));
+  assert.ok(p.indexOf("amtChips('pa')") < p.indexOf("whenRow('pw')") && p.indexOf("whenRow('pw')") < p.indexOf('<details class="more"'));
+  assert.ok(/sideRow\('data-ps',side/.test(p) && !/lastPumpSide|class="amount"|aMinus/.test(p) && /Start a timer instead/.test(p));
 });
-test('Bottle: How much? chips then When?; milk and note under More details', () => {
-  const b = code.slice(code.indexOf('function bottleSheet'), code.indexOf('const FEED_PICKS'));
-  assert.ok(b.indexOf("amtChips('ba')") < b.indexOf("whenRow('bw')") && b.indexOf("whenRow('bw')") < b.indexOf('<details class="more">') && b.indexOf('<details class="more">') < b.indexOf('What was in the bottle?') && !/aMinus|class="amount"/.test(b));
+test('Bottle: How much? chips then When?; milk and note under + Milk type or note', () => {
+  const b = code.slice(code.indexOf('function bottleSheet'), code.indexOf('/* ---- breastfeeding: how long')>-1 ? code.indexOf('/* ---- breastfeeding: how long') : code.indexOf('const FEED_PICKS'));
+  assert.ok(b.indexOf("amtChips('ba')") < b.indexOf("whenRow('bw')") && b.indexOf("whenRow('bw')") < b.indexOf('<details class="more"') && b.indexOf('<details class="more"') < b.indexOf('What was in the bottle?') && !/aMinus|class="amount"/.test(b));
 });
 test('Medicine: name, dose, time and the Today checkbox stay; how given, which milk, link to bottle are under More details', () => {
   const m = code.slice(code.indexOf('function medSheet'), code.indexOf('/* ---- quick "15 / 30 / 60'));
   assert.ok(m.indexOf('id="mSupp"') < m.indexOf('id="mMore"') && m.indexOf('id="mMore"') < m.indexOf('data-mh="dropper"') && m.indexOf('id="mMore"') < m.indexOf('data-mk="Formula"') && m.indexOf('id="mMore"') < m.indexOf('id="mFeedBox"'));
   assert.ok(m.indexOf('id="mDose"') > m.indexOf('</details>') && /Supplement · show on Today/.test(m) && /\['Vitamin D','Tylenol'\]/.test(code));
 });
-test('web-v43: version in step with the service worker', () => {
-  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v43');
-  assert.ok(/little-days-v43/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
+test('web-v44: version in step with the service worker', () => {
+  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v44');
+  assert.ok(/little-days-v44/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
 });
 
 // ---- Today Sleep card wording (Jamie, t450u) ----
@@ -109,7 +111,7 @@ test('Durations in the sleep chart are plain (1h 5m), never decimals', () => {
 // ---- Log a sleep: when did they wake up? (Jamie, t451u) ----
 vm.runInContext('this.sleepFix=sleepFix;', sctx); const { sleepFix } = sctx; const ft = (t) => 'T' + Math.round((NOW - t) / MIN);
 test('wake-up row: question, then Just now, 15m ago, 30m ago, 1h ago, Pick time in one even row', () => {
-  assert.ok(/const WHEN_AGO=\[15,30,60\]/.test(html) && /\['Just now'\]\.concat\(WHEN_AGO\.map\(m=>durMin\(m\)\+' ago'\)\)/.test(html) && /--cols:5/.test(html) && />Pick time</.test(html));
+  assert.ok(/const WHEN_AGO=\[15,30,60,120\]/.test(html) && /\['Just now'\]\.concat\(WHEN_AGO\.map\(m=>durMin\(m\)\+' ago'\)\)/.test(html) && /--cols:3/.test(html) && />Pick time</.test(html) && !/--cols:5/.test(html));
   const sh = code.slice(code.indexOf('function sleepSheet'), code.indexOf('/* a timer that has run unusually long'));
   assert.ok(sh.indexOf('How long?') < sh.indexOf("whenRow('wk','When did they wake up?')"));
   assert.ok(!/class="endRow"|Woke up<\/span>/.test(sh), 'the old "Woke up · Just now" pill is gone');
@@ -136,4 +138,61 @@ test('gentle fix: overlapping a logged sleep trims to the free part, in plain wo
 test('gentle fix: a running sleep counts as taken', () => {
   const g = sleepFix(NOW - 30 * MIN, NOW - 5 * MIN, [{ type: 'sleep', start: NOW - 20 * MIN, end: null }], NOW, ft);
   assert.equal(g.kind, 'overlap'); assert.ok(/that started at/.test(g.msg));
+});
+
+test('editing a saved breast, bottle, pump or diaper opens the same chip sheet', () => {
+  assert.ok(/if\(e\.type==='feed'&&e\.subtype==='breast'&&e\.end\)return breastSheet\(e\)/.test(code));
+  assert.ok(/if\(e\.type==='feed'&&e\.subtype==='bottle'&&e\.end\)return bottleSheet\(e\)/.test(code));
+  assert.ok(/if\(e\.type==='pump'&&e\.end\)return pumpSheet\(e\)/.test(code));
+  assert.ok(/if\(e\.type==='diaper'\)return diaperSheet\(e\)/.test(code));
+  const b = code.slice(code.indexOf('function bottleSheet'), code.indexOf('function breastSheet')>0?code.indexOf('/* ---- breastfeeding: how long'):undefined);
+  assert.ok(/Edit bottle/.test(b) && b.indexOf("amtChips('ba')") < b.indexOf("whenRow('bw')") && /moreLbl\.bottle/.test(b));
+});
+test('per-sheet labels: short, no "More details", no pediatrician wording', () => {
+  assert.ok(/diaper:'\+ Color or note'/.test(html) && /bottle:'\+ Milk type or note'/.test(html) && /pump:'\+ Minutes or note'/.test(html) && /med:'\+ How given or note'/.test(html));
+  assert.ok(/breastMore=force=>P\.trackSide\|\|force\?'\+ Side or note':'\+ Note'/.test(html));
+  const sheets = ['function bottleSheet','function breastSheet','function pumpSheet','function diaperSheet','function medSheet'];
+  // "More details" must not appear as a visible label in those sheets (comments are ok)
+  for (const n of ['bottleSheet','breastSheet','pumpSheet','diaperSheet','medSheet','poopDetailsSheet']) {
+    const i = code.indexOf('function '+n);
+    const j = code.indexOf('\nfunction ', i+10);
+    const body = code.slice(i, j>0?j:i+4000);
+    assert.ok(!/>More details</.test(body), n+' still has a More details label');
+    const summaries = body.match(/<summary>[^<]+/g) || [];
+    for (const sm of summaries) assert.ok(!/pediatrician|doctor/i.test(sm), n+' summary mentions the pediatrician: '+sm);
+  }
+});
+test('When? is two even rows of three, including 2h ago, labels on one line', () => {
+  assert.deepEqual(html.match(/const WHEN_AGO=\[([^\]]*)\]/)[1].split(',').map(Number), [15, 30, 60, 120]);
+  assert.ok(/white-space:nowrap/.test(html.slice(html.indexOf('.chips.wake'), html.indexOf('.chips.wake')+180)));
+});
+test('Last 24 hours uses an even 3+2 tile grid that can hold 12h 54m', () => {
+  assert.ok(/l24grid\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/.test(html));
+  assert.ok(/l24t:nth-child\(4\)\{grid-column:2 \/ span 2\}/.test(html));
+  assert.ok(/l24t:nth-child\(5\)\{grid-column:4 \/ span 2\}/.test(html));
+  assert.ok(/s\.bottle\?bottleTotal\(s\):'—'/.test(html) && !/bottleTotal\(s\)\.replace\(' ',''\)/.test(html), 'Bottle tile keeps a space before oz or ml');
+});
+test('toast action labels stay on one line', () => {
+  assert.ok(/\.toast \.undo\{[^}]*white-space:nowrap/.test(html));
+});
+
+test('Reports: pumped chart title and bar labels include oz or ml', () => {
+  assert.ok(/id="pumpTitle"/.test(html) && /Pumped \(oz\) per day/.test(html));
+  assert.ok(/Pumped \(ml\) per day/.test(html) && /\+' oz'/.test(html) && /\+' ml'/.test(html));
+});
+test('Reports: diaper legend is Wet / Dirty / Both, never Pee / Poop', () => {
+  const r = html.slice(html.indexOf('id="chDiapers"'), html.indexOf('id="pumpCard"'));
+  assert.ok(/>Wet</.test(r) && />Dirty</.test(r) && />Both</.test(r) && !/>Pee</.test(r) && !/>Poop</.test(r));
+});
+test('Reports poop card and PDF show only Colors logged; texture and amount stay in CSV path only', () => {
+  assert.ok(/Colors logged · last 7 days/.test(html) && !/Poop details · last 7 days/.test(html));
+  const card = html.slice(html.indexOf('function renderPoop'), html.indexOf('function bars'));
+  assert.ok(/poopCounts\(r,'color'\)/.test(card) && !/poopCounts\(r,'texture'\)/.test(card) && !/pediatrician/i.test(card));
+  const doc = html.slice(html.indexOf('function docText'), html.indexOf('function closeDoc'));
+  assert.ok(/COLORS LOGGED/.test(doc) && !/\['color','texture','amount'\]/.test(doc));
+  assert.ok(/function csvText/.test(html)); // CSV export remains; describe() still includes texture/amount of saved entries
+});
+test('Reports tiles and averages make the unit obvious (count, oz/ml, duration)', () => {
+  assert.ok(/Feeds \(count\)/.test(html) && /Bottle total/.test(html) && /Nursing time/.test(html));
+  assert.ok(/feeds a day/.test(html) && /of sleep a day/.test(html));
 });

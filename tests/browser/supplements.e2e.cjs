@@ -2,6 +2,7 @@
 // Serve the repo root (python3 -m http.server 18502) and run: APP_URL=http://127.0.0.1:18502/index.html node tests/browser/supplements.e2e.cjs
 // Needs playwright (PLAYWRIGHT=/path/to/node_modules/playwright if it isn't resolvable).
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const { NOW, installClock } = require('./clock.cjs');
 const URL = process.env.APP_URL || 'http://127.0.0.1:18502/index.html';
 let fails = 0, passes = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? passes++ : fails++; };
 (async () => {
@@ -9,6 +10,7 @@ let fails = 0, passes = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FA
   const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage();
   p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
   p.on('request', (r) => { if (/supabase\.co/.test(r.url())) remote.push(r.method() + ' ' + r.url()); });
+  await installClock(p);
   await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#tryDemo'); await p.waitForSelector('#app:not(.hidden)');
   const D = () => p.evaluate(() => window.__littledays.data);
   const supps = () => p.$$eval('.suppChip', (a) => a.map((x) => ({ n: x.dataset.supp, done: x.classList.contains('done'), h: x.getBoundingClientRect().height, label: x.getAttribute('aria-label') })));
@@ -56,12 +58,12 @@ let fails = 0, passes = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FA
   await p.click('#sdMore'); await p.waitForSelector('#mSave:visible');
   ok(await p.$eval('#mSupp', (x) => x.checked), 'supplement switch is on');
   ok(!(await p.isVisible('#mBottle')), 'bottle options stay hidden until "Added to a bottle" is picked');
-  await p.click('[data-mh=bottle]'); await p.click('[data-mk=Formula]');
+  await p.evaluate(() => { const d = document.querySelector('#mMore'); if (d) d.open = true; }); await p.waitForSelector('[data-mh=bottle]:visible'); await p.click('[data-mh=bottle]'); await p.click('[data-mk=Formula]');
   const feedBtn = await p.$('[data-mf]');
   let linkId = null; if (feedBtn) { linkId = await feedBtn.getAttribute('data-mf'); await feedBtn.click(); }
   else { // no bottle in the last 6 hours in today's random demo: add one and reopen
     await close(); await p.evaluate(() => { const D = window.__littledays.data; D.entries.push({ id: 'bt-test', type: 'feed', subtype: 'bottle', start: Date.now() - 20 * 6e4, end: Date.now() - 20 * 6e4, amount: 3, unit: 'oz', details: { milk: 'Formula' }, by: D.me }); });
-    await p.click('#addMed'); await p.fill('#mName', 'Probiotic'); await p.dispatchEvent('#mName', 'input'); await p.click('[data-mh=bottle]'); await p.click('[data-mk=Formula]'); linkId = 'bt-test'; await p.click('[data-mf="bt-test"]'); }
+    await p.click('#addMed'); await p.fill('#mName', 'Probiotic'); await p.dispatchEvent('#mName', 'input'); await p.evaluate(() => { const d = document.querySelector('#mMore'); if (d) d.open = true; }); await p.waitForSelector('[data-mh=bottle]:visible'); await p.click('[data-mh=bottle]'); await p.click('[data-mk=Formula]'); linkId = 'bt-test'; await p.click('[data-mf="bt-test"]'); }
   ok(/pediatrician directed/.test(await p.getAttribute('#mDose', 'placeholder')), 'dose stays free text, pointing to the pediatrician');
   await p.click('#mSave'); await p.waitForTimeout(300);
   d = await D(); const be = d.entries[d.entries.length - 1];

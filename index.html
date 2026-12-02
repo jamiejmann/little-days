@@ -125,7 +125,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .chip.on{background:var(--lav);border-color:var(--lav)}
 .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 16px}
 .dbtn{border:none;border-radius:26px;padding:20px 4px;background:var(--mint);font:inherit;font-weight:800;font-size:0.9412rem;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
-.dbtn b{font-size:34px}
+.dbtn b{font-size:34px}.dbtn.on{box-shadow:inset 0 0 0 3px var(--ink)}
 .bigtime{font-size:46px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 4px}
 label.f{display:block;font-size:0.7647rem;font-weight:700;color:var(--soft);margin:10px 0 4px}
 input,select,textarea{width:100%;border:2px solid var(--line);border-radius:16px;padding:11px 14px;font:inherit;background:var(--bg);color:var(--ink)}
@@ -160,9 +160,11 @@ body.night .due.over{background:#7a4a35;color:#FFE3D3}
 .steps ol{margin:6px 0 0;padding-left:20px}
 .l24head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
 .l24head h3{margin:0}
-.l24grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.l24grid.three{grid-template-columns:repeat(3,1fr)}
-.l24t{border-radius:16px;padding:10px 4px;text-align:center}
-.l24t .v{font-size:1.1176rem;font-weight:800;line-height:1.1;white-space:nowrap;letter-spacing:-.3px}
+.l24grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.l24grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.l24t{border-radius:16px;padding:10px 4px;text-align:center;min-width:0;grid-column:span 2}
+.l24grid.three .l24t{grid-column:auto}
+.l24grid:not(.three) .l24t:nth-child(4){grid-column:2 / span 2}.l24grid:not(.three) .l24t:nth-child(5){grid-column:4 / span 2}
+.l24t .v{font-size:1rem;font-weight:800;line-height:1.15;white-space:nowrap;letter-spacing:-.3px}
 .l24t .l{white-space:nowrap}.l24t .v.sm{font-size:0.8235rem;letter-spacing:-.4px}
 .l24t .l{font-size:0.6471rem;color:var(--soft);font-weight:700;margin-top:2px}
 .daysub{font-size:0.7059rem;color:var(--soft);font-weight:700}
@@ -260,7 +262,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .mins input{text-align:center;font-weight:800}
 .pastSum{text-align:center;font-weight:800;margin:14px 0 4px;color:var(--ink)}
 .perr{text-align:center;color:#B0504F;font-weight:700;font-size:0.7647rem;min-height:18px;margin:6px 0 2px}
-.toast.act{pointer-events:auto;display:flex;align-items:center;white-space:normal;max-width:calc(100vw - 24px);width:max-content;border-radius:24px;text-align:left}
+.toast.act{pointer-events:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px;white-space:normal;max-width:calc(100vw - 24px);width:max-content;border-radius:24px;text-align:left}
 .toast .undo{background:var(--peach);border:none;border-radius:999px;padding:4px 12px;margin-left:10px;font:inherit;font-weight:800;color:#4A4560;cursor:pointer}
 /* night: the toast turns light, so the Undo pill is the brand teal with white text (5.0:1); light keeps peach + ink (6.9:1) */
 body.night .toast .undo{background:#0E7C7B;color:#fff}
@@ -329,7 +331,7 @@ body.night .gs .p{background:rgba(0,0,0,.2)}
 .chips.names{--cols:2}
 .endRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px;font-weight:800;font-size:0.8824rem}.endRow .chip{width:auto;min-width:130px;background:var(--bg)}
 .fixend{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:-6px 0 12px;padding:8px 16px;border:none;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font:inherit;font-weight:700;font-size:0.8235rem;color:var(--ink);cursor:pointer;text-align:left}.fixend b{color:var(--link);white-space:nowrap}
-/* web-v43 simpler logging: optional extras sit under "More details"; side is one optional row */
+/* web-v44: optional extras sit under a short per-sheet label; side is one optional row */
 details.more{margin:4px 0 10px}
 details.more>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 12px;cursor:pointer;list-style:none;font-weight:800;font-size:0.8235rem;color:var(--link);border-radius:12px}
 details.more>summary::-webkit-details-marker{display:none}
@@ -339,7 +341,7 @@ details.more[open]>summary::after{content:"\25B4"}
 .sideHead .f{margin:0}.sideHead .f span{font-weight:600}
 .lastHint{font-size:0.7647rem;font-weight:800;color:var(--soft-t)}
 .bigclock{text-align:center;font-size:2.1rem;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 0}
-.chips.wake{gap:6px}.chips.wake .chip{font-size:0.7059rem;padding:4px 2px}
+.chips.wake{gap:8px}.chips.wake .chip{font-size:0.7647rem;padding:6px 4px;white-space:nowrap}
 .gentle{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:var(--lav);color:var(--ink);font-size:0.8235rem;font-weight:700;line-height:1.3;text-align:center}
 .gentle .chip{width:100%;min-height:44px;margin-top:8px;background:var(--card)}
 .customBox{margin:0 0 10px}.customBox input{width:100%}
@@ -352,7 +354,7 @@ details.more[open]>summary::after{content:"\25B4"}
 .link{min-height:44px}
 .seg button,.chip,.who select,.notelink{min-height:44px}
 .legal a,.legal .link{display:inline-block;padding:15px 6px}
-.toast .undo{min-height:44px;margin:-10px -8px -10px 8px;padding:0 18px}
+.toast .undo{min-height:44px;margin:-10px -8px -10px 8px;padding:0 14px;white-space:nowrap}
 .docbar .btn.mint{background:#C6EBDD}.docbar .btn.peach{background:#FFD9C4}.docbar .btn{color:#4A4560}
 body.night .vRec{color:#FF8A8F}
 body.night .vRec i{background:#FF8A8F}
@@ -474,10 +476,10 @@ body.night .vRec i{background:#FF8A8F}
     <div class="card"><div class="totals" id="totals"></div></div>
     <h2 id="chartsTitle">Last 7 days</h2>
     <div class="card"><h3>🍼 Feeds per day</h3><div id="chFeeds"></div><div class="legend"><span><i style="background:var(--peach-d)"></i>Breast</span><span><i style="background:#F3B795"></i>Bottle</span></div></div>
-    <div class="card"><h3>🧷 Diapers per day</h3><div id="chDiapers"></div><div class="legend"><span><i style="background:#F2D27A"></i>Pee</span><span><i style="background:#C9A27E"></i>Poop</span><span><i style="background:var(--mint-d)"></i>Both</span></div></div>
-    <div class="card hidden" id="pumpCard"><h3>🧴 Pumped per day</h3><div id="chPump"></div></div>
-    <div class="card" id="poopCard"><h3>💩 Poop details · last 7 days</h3><div id="poopDet"></div></div>
-    <div class="card"><h3>🌙 Sleep hours per day</h3><div id="chSleep"></div></div>
+    <div class="card"><h3>🧷 Diapers per day</h3><div id="chDiapers"></div><div class="legend"><span><i style="background:#F2D27A"></i>Wet</span><span><i style="background:#C9A27E"></i>Dirty</span><span><i style="background:var(--mint-d)"></i>Both</span></div></div>
+    <div class="card hidden" id="pumpCard"><h3 id="pumpTitle">🧴 Pumped (oz) per day</h3><div id="chPump"></div></div>
+    <div class="card" id="poopCard"><h3>💩 Colors logged · last 7 days</h3><div id="poopDet"></div></div>
+    <div class="card"><h3>🌙 Sleep per day</h3><div id="chSleep"></div></div>
     <h2>📏 Growth</h2>
     <div class="card" id="growthCard">
       <div id="gLatest"></div>
@@ -593,7 +595,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v43'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v44'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -1089,7 +1091,7 @@ function renderL24(){
   const now=Date.now(),s=dayStats(now-864e5,now);
   const since=new Date(now-864e5);
   $('#l24when').textContent='since '+fmtT(since)+' yesterday';$('#r24when').textContent='· since '+fmtT(since)+' yesterday';
-  $('#l24').innerHTML=[['💧',s.pee+s.both,'Wet','var(--mint)'],['💩',s.poop+s.both,'Dirty','var(--mint)'],['🍼',s.feeds,'Feeds','var(--peach)'],['🥛',s.bottle?bottleTotal(s).replace(' ',''):'—','Bottle','var(--peach)'],['🌙',dur(s.sleepMs),'Sleep','var(--blue)']]
+  $('#l24').innerHTML=[['💧',s.pee+s.both,'Wet','var(--mint)'],['💩',s.poop+s.both,'Dirty','var(--mint)'],['🍼',s.feeds,'Feeds','var(--peach)'],['🥛',s.bottle?bottleTotal(s):'—','Bottle','var(--peach)'],['🌙',dur(s.sleepMs),'Sleep','var(--blue)']]
     .map(x=>`<div class="l24t" style="background:${x[3]}"><div class="l">${x[0]} ${x[2]}</div><div class="v${String(x[1]).length>5?' sm':''}">${x[1]}</div></div>`).join('');
   renderDiaperGuide();
   return s;
@@ -1152,7 +1154,7 @@ function renderReports(){
   const cw=curWindow(),t=dayStats(cw.getTime(),Date.now()),t24=dayStats(Date.now()-864e5,Date.now());
   const tiles=t=>[
     ['💧 Wet diapers',t.pee+t.both,'var(--mint)'],['💩 Dirty diapers',t.poop+t.both,'var(--mint)'],
-    ['🍼 Feeds',t.feeds,'var(--peach)'],['🥛 Bottle total',bottleTotal(t),'var(--peach)'],
+    ['🍼 Feeds (count)',t.feeds,'var(--peach)'],['🥛 Bottle total',bottleTotal(t),'var(--peach)'],
     ['🌙 Sleep',dur(t.sleepMs),'var(--blue)'],['🤱 Nursing time',durMin(t.breastMin),'var(--lav)'],
     ...(hasPump()?[['🧴 Pumped',t.pumpOz||t.pumpMl?pumpTotal(t):'—','var(--lav)']]:[])
   ].map(x=>`<div class="tot" style="background:${x[2]}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
@@ -1164,17 +1166,19 @@ function renderReports(){
   const lbl=days.map(x=>{const n=lifeDay(x.d);return useBirthDay()&&n?'D'+n:x.d.toLocaleDateString([], {weekday:'short'}).slice(0,2)});
   $('#chFeeds').innerHTML=bars(lbl,days.map(x=>[[x.s.breast,'var(--peach-d)'],[x.s.bottle,'#F3B795']]));
   $('#chDiapers').innerHTML=bars(lbl,days.map(x=>[[x.s.pee,'#F2D27A'],[x.s.poop,'#C9A27E'],[x.s.both,'var(--mint-d)']]));
-  $('#pumpCard').classList.toggle('hidden',!hasPump());if(hasPump())$('#chPump').innerHTML=bars(lbl,days.map(x=>[[P.unit==='oz'?Math.round((x.s.pumpOz+x.s.pumpMl/29.57)*10)/10:Math.round(x.s.pumpMl+x.s.pumpOz*29.57),'var(--lav-d)']]),P.unit==='oz'?'':'');
+  $('#pumpCard').classList.toggle('hidden',!hasPump());if(hasPump()){const u=P.unit;if($('#pumpTitle'))$('#pumpTitle').textContent=u==='oz'?'🧴 Pumped (oz) per day':'🧴 Pumped (ml) per day';const amt=x=>u==='oz'?Math.round((x.s.pumpOz+x.s.pumpMl/29.57)*10)/10:Math.round(x.s.pumpMl+x.s.pumpOz*29.57);$('#chPump').innerHTML=bars(lbl,days.map(x=>[[amt(x),'var(--lav-d)']]),'',v=>(u==='oz'?(Math.round(v*10)/10)+' oz':Math.round(v)+' ml'))}
   $('#chSleep').innerHTML=bars(lbl,days.map(x=>[[x.s.sleepMs/36e5,'var(--blue-d)']]),'h',h=>durMin(Math.round(h*12)*5));
   const n=days.length,avg=k=>days.reduce((a,x)=>a+k(x.s),0)/n;
   renderPoop();renderGrowth();if($('#docView').classList.contains('on'))renderDoc();
-  $('#avgText').innerHTML=`7-day averages: <b>${avg(s=>s.feeds).toFixed(1)}</b> feeds, <b>${avg(s=>s.pee+s.both).toFixed(1)}</b> wet &amp; <b>${avg(s=>s.poop+s.both).toFixed(1)}</b> dirty diapers, <b>${dur(avg(s=>s.sleepMs))}</b> sleep per day.`;
+  $('#avgText').innerHTML=`7-day averages: <b>${avg(s=>s.feeds).toFixed(1)}</b> feeds a day, <b>${avg(s=>s.pee+s.both).toFixed(1)}</b> wet &amp; <b>${avg(s=>s.poop+s.both).toFixed(1)}</b> dirty diapers a day, <b>${dur(avg(s=>s.sleepMs))}</b> of sleep a day`+(hasPump()?`, <b>${pumpTotal({pumpOz:days.reduce((a,x)=>a+x.s.pumpOz,0)/n,pumpMl:days.reduce((a,x)=>a+x.s.pumpMl,0)/n})}</b> pumped a day`:'')+`.`;
 }
 function renderPoop(){const now=Date.now(),r=poopStats(now-7*864e5,now),el=$('#poopDet');if(!el)return;
-  if(!r.detailed){el.innerHTML=`<div class="empty"><img class="chick" src="icons/icon-192.png" alt="" width="56" height="56">${r.dirty?'No details yet. ':''}When you log a poop, you can add its color, texture and amount. The counts show up here and in the pediatrician summary.</div>`;return}
-  el.innerHTML=`<div class="pdet">${['color','texture','amount'].map(k=>`<b>${POOP_NAME[k]}</b><span>${esc(poopCounts(r,k)||'—')}</span>`).join('')}</div>
-    <div class="muted" style="margin-top:8px">Details on ${r.detailed} of ${r.dirty} dirty diaper${r.dirty===1?'':'s'}.</div>
+  const nCol=Object.keys(r.color).length,colored=Object.values(r.color).reduce((a,n)=>a+n,0);
+  if(!nCol){el.innerHTML=`<div class="empty"><img class="chick" src="icons/icon-192.png" alt="" width="56" height="56">${r.dirty?'No colors logged yet. ':'No dirty diapers in the last 7 days. '}You can add a color when you log a dirty diaper.</div>`;return}
+  el.innerHTML=`<div class="pdet"><b>Colors logged</b><span>${esc(poopCounts(r,'color'))}</span></div>
+    <div class="muted" style="margin-top:8px">Color on ${colored} of ${r.dirty} dirty diaper${r.dirty===1?'':'s'}.</div>
     ${poopColorsLine(r)?`<div class="muted" style="margin-top:6px">${esc(poopColorsLine(r))}</div>`:''}`}
+
 const fmtD2=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})+' '+fmtT(t);
 function bars(labels,data,suffix='',fmt){
   const W=320,H=150,pb=22,pt=16,bw=26,gap=(W-bw*7)/7;
@@ -1274,8 +1278,8 @@ function feedSheet(tab){
   bottleSheet();
 }
 /* ---- shared pieces of the simple sheets: When? chips, amount chips, an inline "Custom" box, the optional side row ---- */
-const WHEN_AGO=[15,30,60];
-function whenRow(id,q){return `<label class="f" id="${id}Q">${q||'When?'}</label><div class="chips wake" style="--cols:5" role="group" aria-labelledby="${id}Q">${['Just now'].concat(WHEN_AGO.map(m=>durMin(m)+' ago')).map((l,i)=>`<button class="chip${i?'':' on'}" data-${id}="${i?WHEN_AGO[i-1]:0}" aria-pressed="${!i}">${l}</button>`).join('')}<button class="chip" data-${id}="pick" aria-pressed="false">Pick time</button></div><input type="datetime-local" id="${id}In" class="hidden" max="${toLocalInput(Date.now())}" aria-label="Pick a time">`}
+const WHEN_AGO=[15,30,60,120]; // two even rows of three: Just now, 15m ago, 30m ago, then 1h ago, 2h ago, Pick time. Labels stay on one line.
+function whenRow(id,q){return `<label class="f" id="${id}Q">${q||'When?'}</label><div class="chips wake" style="--cols:3" role="group" aria-labelledby="${id}Q">${['Just now'].concat(WHEN_AGO.map(m=>durMin(m)+' ago')).map((l,i)=>`<button class="chip${i?'':' on'}" data-${id}="${i?WHEN_AGO[i-1]:0}" aria-pressed="${!i}">${l}</button>`).join('')}<button class="chip" data-${id}="pick" aria-pressed="false">Pick time</button></div><input type="datetime-local" id="${id}In" class="hidden" max="${toLocalInput(Date.now())}" aria-label="Pick a time">`}
 function bindWhen(id,onChange){let ago=0,pick=null,touched=false;const inp=$('#'+id+'In');
   const mark=k=>$$('[data-'+id+']').forEach(x=>{const on=x.getAttribute('data-'+id)===k;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
   $$('[data-'+id+']').forEach(b=>b.onclick=()=>{const k=b.getAttribute('data-'+id);touched=true;
@@ -1295,40 +1299,77 @@ function bindPicks(id,onPick,opt){opt=opt||{};
     onPick(+k)});
   $('#'+id+'Go').onclick=()=>{const v=+$('#'+id+'In').value;if(!(v>0))return;onPick(v)};
   if(opt.select)$('#'+id+'In').oninput=()=>{const v=+$('#'+id+'In').value;if(v>0)onPick(v,true)}}
-const sideRow=(attr,cur)=>{if(!P.trackSide)return '';const ls=lastSide();return `<div class="sideHead"><label class="f">Side <span>(optional)</span></label>${ls?`<span class="lastHint">Last: ${ls==='L'?'Left':'Right'}</span>`:''}</div>${sideChips(attr,cur)}`};
-/* ---- bottle: how much, then when. Milk and a note are under More details ---- */
-function bottleSheet(){
-  let milk=P.lastMilk||'Formula';
-  openSheet(`<h2 style="text-align:center">Log a feed</h2>${feedSeg('bottle')}
+const sideRow=(attr,cur,force)=>{if(!P.trackSide&&!force)return '';const ls=lastSide();return `<div class="sideHead"><label class="f">Side <span>(optional)</span></label>${ls?`<span class="lastHint">Last: ${ls==='L'?'Left':'Right'}</span>`:''}</div>${sideChips(attr,cur)}`};
+const moreLbl={diaper:'+ Color or note',bottle:'+ Milk type or note',pump:'+ Minutes or note',med:'+ How given or note'};
+const breastMore=force=>P.trackSide||force?'+ Side or note':'+ Note';
+const byField=e=>!e?'':MODE==='demo'?`<label class="f">Logged by</label><select id="eBy">${D.people.map(c=>`<option value="${c.id}" ${c.id===e.by?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:`<div class="muted" style="margin-top:8px">Logged by <b>${esc(person(e.by).name)}</b></div>`;
+const editRow=id=>`<div class="row" style="margin-top:14px"><button class="btn danger" id="eDel">Delete</button><button class="btn mint" id="${id}">Save</button></div>`;
+function markPick(id,val,list){const hit=list.some(x=>+x===+val)?String(val):'custom';
+  $$('[data-'+id+']').forEach(x=>{const on=x.getAttribute('data-'+id)===hit;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
+  if(hit==='custom'){const box=$('#'+id+'Box'),inp=$('#'+id+'In'),go=$('#'+id+'Go');if(box)box.classList.remove('hidden');if(inp)inp.value=val;if(go)go.classList.add('hidden')}
+  return hit}
+/* ---- bottle: how much, then when. Milk and a note are under + Milk type or note ---- */
+function bottleSheet(edit){
+  let milk=(edit&&edit.details&&edit.details.milk)||P.lastMilk||'Formula',amt=edit&&edit.amount!=null?edit.amount:null,amtTouched=false;
+  openSheet(`<h2 style="text-align:center">${edit?'Edit bottle':'Log a feed'}</h2>${edit?'':feedSeg('bottle')}
     <label class="f">How much?</label>${amtChips('ba')}
     ${whenRow('bw')}<div class="perr" id="bErr"></div>
-    <details class="more"><summary>More details</summary><label class="f">What was in the bottle?</label>
-      <div class="chips" style="--cols:2" role="group" aria-label="What was in the bottle">${['Formula','Breast milk'].map(m=>`<button class="chip ${m===milk?'on':''}" data-m="${m}" aria-pressed="${m===milk}">${m}</button>`).join('')}</div>${noteBlock('nBottle','')}</details>`,()=>{
-    bindFeedSeg();const w=bindWhen('bw',()=>{$('#bErr').textContent=''});
+    <details class="more"${edit&&edit.details&&edit.details.note?' open':''}><summary>${moreLbl.bottle}</summary><label class="f">What was in the bottle?</label>
+      <div class="chips" style="--cols:2" role="group" aria-label="What was in the bottle">${['Formula','Breast milk'].map(m=>`<button class="chip ${m===milk?'on':''}" data-m="${m}" aria-pressed="${m===milk}">${m}</button>`).join('')}</div>${noteBlock('nBottle',(edit&&edit.details&&edit.details.note)||'')}${byField(edit)}</details>
+    ${edit?editRow('bSaveEdit'):''}`,()=>{
+    if(!edit)bindFeedSeg();
+    const w=bindWhen('bw',()=>{$('#bErr').textContent=''});
     $$('[data-m]').forEach(b=>b.onclick=()=>{milk=b.dataset.m;$$('[data-m]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})});
-    bindPicks('ba',amt=>{const t=w.at(),er=pastErr(t,t);if(er){$('#bErr').textContent=er;return}
-      P.lastAmount=amt;P.lastMilk=milk;savePrefs();const ne={type:'feed',subtype:'bottle',start:t,end:t,amount:amt,unit:P.unit,details:withNote({milk},'nBottle')};addEntry(ne);closeSheet();
-      savedUndo('Nice, logged · '+amt+' '+P.unit+(w.isNow()?'':' at '+fmtT(t))+' 🍼',undoAdd(ne))});
+    const commit=a=>{const t=edit&&!w.touched()?edit.start:w.at(),er=pastErr(t,t);if(er){$('#bErr').textContent=er;return}
+      if(!(a>0)){$('#bErr').textContent='Pick how much first';return}
+      if(edit){edit.start=edit.end=t;edit.amount=a;if(amtTouched)edit.unit=P.unit;edit.details=withNote(Object.assign({},edit.details||{},{milk}),'nBottle');if($('#eBy'))edit.by=$('#eBy').value;updEntry(edit);closeSheet();toast('Updated ✓');return}
+      P.lastAmount=a;P.lastMilk=milk;savePrefs();const ne={type:'feed',subtype:'bottle',start:t,end:t,amount:a,unit:P.unit,details:withNote({milk},'nBottle')};addEntry(ne);closeSheet();
+      savedUndo('Nice, logged · '+a+' '+P.unit+(w.isNow()?'':' at '+fmtT(t))+' 🍼',undoAdd(ne))};
+    if(edit){w.setExact(edit.start);markPick('ba',edit.amount,(!edit.unit||edit.unit===P.unit)?AMT_PICKS():[]);
+      bindPicks('ba',(a)=>{amt=a;amtTouched=true},{select:true});
+      $('#bSaveEdit').onclick=()=>commit(amtTouched?amt:edit.amount);
+      $('#eDel').onclick=()=>{if(confirm('Delete this entry?')){delEntry(edit.id);closeSheet();toast('Deleted')}}}
+    else bindPicks('ba',commit);
   });
 }
+
 /* ---- breastfeeding: how long, then when. Side only if "Track nursing side" is on in Settings. The timer is the second option ---- */
 const FEED_PICKS=[5,10,15,20,30];
 const sideChips=(attr,cur)=>`<div class="chips" style="--cols:3" role="group" aria-label="Side, optional">${[['L','Left'],['R','Right'],['both','Both']].map(([k,l])=>`<button class="chip${cur===k?' on':''}" ${attr}="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
 function bindSideChips(attr,get,set){$$('['+attr+']').forEach(b=>b.onclick=()=>{const k=b.getAttribute(attr),v=get()===k?null:k;set(v);$$('['+attr+']').forEach(x=>{const on=x.getAttribute(attr)===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})})}
-function breastSheet(){
-  let side=null;
-  openSheet(`<h2 style="text-align:center">Log a feed</h2>${feedSeg('breast')}
+function breastSheet(edit){
+  const d0=edit&&edit.details||{};
+  const hasSide=!!(d0.lastSide||d0.left||d0.right||d0.sides);
+  const split=!!(d0.left&&d0.right);
+  let side=d0.left&&!d0.right?'L':d0.right&&!d0.left?'R':d0.sides==='both'?'both':d0.lastSide==='L'||d0.lastSide==='R'?d0.lastSide:null;
+  let dm=edit?Math.round(nurseSecs(d0)/60):null,durTouched=false;
+  const showSide=P.trackSide||(edit&&hasSide),showSplit=P.trackSide||(edit&&split);
+  openSheet(`<h2 style="text-align:center">${edit?'Edit feed':'Log a feed'}</h2>${edit?'':feedSeg('breast')}
     <label class="f">How long?</label>${sleepChips('data-fd',FEED_PICKS,true).replace('</div>','</div>'+customBox('fd','Minutes','e.g. 25','1',BREAST_MAX_MIN))}
-    ${whenRow('fw')}${sideRow('data-bs',side)}<div class="perr" id="fErr"></div>
-    <details class="more"><summary>More details</summary>${P.trackSide?`<label class="f">Minutes on each side</label><div class="row"><div><label class="f" for="fL">Left</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="fL" placeholder="0"></div><div><label class="f" for="fR">Right</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="fR" placeholder="0"></div></div><button class="btn ghost full" id="fSplit" style="margin-top:8px">Save left and right</button>`:''}${noteBlock('nFeed','')}</details>
-    <button class="btn ghost full" id="fTimer" style="margin-top:8px">⏱ Start a timer instead</button>`,()=>{
-    bindFeedSeg();const w=bindWhen('fw',()=>{$('#fErr').textContent=''});if(P.trackSide)bindSideChips('data-bs',()=>side,v=>{side=v});
-    const save=(secs,det)=>{const m=Math.round(secs/60);if(m<1){$('#fErr').textContent='Add how many minutes';return}if(m>BREAST_MAX_MIN){$('#fErr').textContent='That is over '+BREAST_MAX_MIN/60+' hours. Please check the minutes';return}
-      const e=w.at(),st=e-secs*1e3,er=pastErr(st,e);if(er){$('#fErr').textContent=er;return}
-      const ne={type:'feed',subtype:'breast',start:st,end:e,details:det(withNote({past:true},'nFeed'))};addEntry(ne);closeSheet();savedUndo('Nice, logged · Nursing '+durMin(m)+' 🤱',undoAdd(ne))};
-    bindPicks('fd',m=>save(Math.round(m)*60,b=>breastDetails(Math.round(m)*60,P.trackSide?side:null,b)));
-    if($('#fSplit'))$('#fSplit').onclick=()=>{const L=Math.max(0,Math.round(+$('#fL').value||0)),R=Math.max(0,Math.round(+$('#fR').value||0));save((L+R)*60,b=>{if(L)b.left=L*60;if(R)b.right=R*60;if(L&&R)b.sides='both';return b})};
-    $('#fTimer').onclick=()=>{const sd=P.trackSide&&(side==='L'||side==='R')?side:'N',t=Date.now();addEntry({type:'feed',subtype:'breast',start:t,end:null,details:withNote({acc:{L:0,R:0,N:0},side:sd,since:t},'nFeed')});breastTimerSheet()};
+    ${whenRow('fw')}${sideRow('data-bs',side,edit&&hasSide)}<div class="perr" id="fErr"></div>
+    <details class="more"${edit&&(d0.note||split)?' open':''}><summary>${breastMore(edit&&hasSide)}</summary>${showSplit?`<label class="f">Minutes on each side</label><div class="row"><div><label class="f" for="fL">Left</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="fL" placeholder="0"${split?` value="${Math.round((d0.left||0)/60)}"`:''}></div><div><label class="f" for="fR">Right</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="fR" placeholder="0"${split?` value="${Math.round((d0.right||0)/60)}"`:''}></div></div>${edit?'':'<button class="btn ghost full" id="fSplit" style="margin-top:8px">Save left and right</button>'}`:''}${noteBlock('nFeed',d0.note||'')}${byField(edit)}</details>
+    ${edit?editRow('fSaveEdit'):'<button class="btn ghost full" id="fTimer" style="margin-top:8px">⏱ Start a timer instead</button>'}`,()=>{
+    if(!edit)bindFeedSeg();
+    const w=bindWhen('fw',()=>{$('#fErr').textContent=''});if(showSide)bindSideChips('data-bs',()=>side,v=>{side=v});
+    const pack=(secs,det)=>{const m=Math.round(secs/60);if(m<1){$('#fErr').textContent='Add how many minutes';return}if(m>BREAST_MAX_MIN){$('#fErr').textContent='That is over '+BREAST_MAX_MIN/60+' hours. Please check the minutes';return}
+      const e=edit&&!w.touched()?edit.end:w.at(),st=e-secs*1e3,er=pastErr(st,e);if(er){$('#fErr').textContent=er;return}
+      const details=det(withNote({past:true},'nFeed'));
+      if(edit){edit.start=st;edit.end=e;['left','right','total','sides','lastSide'].forEach(k=>delete (edit.details||(edit.details={}))[k]);edit.details=Object.assign(edit.details||{},details);if($('#eBy'))edit.by=$('#eBy').value;updEntry(edit);closeSheet();toast('Updated ✓');return}
+      const ne={type:'feed',subtype:'breast',start:st,end:e,details};addEntry(ne);closeSheet();savedUndo('Nice, logged · Nursing '+durMin(m)+' 🤱',undoAdd(ne))};
+    const fromSplit=()=>{if(!$('#fL'))return null;const L=Math.max(0,Math.round(+$('#fL').value||0)),R=Math.max(0,Math.round(+$('#fR').value||0));if(!(L||R))return null;return {secs:(L+R)*60,det:b=>{if(L)b.left=L*60;if(R)b.right=R*60;if(L&&R)b.sides='both';return b}}};
+    const fromMins=m=>pack(Math.round(m)*60,b=>breastDetails(Math.round(m)*60,showSide?side:null,b));
+    if(edit){w.setExact(edit.end);markPick('fd',dm,FEED_PICKS);
+      $$('[data-fd]').forEach(b=>b.onclick=()=>{durTouched=true;$('#fErr').textContent='';if(b.dataset.fd==='custom'){$('#fdBox').classList.remove('hidden');$('#fdIn').focus();markPick('fd','custom',[]);if($('#fdIn')&&dm)$('#fdIn').value=dm}else{dm=+b.dataset.fd;$('#fdBox').classList.add('hidden');markPick('fd',dm,FEED_PICKS)}});
+      if($('#fdIn'))$('#fdIn').oninput=()=>{durTouched=true;dm=Math.round(+$('#fdIn').value)||null};
+      let splitTouched=false;if($('#fL'))['#fL','#fR'].forEach(q=>$(q).oninput=()=>{splitTouched=true});
+      $('#fSaveEdit').onclick=()=>{const sp=fromSplit();if(sp&&(splitTouched||(!durTouched&&d0.left&&d0.right)))return pack(sp.secs,sp.det);
+        if(!durTouched&&!w.touched())dm=nurseSecs(d0)/60;fromMins(dm)};
+      $('#eDel').onclick=()=>{if(confirm('Delete this entry?')){delEntry(edit.id);closeSheet();toast('Deleted')}}}
+    else{
+      bindPicks('fd',fromMins);
+      if($('#fSplit'))$('#fSplit').onclick=()=>{const sp=fromSplit();if(!sp){$('#fErr').textContent='Add how many minutes';return}pack(sp.secs,sp.det)};
+      $('#fTimer').onclick=()=>{const sd=showSide&&(side==='L'||side==='R')?side:'N',t=Date.now();addEntry({type:'feed',subtype:'breast',start:t,end:null,details:withNote({acc:{L:0,R:0,N:0},side:sd,since:t},'nFeed')});breastTimerSheet()};
+    }
   });
 }
 /* ---- breastfeeding timer (optional): one clock, tap a side only if you want to keep track ---- */
@@ -1362,31 +1403,46 @@ function breastTimerSheet(){
 function feedSeg(tab){return `<div class="seg">${[['breast','🤱 Breast'],['bottle','🍼 Bottle'],['pump','🧴 Pump']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`}
 function bindFeedSeg(){$$('.seg [data-t]').forEach(b=>b.onclick=()=>{clearInterval(sheetTick);feedSheet(b.dataset.t)})}
 /* ---- pumping: its own entry type, so it never resets the feeding alarm ---- */
-function pumpSheet(){
-  const pt=running('pump');let amt=pt&&pt.amount!=null?pt.amount:(pt&&P.lastPump)||null,side=(pt&&pt.details.pside)||null;
-  openSheet(`<h2 style="text-align:center">Log a feed</h2>${feedSeg('pump')}
+function pumpSheet(edit){
+  const pt=edit?null:running('pump');
+  const d0=(edit&&edit.details)||(pt&&pt.details)||{};
+  let amt=edit&&edit.amount!=null?edit.amount:(pt&&pt.amount!=null?pt.amount:null),amtTouched=false;
+  let side=d0.pside||null;
+  const mins0=edit&&edit.end&&edit.end>edit.start?Math.round((edit.end-edit.start)/6e4):'';
+  openSheet(`<h2 style="text-align:center">${edit?'Edit pumping':'Log a feed'}</h2>${edit?'':feedSeg('pump')}
     ${pt?`<div class="muted" style="text-align:center">Pumping · tap Save when you’re done</div>
     <div class="sides" style="grid-template-columns:1fr"><button class="side pumpbtn on" id="pumpT"><b aria-hidden="true">🧴</b><span class="sr">Pumping timer </span><span class="tm" id="tmP"></span></button></div>`:''}
     <label class="f">How much?</label>${amtChips('pa')}
-    ${pt?'':whenRow('pw')}${sideRow('data-ps',side)}<div class="perr" id="pumpErr"></div>
-    <details class="more"><summary>More details</summary>${pt?'':`<label class="f" for="pwMin">Minutes pumped (optional)</label><input type="number" inputmode="numeric" min="0" max="180" id="pwMin" placeholder="e.g. 15">`}${noteBlock('nPump',pt&&pt.details.note)}</details>
-    ${pt?'<button class="btn peach full" id="pumpSave" style="background:var(--lav);margin-top:10px">Save pumping</button><button class="btn sm ghost full" id="pumpCancel" style="margin-top:10px">Discard timer</button>':'<button class="btn ghost full" id="pumpT" style="margin-top:8px">⏱ Start a timer instead</button>'}`,()=>{
-    bindFeedSeg();if(P.trackSide)bindSideChips('data-ps',()=>side,v=>{side=v});
+    ${pt?'':whenRow('pw')}${sideRow('data-ps',side,edit&&side)}<div class="perr" id="pumpErr"></div>
+    <details class="more"${edit&&(d0.note||mins0)?' open':''}><summary>${moreLbl.pump}</summary>${pt?'':`<label class="f" for="pwMin">Minutes pumped (optional)</label><input type="number" inputmode="numeric" min="0" max="180" id="pwMin" placeholder="e.g. 15"${mins0!==''?` value="${mins0}"`:''}>`}${noteBlock('nPump',d0.note||'')}${byField(edit)}</details>
+    ${edit?editRow('pSaveEdit'):pt?'<button class="btn peach full" id="pumpSave" style="background:var(--lav);margin-top:10px">Save pumping</button><button class="btn sm ghost full" id="pumpCancel" style="margin-top:10px">Discard timer</button>':'<button class="btn ghost full" id="pumpT" style="margin-top:8px">⏱ Start a timer instead</button>'}`,()=>{
+    if(!edit)bindFeedSeg();if(P.trackSide||(edit&&side))bindSideChips('data-ps',()=>side,v=>{side=v});
     const w=pt?null:bindWhen('pw',()=>{$('#pumpErr').textContent=''});
-    const fin=(a)=>{const r=running('pump');P.lastPump=a;savePrefs();
+    const fin=a=>{if(!(a>0)){$('#pumpErr').textContent='Pick how much first';return}
+      const r=running('pump');P.lastPump=a;savePrefs();
       if(r){r.end=Date.now();r.amount=a;r.unit=P.unit;r.details=withNote(Object.assign({},r.details),'nPump');if(side)r.details.pside=side;else delete r.details.pside;updEntry(r);closeSheet();
         savedUndo('Nice, logged · Pumped '+a+' '+P.unit+' 🧴',()=>{r.end=null;updEntry(r);pumpSheet()});return}
-      let s=w.at(),e=s;const mn=Math.round(+($('#pwMin')&&$('#pwMin').value)||0);if(mn<0||mn>180){$('#pumpErr').textContent='Minutes should be between 0 and 180';return}e=s+mn*6e4;
-      const er=pastErr(s,e);if(er){$('#pumpErr').textContent=er;return}
+      if(edit){const t=!w.touched()?edit.start:w.at();let e=t;const mn=Math.round(+($('#pwMin')&&$('#pwMin').value)||0);if(mn<0||mn>180){$('#pumpErr').textContent='Minutes should be between 0 and 180';return}
+        if($('#pwMin')&&$('#pwMin').value!=='')e=t+mn*6e4;else if(!w.touched())e=edit.end;
+        const er=pastErr(t,e);if(er){$('#pumpErr').textContent=er;return}
+        edit.start=t;edit.end=e;edit.amount=a;if(amtTouched)edit.unit=P.unit;edit.details=withNote(Object.assign({},edit.details||{}),'nPump');if(side)edit.details.pside=side;else delete edit.details.pside;if($('#eBy'))edit.by=$('#eBy').value;updEntry(edit);closeSheet();toast('Updated ✓');return}
+      let st=w.at(),e=st;const mn=Math.round(+($('#pwMin')&&$('#pwMin').value)||0);if(mn<0||mn>180){$('#pumpErr').textContent='Minutes should be between 0 and 180';return}e=st+mn*6e4;
+      const er=pastErr(st,e);if(er){$('#pumpErr').textContent=er;return}
       const d=withNote({},'nPump');if(side)d.pside=side;if(!w.isNow()||mn)d.past=true;
-      const ne={type:'pump',start:s,end:e,amount:a,unit:P.unit,details:d};addEntry(ne);closeSheet();savedUndo('Nice, logged · Pumped '+a+' '+P.unit+' 🧴',undoAdd(ne))};
-    bindPicks('pa',(a,typing)=>{if(pt){amt=a;return}fin(a)},{select:!!pt});
-    if(pt){const pre=$$('[data-pa]').find(x=>+x.dataset.pa===amt);if(pre){pre.classList.add('on');pre.setAttribute('aria-pressed','true')}
-      $('#pumpSave').onclick=()=>{if(!(amt>0)){$('#pumpErr').textContent='Pick how much first';return}fin(amt)};
-      $('#pumpCancel').onclick=()=>{const r=running('pump');if(r)delEntry(r.id);closeSheet()}}
-    const paint=()=>{const r=running('pump');if(r&&$('#tmP'))$('#tmP').textContent=clock(Date.now()-r.start)};
-    if(!pt)$('#pumpT').onclick=()=>{const d=withNote({},'nPump');if(side)d.pside=side;addEntry({type:'pump',start:Date.now(),end:null,details:d});pumpSheet()};
-    paint();clearInterval(sheetTick);if(pt)sheetTick=setInterval(paint,1000);
+      const ne={type:'pump',start:st,end:e,amount:a,unit:P.unit,details:d};addEntry(ne);closeSheet();savedUndo('Nice, logged · Pumped '+a+' '+P.unit+' 🧴',undoAdd(ne))};
+    if(edit){w.setExact(edit.start);markPick('pa',edit.amount,(!edit.unit||edit.unit===P.unit)?AMT_PICKS():[]);
+      bindPicks('pa',(a)=>{amt=a;amtTouched=true},{select:true});
+      $('#pSaveEdit').onclick=()=>fin(amtTouched?amt:edit.amount);
+      $('#eDel').onclick=()=>{if(confirm('Delete this entry?')){delEntry(edit.id);closeSheet();toast('Deleted')}}}
+    else{
+      bindPicks('pa',(a,typing)=>{if(pt){amt=a;return}fin(a)},{select:!!pt});
+      if(pt){const pre=$$('[data-pa]').find(x=>+x.dataset.pa===amt);if(pre){pre.classList.add('on');pre.setAttribute('aria-pressed','true')}
+        $('#pumpSave').onclick=()=>{if(!(amt>0)){$('#pumpErr').textContent='Pick how much first';return}fin(amt)};
+        $('#pumpCancel').onclick=()=>{const r=running('pump');if(r)delEntry(r.id);closeSheet()}}
+      const paint=()=>{const r=running('pump');if(r&&$('#tmP'))$('#tmP').textContent=clock(Date.now()-r.start)};
+      if(!pt)$('#pumpT').onclick=()=>{const d=withNote({},'nPump');if(side)d.pside=side;addEntry({type:'pump',start:Date.now(),end:null,details:d});pumpSheet()};
+      paint();clearInterval(sheetTick);if(pt)sheetTick=setInterval(paint,1000);
+    }
   });
 }
 /* SUPP-LIB-START: supplement helpers with no app state (unit-tested in tests/supplements.test.js).
@@ -1492,7 +1548,7 @@ function medSheet(pref,opt){
     <label class="switch">Supplement · show on Today<input type="checkbox" id="mSupp" aria-describedby="mSuppHint"></label>
     <div id="mSuppBox" class="hidden">
       <div class="muted" id="mSuppHint" style="margin:-6px 0 6px">Like vitamin D, iron, a probiotic or a fortifier. Everyone in the family sees whether it was given today.</div>
-      <details class="more" id="mMore"${how||milk||feed?' open':''}><summary>More details</summary>
+      <details class="more" id="mMore"${how||milk||feed?' open':''}><summary>${moreLbl.med}</summary>
         <label class="f">How it was given</label>
         <div class="choose2" role="group" aria-label="How it was given"><button class="chip" data-mh="dropper">By dropper</button><button class="chip" data-mh="bottle">Added to a bottle</button></div>
         <div id="mBottle" class="hidden" style="margin-top:8px">
@@ -1572,7 +1628,7 @@ const poopy=e=>e&&e.type==='diaper'&&(e.subtype==='poop'||e.subtype==='both');
 const poopLbl=(k,v)=>{const o=(POOP[k]||[]).find(x=>x[0]===v);return o?o[1]:''};
 function poopText(d){d=d||{};return ['color','texture','amount'].map(k=>d[k]?(k==='amount'?poopLbl(k,d[k]).toLowerCase()+' amount':poopLbl(k,d[k])):'').filter(Boolean).join(' · ').replace(/^./,c=>c.toUpperCase())}
 function poopChips(d){const grp=k=>`<div class="plabel">${POOP_NAME[k].toUpperCase()}</div><div class="pchips ${k==='color'?'two':'three'}">${POOP[k].map(o=>`<button class="chip ${d[k]===o[0]?'on':''}" data-pk="${k}" data-pv="${o[0]}">${o[2]?`<i class="sw" style="background:${o[2]}"></i>`:''}${o[1]}</button>`).join('')}</div>`;
-  return grp('color')+`<details class="more"${d.texture||d.amount?' open':''}><summary>More details</summary>${grp('texture')+grp('amount')}</details>`}
+  return grp('color')+`<details class="more"${d.texture||d.amount?' open':''}><summary>+ Texture or amount</summary>${grp('texture')+grp('amount')}</details>`}
 function bindPoopChips(d,onChange){$$('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk,v=b.dataset.pv;
   if(d[k]===v)delete d[k];else d[k]=v;
   $$(`[data-pk="${k}"]`).forEach(x=>x.classList.toggle('on',d[k]===x.dataset.pv));
@@ -1592,17 +1648,36 @@ const suppSince=a=>a&&a.partial?' · since '+new Date(a.since).toLocaleDateStrin
 function recentNotes(){const now=Date.now();return D.entries.filter(e=>e.details&&e.details.note&&e.start>=now-7*864e5&&e.start<=now).sort((a,b)=>b.start-a.start)}
 const noteType=e=>describe(e).t.replace(/<[^>]+>/g,'');
 const poopCounts=(r,k)=>POOP[k].filter(o=>r[k][o[0]]).map(o=>o[1]+' '+r[k][o[0]]).join(', ');
-function diaperSheet(){ // one tap saves it. A dirty diaper offers "Add color" in the toast, never a second form
-  openSheet(`<h2 style="text-align:center">Diaper</h2>
-    <div class="dgrid"><button class="dbtn" data-k="pee"><b>💧</b>Wet</button><button class="dbtn" data-k="poop"><b>💩</b>Dirty</button><button class="dbtn" data-k="both"><b>💧💩</b>Both</button></div>`,
-  ()=>$$('.dbtn').forEach(b=>b.onclick=()=>{const t=Date.now(),e={type:'diaper',subtype:b.dataset.k,start:t,end:t};addEntry(e);closeSheet();
-    if(!poopy(e)){savedUndo('Nice, logged · Wet diaper 🧷',undoAdd(e));return}
-    toastActs('Nice, logged · '+(e.subtype==='both'?'Wet and dirty diaper':'Dirty diaper')+' 🧷',[{label:'More details',fn:()=>poopDetailsSheet(e)},{label:'Undo',fn:()=>{delEntry(e.id);toast('Undone')}}],7000)}));
+function diaperSheet(edit){
+  if(edit&&edit.type!=='diaper')edit=undefined;
+  let kind=edit?edit.subtype:null;
+  const d0=edit&&edit.details||{};
+  const pd={color:d0.color,texture:d0.texture,amount:d0.amount};Object.keys(pd).forEach(k=>{if(!pd[k])delete pd[k]});
+  const hasPoop=()=>kind==='poop'||kind==='both';
+  const openMore=edit&&(pd.color||pd.texture||pd.amount||d0.note);
+  openSheet(`<h2 style="text-align:center">${edit?'Edit diaper':'Diaper'}</h2>
+    <div class="dgrid">${[['pee','💧','Wet'],['poop','💩','Dirty'],['both','💧💩','Both']].map(([k,i,l])=>`<button class="dbtn${kind===k?' on':''}" data-k="${k}" aria-pressed="${kind===k}"><b>${i}</b>${l}</button>`).join('')}</div>
+    ${edit?whenRow('dw')+`<div class="perr" id="dErr"></div>`:''}
+    ${edit?`<details class="more"${openMore?' open':''}><summary>${moreLbl.diaper}</summary><div id="ePoop" class="${hasPoop()?'':'hidden'}">${poopChips(pd)}</div>${noteBlock('nPoop',d0.note||'')}${byField(edit)}</details>`+editRow('dSaveEdit'):''}`,
+  ()=>{
+    if(!edit){$$('.dbtn').forEach(b=>b.onclick=()=>{const t=Date.now(),e={type:'diaper',subtype:b.dataset.k,start:t,end:t};addEntry(e);closeSheet();
+      if(!poopy(e)){savedUndo('Nice, logged · Wet diaper 🧷',undoAdd(e));return}
+      toastActs('Nice, logged · '+(e.subtype==='both'?'Wet and dirty diaper':'Dirty diaper')+' 🧷',[{label:'+ Color or note',fn:()=>poopDetailsSheet(e)},{label:'Undo',fn:()=>{delEntry(e.id);toast('Undone')}}],7000)});return}
+    const w=bindWhen('dw',()=>{$('#dErr').textContent=''});w.setExact(edit.start);
+    $$('.dbtn').forEach(b=>b.onclick=()=>{kind=b.dataset.k;$$('.dbtn').forEach(x=>{const on=x.dataset.k===kind;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});const p=$('#ePoop');if(p)p.classList.toggle('hidden',!hasPoop())});
+    bindPoopChips(pd);
+    $('#dSaveEdit').onclick=()=>{const t=!w.touched()?edit.start:w.at(),er=pastErr(t,t);if(er){$('#dErr').textContent=er;return}
+      if(!kind){$('#dErr').textContent='Pick Wet, Dirty or Both';return}
+      edit.subtype=kind;edit.start=edit.end=t;const nd=Object.assign({},edit.details||{});
+      ['color','texture','amount'].forEach(k=>{delete nd[k];if(hasPoop()&&pd[k])nd[k]=pd[k]});
+      edit.details=withNote(nd,'nPoop');if($('#eBy'))edit.by=$('#eBy').value;updEntry(edit);closeSheet();toast('Updated ✓')};
+    $('#eDel').onclick=()=>{if(confirm('Delete this entry?')){delEntry(edit.id);closeSheet();toast('Deleted')}};
+  });
 }
 function poopDetailsSheet(e){ // shown right after a poop is saved; every detail is optional
   const d=e.details=e.details||{};let dirty=false;
   const save=()=>{const before=d.note||'';withNote(d,'nPoop');if(dirty||(d.note||'')!==before){dirty=false;updEntry(e)}};
-  openSheet(`<h2 style="text-align:center">💩 More details</h2><div class="muted" style="text-align:center">Already saved. All optional</div>
+  openSheet(`<h2 style="text-align:center">💩 Color or note</h2><div class="muted" style="text-align:center">Already saved. All optional</div>
  ${poopChips(d)}${noteBlock('nPoop',d.note)}<button class="btn mint full" id="pDone" style="margin-top:14px">Done</button>`,()=>{
     bindPoopChips(d,()=>{dirty=true});
     $('#pDone').onclick=()=>{save();closeSheet();savedUndo('Nice, logged · '+(poopText(d)||(e.subtype==='both'?'Wet and dirty diaper':'Dirty diaper'))+' 🧷',undoAdd(e))};
@@ -1627,7 +1702,7 @@ function sleepSheet(edit){
     <label class="f">How long?</label>${sleepChips('data-sd',SLEEP_PICKS,true).replace('</div>','</div>'+customBox('sd','Minutes','e.g. 50','1',SLEEP_MAX_H*60))}
     ${whenRow('wk','When did they wake up?')}
     <div class="gentle hidden" id="sGentle" role="status" aria-live="polite"></div>
-    <details class="more"><summary>More details</summary>${noteBlock('nSleep',d0.note||'')}${edit&&MODE==='demo'?`<label class="f">Logged by</label><select id="eBy">${D.people.map(c=>`<option value="${c.id}" ${c.id===edit.by?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</details>
+    <details class="more"><summary>+ Note</summary>${noteBlock('nSleep',d0.note||'')}${edit&&MODE==='demo'?`<label class="f">Logged by</label><select id="eBy">${D.people.map(c=>`<option value="${c.id}" ${c.id===edit.by?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</details>
     ${edit?'<div class="row" style="margin-top:14px"><button class="btn danger" id="sDel">Delete</button><button class="btn blue" id="sSaveEdit">Save</button></div>':'<button class="btn ghost full" id="sNow" style="margin-top:8px">🌙 Asleep now · start the timer</button>'}`,()=>{
     const w=bindWhen('wk',()=>showGentle(null));
     const mark=k=>$$('[data-sd]').forEach(x=>{const on=x.dataset.sd===k;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
@@ -1683,6 +1758,10 @@ function toggleSleep(){
 function editEntry(id){
   const e=D.entries.find(x=>x.id===id);if(!e)return;const x=describe(e),d=e.details||{};
   if(e.type==='sleep'&&e.end)return sleepSheet(e);
+  if(e.type==='feed'&&e.subtype==='breast'&&e.end)return breastSheet(e);
+  if(e.type==='feed'&&e.subtype==='bottle'&&e.end)return bottleSheet(e);
+  if(e.type==='pump'&&e.end)return pumpSheet(e);
+  if(e.type==='diaper')return diaperSheet(e);
   if(!e.end&&e.type==='feed')return feedSheet('breast');
   if(!e.end&&e.type==='pump')return pumpSheet();
   let f=`<label class="f">${e.type==='sleep'?'Fell asleep':e.type==='feed'&&e.subtype==='breast'?'Started at':'Time'}</label><input type="datetime-local" id="eStart" value="${toLocalInput(e.start)}">`;
@@ -1691,7 +1770,7 @@ function editEntry(id){
   if(e.type==='feed'&&e.subtype==='breast')f+=bTwo?`<div class="row"><div><label class="f">Left (min)</label><input type="number" id="eL" value="${Math.round((d.left||0)/60)}"></div><div><label class="f">Right (min)</label><input type="number" id="eR" value="${Math.round((d.right||0)/60)}"></div></div>`
     :`<label class="f" for="eMin">Minutes</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="eMin" value="${Math.round(nurseSecs(d)/60)}">${P.trackSide||bSide0?`<label class="f">Side <span style="font-weight:600">(optional)</span></label>${sideChips('data-es',bSide)}`:''}`;
   if(e.type==='medicine')f+=`<label class="f">What</label><input id="eMName" maxlength="40" value="${esc(d.name||'')}"><label class="f">Dose (optional)</label><input id="eMDose" maxlength="40" value="${esc(d.dose||'')}">`;
-  if(isSupp(e)){const hv=d.how==='bottle'?'bottle:'+(d.milk||''):d.how||'';f+=`<details class="more"${hv?' open':''}><summary>More details</summary><label class="f" for="eMHow">How it was given</label><select id="eMHow">${[['','Not noted'],['dropper','By dropper'],['bottle:Formula','Added to formula'],['bottle:Breast milk','Added to pumped milk'],['bottle:','Added to a bottle']].map(o=>`<option value="${o[0]}" ${o[0]===hv?'selected':''}>${o[1]}</option>`).join('')}</select></details>`}
+  if(isSupp(e)){const hv=d.how==='bottle'?'bottle:'+(d.milk||''):d.how||'';f+=`<details class="more"${hv?' open':''}><summary>+ How given or note</summary><label class="f" for="eMHow">How it was given</label><select id="eMHow">${[['','Not noted'],['dropper','By dropper'],['bottle:Formula','Added to formula'],['bottle:Breast milk','Added to pumped milk'],['bottle:','Added to a bottle']].map(o=>`<option value="${o[0]}" ${o[0]===hv?'selected':''}>${o[1]}</option>`).join('')}</select></details>`}
   if(e.type==='pump')f+=`<label class="f">Minutes</label><input type="number" min="0" max="180" id="ePMin" value="${Math.round((e.end-e.start)/6e4)}">`;
   if((e.type==='feed'&&e.subtype==='bottle')||e.type==='pump')f+=`<div class="row"><div><label class="f">Amount</label><input type="number" step="0.5" id="eAmt" value="${e.amount??''}"></div><div><label class="f">Unit</label><select id="eUnit"><option ${e.unit==='oz'?'selected':''}>oz</option><option ${e.unit==='ml'?'selected':''}>ml</option></select></div></div>`;
   const pd={color:d.color,texture:d.texture,amount:d.amount};Object.keys(pd).forEach(k=>{if(!pd[k])delete pd[k]});
@@ -1840,7 +1919,7 @@ function voiceConfirm(r){
 }
 
 /* ======================= WIRING ======================= */
-$('#bFeed').onclick=()=>feedStart();$('#bDiaper').onclick=diaperSheet;$('#bSleep').onclick=sleepStart;$('#fixEnd').onclick=fixSleepEnd;
+$('#bFeed').onclick=()=>feedStart();$('#bDiaper').onclick=()=>diaperSheet();$('#bSleep').onclick=sleepStart;$('#fixEnd').onclick=fixSleepEnd;
 $('#addMed').onclick=()=>medSheet();
 $('#micBtn').onclick=voiceListen;voiceInit();
 let medAgainAt=0;
@@ -2050,7 +2129,7 @@ function docText(){const {d24,d7,span,days}=docData(),b=D.baby,n=lifeDay(curWind
   const gl=['w','l','h'].map(m=>{const c=gChange(m);if(!c)return null;const p=whoPct(m,c.cur);return `${GNAME[m]}${m==='h'?' circumference':''}: ${fmtGV(m,c.cur[m])} (${fmtD(c.cur.date)}) · ${changeText(m,c)}${p!=null?' · WHO '+pctText(p)+' percentile':''}`}).filter(Boolean);
   if(gl.length){L.push('','GROWTH (latest)',...gl);if(gl.some(x=>x.includes('WHO')))L.push('Percentiles: WHO Child Growth Standards, for information only, not medical advice.')}
   const pr=poopStats(Date.now()-7*864e5,Date.now());
-  if(pr.detailed){L.push('','POOP DETAILS (last 7 days, '+pr.detailed+' of '+pr.dirty+' dirty diapers described)');['color','texture','amount'].forEach(k=>{const c=poopCounts(pr,k);if(c)L.push(POOP_NAME[k]+': '+c)});
+  if(Object.keys(pr.color).length){L.push('','COLORS LOGGED (last 7 days, '+Object.values(pr.color).reduce((a,n)=>a+n,0)+' of '+pr.dirty+' dirty diapers)');const c=poopCounts(pr,'color');if(c)L.push('Colors logged: '+c);
     if(poopColorsLine(pr))L.push(poopColorsLine(pr))}
   const ss=suppSummary();if(ss.length){L.push('','SUPPLEMENTS, LAST 7 DAYS (days given, as logged)');ss.forEach(r=>{if(r.a7)L.push(adherenceText(r.name,r.a7)+suppSince(r.a7))});
     L.push('','SUPPLEMENTS, LAST 30 DAYS');ss.forEach(r=>{if(r.a30)L.push(adherenceText(r.name,r.a30)+suppSince(r.a30)+(r.how?' · '+r.how:''))});
@@ -2086,9 +2165,10 @@ function renderDoc(){
     <table><thead><tr><th>Day</th><th class="n">Feeds</th><th class="n">Bottle</th><th class="n">Nursing</th><th class="n">Wet</th><th class="n">Dirty</th><th class="n">Sleep</th></tr></thead><tbody>
       ${days.slice().reverse().map(x=>{const s=x.s;return `<tr class="${x.cur?'cur':''}"><td>${dayCell(x.ws,x.cur)}</td><td class="n">${s.feeds}</td><td class="n">${bt(s)}</td><td class="n">${mins(s.breastMin)}</td><td class="n">${s.pee+s.both}</td><td class="n">${s.poop+s.both}</td><td class="n">${dur(s.sleepMs)}</td></tr>`}).join('')}
     </tbody></table></div>
-    ${(()=>{const pr=poopStats(Date.now()-7*864e5,Date.now());if(!pr.detailed)return'';
-      return `<div class="keep"><h2>Poop details · last 7 days</h2><table><tbody>${['color','texture','amount'].map(k=>`<tr><td>${POOP_NAME[k]}</td><td>${esc(poopCounts(pr,k)||'—')}</td></tr>`).join('')}</tbody></table>
-      <div class="fine" style="margin-top:4px">Described on ${pr.detailed} of ${pr.dirty} dirty diapers.</div>
+    ${(()=>{const pr=poopStats(Date.now()-7*864e5,Date.now());if(!Object.keys(pr.color).length)return'';
+      const colored=Object.values(pr.color).reduce((a,n)=>a+n,0);
+      return `<div class="keep"><h2>Colors logged · last 7 days</h2><table><tbody><tr><td>Colors logged</td><td>${esc(poopCounts(pr,'color')||'—')}</td></tr></tbody></table>
+      <div class="fine" style="margin-top:4px">Color on ${colored} of ${pr.dirty} dirty diapers.</div>
       ${poopColorsLine(pr)?`<div class="fine" style="margin-top:4px">${esc(poopColorsLine(pr))}</div>`:''}</div>`})()}
     ${(()=>{const ss=suppSummary();if(!ss.length)return'';return `<div class="keep" id="docSupp"><h2>Supplements · days given</h2><table><tbody>${ss.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.how?` <span style="color:#6B6684">· ${esc(r.how)}</span>`:''}${r.a7?`<br>Last 7 days: ${esc(adherenceText('',r.a7)+suppSince(r.a7))}`:''}${r.a30&&(!r.a7||r.a30.total>r.a7.total)?`<br>Last 30 days: ${esc(adherenceText('',r.a30)+suppSince(r.a30))}`:''}</td></tr>`).join('')}</tbody></table><div class="fine" style="margin-top:4px">As logged by the family${useBirthDay()?', with days starting at birth time':''}. Today counts once it’s logged. The way it was given is from the latest log; doses are what the family entered.</div>`})()}
     ${(()=>{const md=recentMeds();if(!md.length)return'';return `<div class="keep"><h2>Medicine · last 7 days</h2><table><tbody>${md.map(e=>`<tr><td style="white-space:nowrap">${esc(fmtD2(e.start))}</td><td><b>${esc(e.details.name||'')}</b></td><td>${esc(e.details.dose||'')}</td><td>${esc(person(e.by).name)}</td></tr>`).join('')}</tbody></table><div class="fine" style="margin-top:4px">As logged by the family.</div></div>`})()}

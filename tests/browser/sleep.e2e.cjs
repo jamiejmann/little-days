@@ -1,11 +1,13 @@
 // Browser check for the sleep rework in demo mode (no account, no network). Serve the repo root (python3 -m http.server 18599) and run:
 // APP_URL=http://127.0.0.1:18599/index.html node tests/browser/sleep.e2e.cjs   (PLAYWRIGHT=/path/to/playwright, CHROME=/usr/bin/google-chrome if needed)
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const { NOW, installClock } = require('./clock.cjs');
 const URL = process.env.APP_URL || 'http://127.0.0.1:18599/index.html';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
-  const p = await (await b.newContext({ viewport: { width: 375, height: 667 } })).newPage(); p.on('dialog', (d) => d.accept());
+  const ctx = await b.newContext({ viewport: { width: 375, height: 667 } }); const p = await ctx.newPage(); p.on('dialog', (d) => d.accept());
+  await installClock(p);
   await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#tryDemo'); await p.waitForSelector('#app:not(.hidden)');
   const D = () => p.evaluate(() => window.__littledays.data);
   // demo may start napping: wake up first so the sheet is the "not asleep" one
@@ -20,13 +22,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await p.$eval('#sNow', (x) => x.textContent)).includes('start the timer'), 'timer is the secondary option');
   await p.click('[data-sd="45"]'); await p.waitForTimeout(300);
   let d = await D(); const e = d.entries[d.entries.length - 1];
-  ok(d.entries.length === n0 + 1 && e.type === 'sleep' && Math.round((e.end - e.start) / 6e4) === 45 && Math.abs(Date.now() - e.end) < 120000, 'two taps (Sleep, 45m) saved a 45m sleep ending just now');
+  ok(d.entries.length === n0 + 1 && e.type === 'sleep' && Math.round((e.end - e.start) / 6e4) === 45 && Math.abs(NOW - e.end) < 120000, 'two taps (Sleep, 45m) saved a 45m sleep ending just now');
   ok((await p.textContent('#toast')).startsWith('Nice, logged · 45m of sleep'), 'toast: ' + (await p.textContent('#toast')).slice(0, 40));
   await p.click('#undoBtn'); await p.waitForTimeout(300); ok((await D()).entries.length === n0, 'Undo removes it');
   // end time editable
   await p.click('#bSleep'); await p.click('[data-wk="pick"]'); const t = await p.$eval('#wkIn', (i) => { const d = new Date(Date.now() - 3600e3); d.setSeconds(0, 0); const z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); });
   await p.fill('#wkIn', t); await p.click('[data-sd="30"]'); await p.waitForTimeout(300);
-  d = await D(); const e2 = d.entries[d.entries.length - 1]; ok(Math.abs((Date.now() - e2.end) - 3600e3) < 120000 && Math.round((e2.end - e2.start) / 6e4) === 30, 'edited wake-up time (1h ago) is used');
+  d = await D(); const e2 = d.entries[d.entries.length - 1]; ok(Math.abs((NOW - e2.end) - 3600e3) < 120000 && Math.round((e2.end - e2.start) / 6e4) === 30, 'edited wake-up time (1h ago) is used');
   // timer: one tap starts, one tap ends
   await p.click('#bSleep'); await p.click('#sNow'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !!window.__littledays.data.entries.find((x) => x.type === 'sleep' && !x.end)), 'Asleep now starts the timer');
