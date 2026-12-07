@@ -413,6 +413,64 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
 #sheet .again{min-height:48px;box-shadow:none;border:2px solid var(--line);margin:0 0 12px}
 .banner{padding:6px 8px 6px 14px;margin-bottom:12px;font-size:0.7647rem}
 .banner .bt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.banner .btn{white-space:nowrap}
+/* web-v49 Today (Jess's pick, "D2"): next-feed bar, 3 side-by-side buttons with their last times, Meds & supplements row (opens a sheet with big rows),
+   Same bottle again, one count card with a Today / Last 24h toggle (2x2: Feeds, Wet, Dirty, Sleep), and the day's log right on Today.
+   "Logging as" is one compact line under the header, only when the family has more than one caregiver. */
+.who{display:flex;align-items:center;gap:8px;margin:-8px 0 10px;padding:0 2px;background:none;box-shadow:none;border-radius:0;font-size:0.8235rem;font-weight:700;color:var(--soft-t);min-width:0}
+.who>label,.who>span{flex:none;white-space:nowrap}
+.who .whoPick{position:relative;flex:0 1 auto;min-width:0;max-width:100%;display:flex}
+.who .whoPick::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink);font-size:0.7647rem}
+.who select{flex:1 1 auto;min-width:0;max-width:100%;min-height:44px;border:none;background:var(--lav);color:var(--ink);font:inherit;font-weight:800;border-radius:999px;padding:0 30px 0 14px;appearance:none;-webkit-appearance:none;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .whoName{min-width:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.due{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:999px;padding:10px 18px;margin-bottom:14px;font-weight:800;font-size:0.8824rem;background:var(--mint);box-shadow:var(--shadow);cursor:pointer;border:none;width:100%;color:var(--ink);font-family:inherit;text-align:left}
+.due>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.due small{flex:none;margin-left:auto;font-weight:700;font-size:0.7059rem;color:var(--soft-t);white-space:nowrap}
+.due.soon{background:var(--yellow)}
+.due.over{background:#F4B79A;color:#5a3020}.due.over small{color:#6a3a25}
+body.night .due.over{background:#7a4a35;color:#FFE3D3}body.night .due.over small{color:#FFE3D3}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.bigbtn{min-width:0;border:none;border-radius:28px;padding:16px 4px 14px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .1s}
+.bigbtn:active{transform:scale(.96)}
+.bigbtn .em{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.65);display:grid;place-items:center;font-size:30px}
+body.night .bigbtn .em{background:rgba(255,255,255,.08)}
+.bigbtn b{font-weight:800;font-size:min(1.0588rem,4.9vw);line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigbtn small.ago{font-weight:800;font-size:min(0.8235rem,3.6vw);color:var(--ink);line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigbtn.feed{background:var(--peach)}.bigbtn.diaper{background:var(--mint)}.bigbtn.sleep{background:var(--blue)}
+.medrow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:none;border-radius:22px;background:var(--card);box-shadow:var(--shadow);padding:8px 16px 8px 10px;margin:0 0 12px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.medrow:active{transform:scale(.98)}
+.medrow .mi{flex:none;width:44px;height:44px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:22px}
+.medrow .mtx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.medrow .mtx b{font-size:1rem;font-weight:800}
+.medrow .mtx small{font-size:0.7647rem;font-weight:700;color:var(--soft-t)}
+.medrow .chev{flex:none;font-size:1.5rem;color:var(--soft-t);font-weight:700}
+#todayAgain{min-height:48px;margin:0 0 12px}
+.again{font-size:min(0.8235rem,3.8vw)}.again>span,.again>b{white-space:nowrap} /* one line at Larger Text, like the other Today rows */
+.mcount{padding:12px 16px 16px}
+.mcount .seg{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mcount .seg button{min-height:44px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcount .msub{font-size:0.7647rem;font-weight:700;color:var(--soft-t);margin:8px 2px 0}
+.mcount .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.mcount .l24t{grid-column:auto !important;padding:12px 6px}
+.mcount .l24t .v{font-size:min(1.2941rem,5.6vw)}
+.mcount .l24t .l{font-size:min(0.7647rem,3.5vw);margin:0 0 3px}
+.daylog .loghead{align-items:flex-start}
+.daylog .lt{flex:1;min-width:0}
+.daylog .hback{margin:-6px 0 2px}
+.daylog .daysub{font-size:0.7647rem;color:var(--soft-t);font-weight:700}
+.msheet h2{text-align:center;margin:4px 0 2px}
+.msheet .msub{text-align:center;margin-bottom:12px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;border:none;border-radius:22px;background:var(--bg);padding:10px 14px 10px 12px;margin-bottom:10px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.mrow:active{transform:scale(.98)}
+.mrow .ck{flex:none;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-size:1.3rem;font-weight:800;color:transparent;background:var(--card);box-sizing:border-box}
+.mrow.done .ck{background:var(--mint-d);border-color:var(--mint-d);color:#10392B}
+.mrow.med .ck{color:inherit;font-size:1.2rem;background:var(--yellow);border-color:var(--yellow)}
+.mrow .mt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.mrow .mt b{font-size:1.1176rem;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mt small{font-size:0.8235rem;font-weight:700;color:var(--soft-t)}
+.mrow .go{flex:none;border:none;border-radius:999px;background:var(--yellow);color:var(--ink);font-family:inherit;padding:0 16px;font-weight:800;font-size:0.8824rem;min-height:44px;display:grid;place-items:center;white-space:nowrap;cursor:pointer}
+.mrow .mmain{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:56px;border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+div.mrow{cursor:default}
+.mrow .chev{flex:none;font-size:1.5rem;color:var(--soft-t);font-weight:700}
+.msheet .mnote{font-size:0.7059rem;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
@@ -495,24 +553,29 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
     <button class="iconbtn" id="nightBtn" title="Night mode (dim for night feeds)" aria-label="Night mode">🌙</button>
   </header>
 
+  <div class="who hidden" id="whoBar"></div>
   <div class="syncnote hidden" id="syncNote" role="status"></div>
   <div id="banner"></div>
 
   <section class="view on" id="v-today">
-    <div class="acts">
-      <button class="act feed" id="bFeed" aria-label="Log a feed"><span class="em" aria-hidden="true">🍼</span><span class="tx"><b>Feed</b><span class="ago" id="sFeed">Tap to log</span><small class="dueln hidden" id="feedDue"></small></span></button>
-      <button class="act diaper" id="bDiaper" aria-label="Log a diaper"><span class="em" aria-hidden="true">🧷</span><span class="tx"><b>Diaper</b><span class="ago" id="sDiaper">Tap to log</span></span></button>
-      <button class="act sleep" id="bSleep" aria-label="Log sleep"><span class="em" aria-hidden="true">🌙</span><span class="tx"><b id="sleepLbl">Sleep</b><span class="ago" id="sSleep">Tap to log</span></span><span class="plus hidden" id="sleepPlus" aria-hidden="true"></span></button>
+    <button class="due hidden" id="feedDue"></button>
+    <div class="big">
+      <button class="bigbtn feed" id="bFeed" aria-label="Log a feed"><span class="em" aria-hidden="true">🍼</span><b>Feed</b><small class="ago" id="sFeed">Tap to log</small></button>
+      <button class="bigbtn diaper" id="bDiaper" aria-label="Log a diaper"><span class="em" aria-hidden="true">🧷</span><b>Diaper</b><small class="ago" id="sDiaper">Tap to log</small></button>
+      <button class="bigbtn sleep" id="bSleep" aria-label="Log sleep"><span class="em" aria-hidden="true">🌙</span><b id="sleepLbl">Sleep</b><small class="ago" id="sSleep">Tap to log</small></button>
     </div>
     <button class="fixend hidden" id="fixEnd"></button>
-    <div class="medRow"><button class="medBtn" id="addMed">💊 Medicine</button><div class="suppChips hidden" id="suppChips" role="group" aria-label="Supplements today"></div><button class="lastMed hidden" id="lastMed" aria-label="Log the last medicine again"></button></div>
-    <button class="logrow" id="logRow"><span class="tt"><b>Today’s log</b><small id="logLatest"></small></span><span class="chev" aria-hidden="true">›</span></button>
-  </section>
-
-  <section class="view" id="v-log">
-    <div class="loghead"><button class="hback" id="logBack">‹ Back</button><div class="daynav"><button class="btn sm ghost" id="prevDay" aria-label="Previous day">‹</button><button class="btn sm ghost" id="nextDay" aria-label="Next day">›</button></div></div>
-    <div class="card">
-      <h3 class="daytitle" id="dayTitle">Today</h3><div class="daysub" id="daySub"></div><div class="daysum" id="daySum"></div>
+    <button class="medrow" id="medRow" aria-label="Meds and supplements. Opens the list."><span class="mi" aria-hidden="true">💊</span><span class="mtx"><b>Meds &amp; supplements</b><small id="medSub">Log a medicine or supplement</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <button class="again hidden" id="todayAgain" aria-label="Log the same bottle again"></button>
+    <div class="card mcount" id="countCard">
+      <div class="seg" role="tablist" aria-label="Counts for"><button role="tab" class="on" id="cntToday" data-cnt="today" aria-selected="true" aria-controls="cntGrid">Today</button><button role="tab" id="cnt24" data-cnt="24h" aria-selected="false" aria-controls="cntGrid" tabindex="-1">Last 24h</button></div>
+      <div class="msub hidden" id="cntSub"></div>
+      <div class="mgrid" id="cntGrid" role="tabpanel"></div>
+    </div>
+    <div class="card daylog" id="dayLog">
+      <button class="hback hidden" id="logBack">‹ Back to Reports</button>
+      <div class="loghead"><div class="lt"><h3 class="daytitle" id="dayTitle">Today</h3><div class="daysub" id="daySub"></div></div><div class="daynav"><button class="btn sm ghost" id="prevDay" aria-label="Previous day">‹</button><button class="btn sm ghost" id="nextDay" aria-label="Next day">›</button></div></div>
+      <div class="daysum hidden" id="daySum"></div>
       <ul class="tl" id="timeline"></ul>
       <div class="muted" style="text-align:center;margin-top:6px">Tap any entry to edit or delete</div>
     </div>
@@ -553,8 +616,6 @@ body.night .docc .row2 .btn{background:rgba(255,255,255,.1)}
   </section>
 
   <section class="view" id="v-family">
-    <h2>Who is logging</h2>
-    <div class="who" id="whoBar"></div>
     <h2>Baby profile</h2>
     <div class="card">
       <div id="babySwitch"></div>
@@ -651,7 +712,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v48'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v49'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -1007,6 +1068,7 @@ setInterval(flushQueue,15000);
 
 /* ======================= DATA OPERATIONS (both modes) ======================= */
 function addEntry(e){
+  if(MODE==='demo'&&D.people.length&&!D.people.some(c=>c.id===D.me))D.me=D.people[0].id;
   e.id=uuid();e.by=D.me;e.details=e.details||{};D.entries.push(e);
   if(MODE==='demo')saveDemo();else{Q.push({op:'insert',baby:D.baby.id,row:toRow(e)});saveQ();flushQueue()}
   render();
@@ -1113,12 +1175,17 @@ function render(){
 }
 function renderWho(){
   if(!D||!$('#whoBar'))return;
-  if(MODE==='demo'){
-    $('#whoBar').innerHTML=`<span>Logging as</span><select id="whoSel" aria-label="Who is logging">${D.people.map(c=>`<option value="${c.id}" ${c.id===D.me?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
+  if(MODE==='demo'&&D.people.length&&!D.people.some(c=>c.id===D.me))D.me=D.people[0].id; // every entry is tagged with a real caregiver
+  const el=$('#whoBar'),many=D.people.length>1,onToday=!!($('#v-today')&&$('#v-today').classList.contains('on'));
+  /* one compact line under the header, only when there is a choice to make (or, signed in, only when there is more than one caregiver) */
+  el.classList.toggle('hidden',!(many&&onToday));
+  if(!many)el.innerHTML='';
+  else if(MODE==='demo'){
+    el.innerHTML=`<label for="whoSel">Logging as</label><span class="whoPick"><select id="whoSel">${D.people.map(c=>`<option value="${c.id}" ${c.id===D.me?'selected':''}>${esc(c.name)}</option>`).join('')}</select></span>`;
     $('#whoSel').onchange=e=>{D.me=e.target.value;saveDemo();render();toast('Now logging as '+person(D.me).name)};
   }else{
-    const pending=Q.length,off=!navigator.onLine||!live;
-    $('#whoBar').innerHTML=`<span>Signed in as <b>${esc(person(D.me).name)}</b></span><span class="sync ${off||pending?'off':''}" id="syncPill">${pending?'⏳ '+pending+' to sync':off?'○ offline':'● live'}</span>`;
+    // signed in, each caregiver logs from their own account (the server records the signed-in person), so this line says who that is
+    el.innerHTML=`<span>Logging as</span><b class="whoName">${esc(person(D.me).name)}</b>`;
   }
   // Home shows a tiny note only when something needs attention (offline, or entries waiting to sync)
   const n=$('#syncNote');if(n){const q=MODE==='demo'?0:Q.length,o=MODE==='demo'?false:(!navigator.onLine||!live);n.classList.toggle('hidden',!(o||q));n.textContent=q?'⏳ '+q+' to sync':o?'○ Offline. Entries save here and sync later.':''}
@@ -1144,24 +1211,35 @@ function renderToday(){
   const sl=running('sleep'), ls=E.find(e=>e.type==='sleep'&&e.end);
   $('#sDiaper').textContent=ld?ago(ld.start):'Tap to log';
   $('#sSleep').textContent=sleepGlance(sl,ls,Date.now());
-  $('#bSleep').classList.toggle('running',!!sl);$('#sleepLbl').textContent=sl?'Wake up':'Sleep';$('#sleepPlus').textContent=sl?'☀️':'';$('#sleepPlus').classList.toggle('hidden',!sl);
+  $('#bSleep').classList.toggle('running',!!sl);$('#sleepLbl').textContent=sl?'Wake up':'Sleep';
   const ft=running('feed','breast'),pt=running('pump');$('#bFeed').classList.toggle('running',!!(ft||pt));
   $('#sFeed').textContent=ft?'Nursing '+clock(feedTotal(ft)*1000):pt?'Pumping '+clock(Date.now()-pt.start):lf?ago(lf.start):'Tap to log';
-  const sups=renderSupps(),lm=E.find(e=>e.type==='medicine'&&e.start<=Date.now()+6e4&&e.start>Date.now()-7*864e5&&!(sups.length&&isSupp(e)));
-  $('#lastMed').classList.toggle('hidden',!lm);$('#lastMed').dataset.id=lm?lm.id:'';
-  if(lm)$('#lastMed').innerHTML=`<span>Last: <b style="background:none;padding:0">${esc((lm.details&&lm.details.name)||'Medicine')}</b> · ${esc(ago(lm.start))}</span><b>↻ Again</b>`;
   [['#bFeed','Log a feed','#sFeed'],['#bDiaper','Log a diaper','#sDiaper'],['#bSleep',sl?'Wake up':'Log sleep','#sSleep']].forEach(([b,l,t])=>$(b).setAttribute('aria-label',l+'. '+$(t).textContent)); /* the whole card is the tap target; its name says what it does and the last time */
-  renderDue();renderFixEnd();
-  const le=E.find(e=>e.start<=Date.now()+6e4||!e.end);
-  $('#logLatest').textContent=le?'Latest: '+describe(le).t+' · '+fmtT(le.start):'Nothing logged yet';
+  renderDue();renderFixEnd();renderMedRow();
+  const lb=lastBottle();$('#todayAgain').classList.toggle('hidden',!lb);if(lb)$('#todayAgain').innerHTML=againInner(lb);
+  renderCounts();
   const ws=shiftWindow(curWindow(),-viewOffset),d0=ws.getTime(),d1=shiftWindow(ws,1).getTime(),isToday=viewOffset===0;
   $('#dayTitle').textContent=windowTitle(ws);$('#daySub').textContent=windowSub(ws);$('#daySum').textContent=sumLine(dayStats(d0,isToday?Date.now():d1));
+  $('#daySum').classList.toggle('hidden',isToday&&cntMode==='today'); // today's counts are already in the card above
+  $('#logBack').classList.toggle('hidden',logFrom!=='reports');
   $('#nextDay').disabled=isToday;$('#nextDay').style.opacity=isToday?.4:1;
   const list=E.filter(e=>(e.start>=d0&&e.start<d1)||(isToday&&!e.end));
   $('#timeline').innerHTML=list.length?list.map(e=>{const x=describe(e),c=person(e.by);
     return `<li data-id="${e.id}"><div class="dot" style="background:${x.bg}">${x.i}</div><div><div class="t">${x.t}${e.sample?'<span class="sample">sample</span>':''}</div><div class="d">${esc(x.d)} <span class="by" style="background:${c.color}">${esc(c.name)}</span></div>${e.details&&e.details.note?`<div class="nt">📝 ${esc(e.details.note)}</div>`:''}</div><div class="time">${fmtT(e.start)}</div></li>`}).join('')
-    :`<div class="empty"><img class="chick" src="icons/icon-192.png" alt="" width="56" height="56">${isToday?'Nothing logged yet. Go back and tap Feed, Diaper or Sleep 🍼':'Nothing logged this day'}</div>`;
+    :`<div class="empty"><img class="chick" src="icons/icon-192.png" alt="" width="56" height="56">${isToday?'Nothing logged yet. Tap Feed, Diaper or Sleep above 🍼':'Nothing logged this day'}</div>`;
   $$('#timeline li').forEach(li=>li.onclick=()=>editEntry(li.dataset.id));
+}
+/* COUNTS-START: the Today / Last 24h card (unit-tested in tests/today-v49.test.js). Same four tiles either way, so the grid stays an even 2x2. */
+function countTiles(r,sleepTxt){return [['🍼','Feeds',r.feeds,'var(--peach)'],['💧','Wet',r.pee+r.both,'var(--mint)'],['💩','Dirty',r.poop+r.both,'var(--mint)'],['🌙','Sleep',sleepTxt(r.sleepMs),'var(--blue)']]}
+function countSub(mode,now,ft){return mode==='24h'?'since '+ft(new Date(now-864e5))+' yesterday':''}
+/* COUNTS-END */
+let cntMode='today'; // Today is the default every time the app opens
+function renderCounts(){
+  const now=Date.now(),is24=cntMode==='24h',r=is24?dayStats(now-864e5,now):dayStats(curWindow().getTime(),now),T=countTiles(r,sleepCell);
+  $$('#countCard [data-cnt]').forEach(b=>{const on=b.dataset.cnt===cntMode;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+  const sub=countSub(cntMode,now,fmtT);$('#cntSub').textContent=sub;$('#cntSub').classList.toggle('hidden',!sub);
+  $('#cntGrid').setAttribute('aria-label',(is24?'Last 24 hours':'Today')+': '+T.map(x=>x[2]+' '+x[1].toLowerCase()).join(', '));
+  $('#cntGrid').innerHTML=T.map(x=>`<div class="l24t" style="background:${x[3]}"><div class="l"><span aria-hidden="true">${x[0]}</span> ${x[1]}</div><div class="v">${x[2]}</div></div>`).join('');
 }
 function dayStats(d0,d1){
   if(d1==null)d1=shiftWindow(new Date(d0),1).getTime();const r={feeds:0,breast:0,bottle:0,oz:0,ml:0,breastMin:0,pee:0,poop:0,both:0,sleepMs:0,pumps:0,pumpOz:0,pumpMl:0,pumpMin:0};
@@ -1214,9 +1292,9 @@ function renderDetail(){
   const now=Date.now(),t24=dayStats(now-864e5,now),t=dayStats(curWindow().getTime(),now),f={bottle:x=>bottleTotal(x),nursing:x=>durMin(x.breastMin),pumped:x=>x.pumpOz||x.pumpMl?pumpTotal(x):'0 '+P.unit}[detTopic];
   $('#detTotals').innerHTML=f?`<div class="totals">${[['Last 24 hours',f(t24)],[(useBirthDay()?windowTitle(curWindow()):'Today')+' so far',f(t)]].map((x,i)=>`<div class="tot" style="background:${detTopic==='nursing'||detTopic==='pumped'?'var(--lav)':'var(--peach)'}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div>`:'';
 }
-function setView(v,tab){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===tab));window.scrollTo(0,0)}
+function setView(v,tab){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===tab));renderWho();window.scrollTo(0,0)}
 let logFrom='today';
-function openLog(off,from){viewOffset=off||0;logFrom=from||'today';setView('log',logFrom);render()}
+function openLog(off,from){viewOffset=off||0;logFrom=from||'today';setView('today','today');render();const c=$('#dayLog');if(c&&logFrom==='reports')c.scrollIntoView({block:'start'})}
 function openDetail(t){detTopic=t;setView('detail','reports');render()}
 function renderPoop(){const now=Date.now(),r=poopStats(now-7*864e5,now),el=$('#poopDet');if(!el)return;
   const nCol=Object.keys(r.color).length,colored=Object.values(r.color).reduce((a,n)=>a+n,0);
@@ -1542,14 +1620,31 @@ function suppToday(name){const ws=curWindow();return lastGiven(D.entries,name,+w
 function suppAdh(name,days){return suppAdherence(D.entries,name,{now:Date.now(),days,dayStart:windowStart,shift:shiftWindow,saved:suppSaved()})}
 const SUPP_NOTE='Give supplements the way your pediatrician directs. Babyway doesn’t suggest doses or give medical advice.';
 function suppStatusText(e){if(!e)return 'Not yet today';const d=e.details||{};return ['Given at '+fmtT(e.start)+' by '+person(e.by).name,suppHowText(d),d.dose].filter(Boolean).join(' · ')}
-function renderSupps(){
-  const el=$('#suppChips');if(!el)return [];const names=suppList();el.classList.toggle('hidden',!names.length);
-  el.innerHTML=names.map(n=>{const g=suppToday(n);
-    const lab=g?`${n}, given today at ${fmtT(g.start)} by ${person(g.by).name}. Opens details.`:`${n}, not yet today. Tap to log it now. Press and hold for options.`;
-    return `<button class="suppChip${g?' done':''}" data-supp="${esc(n)}" aria-label="${esc(lab)}"><span class="sm" aria-hidden="true">✓</span>${esc(n)}${g?`<span class="st" aria-hidden="true">${esc(fmtT(g.start))}</span>`:''}</button>`}).join('');
-  const b=$('#addMed');b.classList.toggle('icon',!!names.length);b.textContent=names.length?'💊':'💊 Medicine';
-  b.setAttribute('aria-label',names.length?'Log a medicine or supplement':'Log a medicine or supplement');
-  return names}
+function renderSupps(){return suppList()}
+/* MEDROW-START: the Meds & supplements row text (unit-tested in tests/today-v49.test.js) */
+function medRowText(names,givenCount,last,agoTxt){
+  if(names.length)return givenCount+' of '+names.length+' given today';
+  if(last)return 'Last: '+((last.details&&last.details.name)||'Medicine')+' · '+agoTxt(last.start);
+  return 'Log a medicine or supplement'}
+/* MEDROW-END */
+function lastOtherMed(names){const now=Date.now();return D.entries.filter(e=>e.type==='medicine'&&e.start<=now+6e4&&e.start>now-7*864e5&&!(names.length&&isSupp(e))&&!names.some(n=>suppKey(n)===suppKey(e.details&&e.details.name))).sort((a,b)=>b.start-a.start)[0]||null}
+function renderMedRow(){const names=suppList(),given=names.filter(n=>suppToday(n)).length,sub=medRowText(names,given,lastOtherMed(names),ago);
+  $('#medSub').textContent=sub;$('#medRow').setAttribute('aria-label','Meds and supplements. '+sub+'. Opens the list.')}
+function medsSheet(){
+  const names=suppList(),lm=lastOtherMed(names);
+  const row=n=>{const g=suppToday(n);return g
+    ?`<button class="mrow done" data-ms="${esc(n)}" aria-label="${esc(n+', given today at '+fmtT(g.start)+' by '+person(g.by).name+'. Opens details.')}"><span class="ck" aria-hidden="true">✓</span><span class="mt"><b>${esc(n)}</b><small>Given ${esc(fmtT(g.start))} · ${esc(person(g.by).name)}</small></span><span class="chev" aria-hidden="true">›</span></button>`
+    :`<div class="mrow"><button class="mmain" data-msd="${esc(n)}" aria-label="${esc(n+', not yet today. Opens details.')}"><span class="ck" aria-hidden="true">✓</span><span class="mt"><b>${esc(n)}</b><small>Not yet today</small></span></button><button class="go" data-ms="${esc(n)}" aria-label="${esc('Log '+n+' now')}">Log now</button></div>`};
+  openSheet(`<div class="msheet"><h2>💊 Meds &amp; supplements</h2><div class="muted msub">${names.length?'Today · tap Log now, or a name for details':'Log what was given and when'}</div>
+    ${names.map(row).join('')}
+    ${lm?`<button class="mrow med" id="msAgain" aria-label="${esc('Log '+((lm.details&&lm.details.name)||'medicine')+' again now. Last given '+ago(lm.start)+'.')}"><span class="ck" aria-hidden="true">💊</span><span class="mt"><b>${esc((lm.details&&lm.details.name)||'Medicine')}</b><small>Last given ${esc(ago(lm.start))}${lm.details&&lm.details.dose?' · '+esc(lm.details.dose):''}</small></span><span class="go" aria-hidden="true">↻ Again</span></button>`:''}
+    <button class="btn ghost full" id="addMed" style="margin-top:4px">+ ${names.length||lm?'Other medicine or supplement':'Log a medicine or supplement'}</button>
+    <div class="muted mnote">${SUPP_NOTE}</div></div>`,()=>{
+    $$('#sheet [data-ms]').forEach(b=>b.onclick=()=>{const n=b.dataset.ms;if(suppToday(n))suppDetail(n);else{closeSheet();suppTapAt=0;quickLogSupp(n)}});
+    $$('#sheet [data-msd]').forEach(b=>b.onclick=()=>suppDetail(b.dataset.msd)); // the name opens details (days given, add to a bottle, remove from Today)
+    if($('#msAgain'))$('#msAgain').onclick=()=>{closeSheet();medAgain(lm)};
+    $('#addMed').onclick=()=>medSheet();
+  })}
 let suppTapAt=0;
 function quickLogSupp(name){if(Date.now()-suppTapAt<1500)return;suppTapAt=Date.now();
   const d=suppDefaults(D.entries,name,suppSaved()),ne={type:'medicine',start:Date.now(),end:Date.now(),details:d};addEntry(ne);
@@ -1570,14 +1665,6 @@ function suppDetail(name){
     if($('#sdEdit'))$('#sdEdit').onclick=()=>editEntry(g.id);
     $('#sdHide').onclick=()=>{hideSupp(name);closeSheet();render();toast(name+' removed from Today. Log it again to bring it back.')};
   })}
-(function bindSuppChips(){const el=$('#suppChips');if(!el)return;let timer=null,held=false;
-  const chip=ev=>ev.target.closest&&ev.target.closest('.suppChip');
-  el.addEventListener('pointerdown',ev=>{const c=chip(ev);if(!c)return;held=false;clearTimeout(timer);timer=setTimeout(()=>{held=true;if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}suppDetail(c.dataset.supp)},500)});
-  ['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,()=>clearTimeout(timer)));
-  el.addEventListener('scroll',()=>clearTimeout(timer),{passive:true});
-  el.addEventListener('contextmenu',ev=>{if(chip(ev))ev.preventDefault()});
-  el.addEventListener('click',ev=>{const c=chip(ev);if(!c)return;if(held){held=false;return}clearTimeout(timer);const n=c.dataset.supp;if(suppToday(n))suppDetail(n);else quickLogSupp(n)});
-})();
 function recentBottles(){const now=Date.now();return D.entries.filter(e=>e.type==='feed'&&e.subtype==='bottle'&&e.start>now-6*36e5&&e.start<=now+6e4).sort((a,b)=>b.start-a.start).slice(0,4)}
 function linkedSupps(feed){return D.entries.filter(x=>x.type==='medicine'&&x.details&&x.details.feed===feed.id)}
 /* ---- medicine & vitamins: name, dose as written, time. No dosing advice. ---- */
@@ -1966,20 +2053,21 @@ function voiceConfirm(r){
 
 /* ======================= WIRING ======================= */
 $('#bFeed').onclick=()=>feedStart();$('#bDiaper').onclick=()=>diaperSheet();$('#bSleep').onclick=sleepStart;$('#fixEnd').onclick=fixSleepEnd;
-$('#addMed').onclick=()=>medSheet();
+$('#medRow').onclick=medsSheet;$('#todayAgain').onclick=()=>repeatBottle();$('#feedDue').onclick=()=>feedStart();
+$$('#countCard [data-cnt]').forEach(b=>{b.onclick=()=>{cntMode=b.dataset.cnt;renderToday()};b.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){cntMode=cntMode==='today'?'24h':'today';renderToday();$('#countCard [data-cnt="'+cntMode+'"]').focus()}}});
 $('#micBtn').onclick=voiceListen;voiceInit();
 let medAgainAt=0;
-$('#lastMed').onclick=()=>{const lm=D.entries.find(e=>e.id===$('#lastMed').dataset.id);if(!lm||Date.now()-medAgainAt<2000)return;medAgainAt=Date.now(); // one tap logs the same medicine and dose now
+function medAgain(lm){if(!lm||Date.now()-medAgainAt<2000)return;medAgainAt=Date.now(); // one tap logs the same medicine and dose now
   const d={name:lm.details.name};if(lm.details.dose)d.dose=lm.details.dose;const ne={type:'medicine',start:Date.now(),end:Date.now(),details:d};addEntry(ne);
-  savedUndo('Nice, logged · '+d.name+(d.dose?' · '+d.dose:'')+' 💊',undoAdd(ne))};
+  savedUndo('Nice, logged · '+d.name+(d.dose?' · '+d.dose:'')+' 💊',undoAdd(ne))}
 $('#nightBtn').onclick=()=>{P.night=!P.night;savePrefs();render()};
 $('#prevDay').onclick=()=>{viewOffset++;renderToday()};
 $('#nextDay').onclick=()=>{if(viewOffset>0){viewOffset--;renderToday()}};
 $$('#dayStartSeg button').forEach(b=>b.onclick=()=>{const ds=b.dataset.ds;
   if(ds==='birth'){const bt=$('#pBirthTime').value,bd=$('#pBirth').value;if(!bt||!bd){toast('Add the birthdate and birth time first 🕒');return}D.baby.birth_time=bt;D.baby.birthdate=bd}
   D.baby.day_start=ds;viewOffset=0;saveBaby();toast(ds==='birth'?'Days now start at '+fmtT(windowStart(Date.now()))+' 🌙':'Days now start at midnight')});
-$$('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='today')viewOffset=0;setView(b.dataset.v,b.dataset.v);render()});
-$('#logRow').onclick=()=>openLog(0,'today');$('#logBack').onclick=()=>{viewOffset=0;setView(logFrom,logFrom);render()};$('#detailBack').onclick=()=>{setView('reports','reports');render()};
+$$('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='today'){viewOffset=0;logFrom='today'}setView(b.dataset.v,b.dataset.v);render()});
+$('#logBack').onclick=()=>{viewOffset=0;logFrom='today';setView('reports','reports');render()};$('#detailBack').onclick=()=>{setView('reports','reports');render()};
 $('#saveProfile').onclick=()=>{const bd=$('#pBirth').value||null;if(MODE==='demo'&&bd!==(D.baby.birthdate||null))D.autoBirth=false;D.baby.name=$('#pName').value.trim()||'Baby';D.baby.birthdate=bd;D.baby.birth_time=$('#pBirthTime').value||null;if(!D.baby.birth_time||!D.baby.birthdate)D.baby.day_start='midnight';viewOffset=0;saveBaby();toast('Profile saved 💜')};
 $('#addCg').onclick=()=>{const n=$('#cgName').value.trim();if(!n)return toast('Type a name first');D.people.push({id:uuid(),name:n,role:'caregiver',color:COLORS[D.people.length%COLORS.length]});$('#cgName').value='';saveDemo();render();toast(n+' added')};
 $$('#unitSeg button').forEach(b=>b.onclick=()=>{P.unit=b.dataset.u;P.lastAmount=null;savePrefs();render()});
@@ -2024,7 +2112,8 @@ $('#csvBtn').onclick=async()=>{
 /* ======================= ONE-TAP "AGAIN" (repeat the last bottle) ======================= */
 let againAt=0;
 function lastBottle(){let b=null;for(const e of D.entries)if(e.type==='feed'&&e.subtype==='bottle'&&e.amount!=null&&(!b||e.start>b.start))b=e;return b}
-const againHtml=b=>`<button class="again" id="bAgain" aria-label="Log the same bottle again"><span>🍼 Same bottle again</span><b>${esc(b.amount+' '+(b.unit||'')+(b.details&&b.details.milk?' · '+b.details.milk:''))}</b></button>`;
+const againInner=b=>`<span>🍼 Same bottle again</span><b>${esc(b.amount+' '+(b.unit||'')+(b.details&&b.details.milk?' · '+b.details.milk:''))}</b>`;
+const againHtml=b=>`<button class="again" id="bAgain" aria-label="Log the same bottle again">${againInner(b)}</button>`;
 function repeatBottle(){const b=lastBottle();if(!b||Date.now()-againAt<2000)return;againAt=Date.now(); // ignore accidental double taps
   const t=Date.now(),e={type:'feed',subtype:'bottle',start:t,end:t,amount:b.amount,unit:b.unit,details:b.details&&b.details.milk?{milk:b.details.milk}:{}};
   addEntry(e);const id=e.id;toastUndo('Nice, logged · '+b.amount+' '+(b.unit||'')+' 🍼',()=>{delEntry(id);toast('Removed')})}
@@ -2405,9 +2494,13 @@ function feedDueInfo(){
 }
 function renderDue(){
   const el=$('#feedDue'),i=feedDueInfo();if(!el)return;
-  const hide=!i||i.state==='feeding';el.classList.toggle('hidden',hide);if(hide)return;
-  el.className='dueln'+(i.state==='over'?' over':'');
-  el.textContent=i.state==='none'?'⏰ Feed alarm on':i.state==='over'?'⏰ Feed due '+dur(-i.left)+' ago':'⏰ Next feed '+fmtT(i.due);
+  el.classList.toggle('hidden',!i);if(!i)return;
+  el.className='due'+(i.state==='over'?' over':i.state==='wait'&&i.left<20*6e4?' soon':'');
+  el.innerHTML=i.state==='feeding'?'<span>🤱 Feeding now</span><small>alarm paused</small>'
+    :i.state==='none'?'<span>⏰ Feed alarm on</span><small>log a feed to start</small>'
+    :i.state==='over'?`<span>⏰ Feed due ${dur(-i.left)} ago</span><small>last fed ${fmtT(i.last)}</small>`
+    :`<span>⏰ Next feed in ${dur(i.left)}</span><small>at ${fmtT(i.due)}</small>`;
+  el.setAttribute('aria-label',el.textContent.replace(/^\W+/,'')+'. Log a feed.');
   if(i.state==='over')checkAlarm();
 }
 let audioCtx=null;

@@ -29,7 +29,7 @@ const MEASURE = (rootSels) => {
     // text that is cut off (ellipsis or hidden) where it should show in full
     r.querySelectorAll('button,.tt,.tx,b,small,span,h2,h3,.muted,.daysum,.tmsg').forEach((el) => { if (!vis(el) || el.closest('svg')) return; const cs = getComputedStyle(el); if (cs.overflowX === 'auto' || el.closest('.suppChips')) return; if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !el.matches('#hname,#hage')) clipped.push((el.id || el.className || el.textContent).toString().trim().slice(0, 30)); });
     // things that must stay on one line
-    r.querySelectorAll('.hname,.hage,.banner .bt,.banner button,.act .tx b,.act .tx .ago,.act .tx small,.suppChip,.wk b,.wk .d,.wk.head span,.l24head h3,.l24head .muted,.l24t .v,.l24t .l,.logrow .tt b,.logrow .tt small,.toast.hasact .undo,.medBtn').forEach((el) => { if (vis(el) && lines(el) > 1) multi.push((el.id || el.className || el.textContent).toString().trim().slice(0, 30)); });
+    r.querySelectorAll('.hname,.hage,.banner .bt,.banner button,.act .tx b,.act .tx .ago,.act .tx small,.suppChip,.wk b,.wk .d,.wk.head span,.l24head h3,.l24head .muted,.l24t .v,.l24t .l,.logrow .tt b,.logrow .tt small,.toast.hasact .undo,.medBtn,.bigbtn b,.bigbtn small.ago,.due>span,.due small,.medrow .mtx b,.mcount .seg button,.mcount .msub,.who>label,.who>span,.mrow .go,.again>span,.again>b').forEach((el) => { if (vis(el) && lines(el) > 1) multi.push((el.id || el.className || el.textContent).toString().trim().slice(0, 30)); });
   });
   return { low, small, off, clipped, multi, pageFits: document.documentElement.scrollWidth <= innerWidth + 1 };
 };
@@ -72,7 +72,8 @@ const iosInit = (bodyPx) => `(() => {
       await check(`toast "${label}"`, ['#toast']);
     };
     // ---- Today ----
-    await check('Today', ['.view.on', 'nav']);
+    await check('Today', ['.view.on', 'nav', '#whoBar']);
+    await p.click('#cnt24'); await p.waitForTimeout(150); await check('Today, Last 24h', ['.view.on', 'nav', '#whoBar']); await p.click('#cntToday'); await p.waitForTimeout(150);
     // sleep: start then wake-up (the screenshot Jamie sent)
     await p.click('#bSleep'); await p.waitForTimeout(200);
     if (await p.isVisible('#sheet .grab')) { await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#scrim').classList.remove('on')); }
@@ -92,7 +93,7 @@ const iosInit = (bodyPx) => `(() => {
     const bottleTab = await p.$('#sheet [data-ft=bottle], #sheet [data-tab=bottle]'); if (bottleTab) { await bottleTab.click(); await p.waitForTimeout(200); await check('Bottle sheet', ['#sheet']); }
     await p.evaluate(() => { document.querySelector('#scrim').classList.remove('on'); });
     // medicine sheet + toast
-    await p.click('#addMed'); await p.waitForTimeout(250); await check('Medicine sheet', ['#sheet']);
+    await p.click('#medRow'); await p.waitForTimeout(250); await check('Meds & supplements sheet', ['#sheet']); await p.click('#sheet #addMed'); await p.waitForTimeout(250); await check('Medicine sheet', ['#sheet']);
     await p.evaluate(() => { document.querySelector('#scrim').classList.remove('on'); });
     // the longest real messages (feed, nursing, pump, medicine with dose, supplement)
     for (const [label, msg, re, ml] of [['Bottle', 'Nice, logged · 4.5 oz at 3:00 PM 🍼', /4\.5 oz/], ['Medicine', 'Nice, logged · Acetaminophen · 2.5 ml at 3:00 PM 💊', /Acetaminophen/, 3], ['Pump', 'Nice, logged · Pumped 4.5 oz 🧴', /Pumped/], ['Sleep', 'Nice, logged · 1h 15m of sleep 🌙', /1h 15m/]]) {
@@ -100,7 +101,7 @@ const iosInit = (bodyPx) => `(() => {
     }
     await p.evaluate(() => window.__littledays.toast('Undone')); await toastCheck('Undone', /Undone/, 1); await hideToast();
     // ---- other screens ----
-    await p.click('#logRow'); await p.waitForSelector('#v-log.on'); await p.waitForTimeout(250); await check("Today's log", ['.view.on', 'nav']);
+    await p.click('#prevDay'); await p.waitForTimeout(250); await check("Today's log, yesterday", ['#dayLog', 'nav']); await p.click('#nextDay'); await p.waitForTimeout(150);
     await p.click('nav [data-v=reports]'); await p.waitForTimeout(300); await check('Reports', ['.view.on', 'nav']);
     await p.click('nav [data-v=family]'); await p.waitForTimeout(300); await check('Family', ['.view.on', 'nav']);
     ok(!errs.length, `${tag}: no page errors${errs.length ? ' ' + errs[0] : ''}`);

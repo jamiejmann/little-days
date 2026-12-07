@@ -72,9 +72,9 @@ test('Medicine: name, dose, time and the Today checkbox stay; how given, which m
   assert.ok(m.indexOf('id="mSupp"') < m.indexOf('id="mMore"') && m.indexOf('id="mMore"') < m.indexOf('data-mh="dropper"') && m.indexOf('id="mMore"') < m.indexOf('data-mk="Formula"') && m.indexOf('id="mMore"') < m.indexOf('id="mFeedBox"'));
   assert.ok(m.indexOf('id="mDose"') > m.indexOf('</details>') && /Supplement · show on Today/.test(m) && /\['Vitamin D','Tylenol'\]/.test(code));
 });
-test('web-v46: version in step with the service worker', () => {
-  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v48');
-  assert.ok(/little-days-v48/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
+test('web-v49: version in step with the service worker', () => {
+  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v49');
+  assert.ok(/little-days-v49/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
 });
 
 // ---- Today Sleep card wording (Jamie, t450u) ----
@@ -203,36 +203,39 @@ test('Reports: units stay obvious (oz/ml, durations) in the compact rows, detail
   assert.ok(/feeds a day/.test(html) && /of sleep a day/.test(html));
 });
 
-// ---- web-v46: Today A ----
-const today = html.slice(html.indexOf('<section class="view on" id="v-today">'), html.indexOf('<section class="view" id="v-log">'));
-test('web-v46 Today: three big buttons with the last time inside, a Medicine row and a Today\'s log row, nothing else', () => {
-  for (const id of ['bFeed', 'bDiaper', 'bSleep', 'sFeed', 'sDiaper', 'sSleep', 'feedDue', 'addMed', 'logRow', 'logLatest', 'suppChips', 'lastMed']) assert.ok(new RegExp('id="' + id + '"').test(today), id);
-  for (const gone of [/id="gFeed"/, /id="gDiaper"/, /id="gSleep"/, /class="glance"/, /id="l24"/, /id="l24card"/, /id="goalsCard"/, /id="dguide"/, /id="bAgain"/, /id="timeline"/, /id="whoBar"/, /class="due /]) assert.doesNotMatch(today, gone, String(gone));
-  assert.equal((today.match(/class="act /g) || []).length, 3);
+// ---- web-v49: Today D2 (Jess's pick) ----
+const today = html.slice(html.indexOf('<section class="view on" id="v-today">'), html.indexOf('<section class="view" id="v-reports">'));
+test('web-v49 Today: next-feed bar, 3 side-by-side buttons with last times, Meds row, Same bottle again, count card, day log, in that order', () => {
+  const order = ['id="feedDue"', 'id="bFeed"', 'id="bDiaper"', 'id="bSleep"', 'id="medRow"', 'id="todayAgain"', 'id="countCard"', 'id="dayLog"', 'id="timeline"'].map((x) => today.indexOf(x));
+  assert.ok(order.every((x) => x > 0) && order.every((x, i, a) => !i || x > a[i - 1]), String(order));
+  for (const id of ['sFeed', 'sDiaper', 'sSleep', 'prevDay', 'nextDay', 'dayTitle', 'daySub', 'daySum', 'cntToday', 'cnt24', 'cntSub', 'cntGrid']) assert.ok(new RegExp('id="' + id + '"').test(today), id);
+  for (const gone of [/class="glance"/, /id="gFeed"/, /id="l24card"/, /id="goalsCard"/, /id="suppChips"/, /id="lastMed"/, /id="logRow"/, /id="addMed"/, /class="act /, /id="v-log"/]) assert.doesNotMatch(html.slice(html.indexOf('<div class="wrap hidden" id="app">'), html.indexOf('<section class="view" id="v-reports">')), gone, String(gone));
+  assert.equal((today.match(/class="bigbtn /g) || []).length, 3);
+  assert.ok(/\.big\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(html), 'the 3 buttons are an even 3-column grid');
 });
-test('web-v46: header has no "Day N"; the demo banner is one slim line; Logging as lives on Family', () => {
+test('web-v49: header has no "Day N"; the demo banner is one slim line; Logging as is one line under the header, not on Family', () => {
   assert.ok(!/' · Day '/.test(code.slice(code.indexOf("$('#hage')"), code.indexOf("$('#hage')") + 200)));
   assert.ok(/<b>Demo mode<\/b>/.test(html));
-  const fam = html.slice(html.indexOf('<section class="view" id="v-family">'));
-  assert.ok(fam.indexOf('id="whoBar"') > 0 && fam.indexOf('id="whoBar"') < fam.indexOf('Baby profile'));
+  const app = html.slice(html.indexOf('<div class="wrap hidden" id="app">'));
+  assert.ok(app.indexOf('id="whoBar"') > app.indexOf('</header>') && app.indexOf('id="whoBar"') < app.indexOf('id="v-today"'));
+  assert.ok(!/id="whoBar"/.test(html.slice(html.indexOf('<section class="view" id="v-family">'))), 'no second Logging as on Family');
   assert.ok(/id="syncNote"/.test(html) && /classList\.toggle\('hidden',!\(o\|\|q\)\)/.test(code), 'offline note shows only when offline or waiting to sync');
 });
-test('web-v46 Today\'s log: day arrows, summary line and the timeline moved to their own screen', () => {
-  const log = html.slice(html.indexOf('<section class="view" id="v-log">'), html.indexOf('<section class="view" id="v-reports">'));
-  for (const id of ['logBack', 'prevDay', 'nextDay', 'dayTitle', 'daySub', 'daySum', 'timeline']) assert.ok(new RegExp('id="' + id + '"').test(log), id);
+test('web-v49: day summary line (shown for other days) keeps the duration format', () => {
   const f = vm.runInContext('(' + code.match(/function sumLine\(r\)\{[\s\S]*?\n/)[0].replace(/\n$/, '') + ')', Object.assign(ctx, { dur: (ms) => { const m = Math.round(ms / 6e4); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : ''); } }));
   assert.equal(f({ feeds: 5, pee: 4, poop: 0, both: 1, sleepMs: (7 * 60 + 21) * 6e4 }), '5 feeds · 5 wet · 1 dirty · 7h 21m sleep');
   assert.equal(f({ feeds: 1, pee: 0, poop: 0, both: 0, sleepMs: 0 }), '1 feed · 0 wet · 0 dirty');
 });
-test('web-v46: Same bottle again lives in the Bottle sheet (new entries only), not on Today', () => {
+test('web-v49: Same bottle again is on Today (and still in the Bottle sheet for new entries)', () => {
   const b = code.slice(code.indexOf('function bottleSheet'), code.indexOf('function bottleSheet') + 700);
   assert.ok(/const lb=edit\?null:lastBottle\(\)/.test(b) && /\$\{lb\?againHtml\(lb\):''\}/.test(b));
-  assert.ok(/Same bottle again/.test(html) && /\$\('#bAgain'\)\.onclick=\(\)=>\{closeSheet\(\);repeatBottle\(\)\}/.test(code));
+  assert.ok(/\$\('#bAgain'\)\.onclick=\(\)=>\{closeSheet\(\);repeatBottle\(\)\}/.test(code));
+  assert.ok(/\$\('#todayAgain'\)\.onclick=\(\)=>repeatBottle\(\)/.test(code) && /\$\('#todayAgain'\)\.classList\.toggle\('hidden',!lb\)/.test(code));
 });
-test('web-v46: the feed reminder is small text inside the Feed button, only when the alarm is on', () => {
-  assert.ok(/id="bFeed"[^]*id="feedDue"[^]*id="bDiaper"/.test(today));
-  const d = code.slice(code.indexOf('function renderDue'), code.indexOf('function renderDue') + 600);
-  assert.ok(/Next feed '\+fmtT\(i\.due\)/.test(d) && /i\.state==='feeding'/.test(d));
+test('web-v49: the next-feed bar is its own row above the buttons, only when the alarm is on, and taps to log a feed', () => {
+  const d = code.slice(code.indexOf('function renderDue'), code.indexOf('function renderDue') + 900);
+  assert.ok(/Next feed in \$\{dur\(i\.left\)\}/.test(d) && /i\.state==='feeding'/.test(d) && /classList\.toggle\('hidden',!i\)/.test(d));
+  assert.ok(/\$\('#feedDue'\)\.onclick=\(\)=>feedStart\(\)/.test(code));
 });
 
 // ---- web-v46: Reports C ----
@@ -261,7 +264,7 @@ test('web-v48: the toast with buttons never reuses the Today big-button class (.
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(!/\.toast\.act\b|classList\.(add|remove)\([^)]*'act'/.test(html));
   assert.ok(/\.toast\.hasact/.test(html));
-  const today = html.slice(html.indexOf('<div class="acts">'), html.indexOf('<button class="fixend'));
-  assert.equal((today.match(/class="plus/g) || []).length, 1); // only the sun, shown while asleep
+  const today = html.slice(html.indexOf('<div class="big">'), html.indexOf('<button class="fixend'));
+  assert.equal((today.match(/class="plus/g) || []).length, 0);
   assert.ok(/id="bFeed" aria-label="Log a feed"/.test(today) && /id="bDiaper" aria-label="Log a diaper"/.test(today));
 });

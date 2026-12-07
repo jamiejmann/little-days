@@ -14,8 +14,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const stopRunning = async () => { await p.evaluate(() => { const d = window.__littledays.data; d.entries.forEach((e) => { if (!e.end && e.type !== 'sleep' || (e.type === 'sleep' && !e.end)) e.end = Date.now(); }); }); };
   await stopRunning();
   const hide = () => p.evaluate(() => document.querySelector('#toast').classList.remove('on', 'hasact'));
-  // web-v46: the day's entries live on the Today's log screen; go there to tap an entry, come back to the home buttons after
-  const goLog = async () => { await p.click('nav [data-v=today]'); await p.click('#logRow'); await p.waitForSelector('#v-log.on'); };
+  // web-v49: the day's entries are right on Today again, under the counts card
+  const goLog = async () => { await p.click('nav [data-v=today]'); await p.waitForSelector('#v-today.on #timeline'); };
   const goHome = () => p.click('nav [data-v=today]');
 
   // ---- 1. Diaper: one tap saves ----
@@ -129,7 +129,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.click('[data-fd="20"]'); await p.click('#fSaveEdit'); await p.waitForTimeout(250); const o3 = (await D()).entries.find((x) => x.id === 'old3'); ok(o3.details.left === 1200 && o3.details.right === 0 && Math.round((o3.end - o3.start) / 6e4) === 20, 'changing the minutes keeps the side'); await goHome(); await hide();
   // ---- 4. Medicine ----
   await p.evaluate(() => document.querySelector('#scrim').classList.remove('on')); await hide();
-  await p.click('#addMed'); await p.waitForSelector('#mName');
+  await p.click('#medRow'); await p.click('#sheet #addMed'); await p.waitForSelector('#mName');
   ok(await p.isVisible('[data-mn="Vitamin D"]'), 'Vitamin D chip stays'); ok(await p.isVisible('#mSupp'), 'Today checkbox stays');
   await p.fill('#mName', 'Probiotic'); await p.dispatchEvent('#mName', 'input');
   ok(await p.isVisible('#mSuppBox') && await p.$eval('#mMore', (d) => !d.open), 'Supplement on: hint shows, More details is closed');
