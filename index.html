@@ -712,7 +712,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v49'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v50'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -2360,7 +2360,7 @@ let authMode='in';
 const CONSENT_VERSION='2026-11-25b'; // b: consent text names supplements
 const consentData=()=>({health_consent_at:new Date().toISOString(),health_consent_version:CONSENT_VERSION});
 function needConsent(m){if($('#aConsent').checked){$('#consentBox').classList.remove('need');return true}
-  $('#consentBox').classList.remove('hidden');$('#consentBox').classList.add('need');setMsg(m,"Please tick the box to agree to how Babyway stores your baby's information.");return false}
+  $('#consentBox').classList.remove('hidden');$('#consentBox').classList.add('need');setMsg(m,"Please tick the box to agree to how Babyway stores your baby's information.");try{const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;$('#consentBox').scrollIntoView({block:'center',behavior:rm?'auto':'smooth'})}catch(e){}return false}
 $('#aConsent').onchange=e=>{if(e.target.checked)$('#consentBox').classList.remove('need')};
 function placeMagic(){const or=$('#magicOr'),btn=$('#aMagic'),up=$('#magicSlotUp');if(!or||!btn||!up)return;if(authMode==='up'){up.appendChild(or);up.appendChild(btn)}else{$('#aGo').after(or);or.after(btn)}}
 $$('#authSeg button').forEach(b=>b.onclick=()=>{authMode=b.dataset.a;$$('#authSeg button').forEach(x=>x.classList.toggle('on',x===b));
