@@ -1506,13 +1506,13 @@ function breastTimerSheet(){
   openSheet(`<h2 style="text-align:center">Feed</h2>${feedSeg('breast')}
     <div class="muted" style="text-align:center">Nursing · tap Done when they finish</div>
     <div class="bigclock" id="tmT" role="timer" aria-label="Nursing time so far">0:00</div>
-    ${sidesOn()||(ft0.details.acc&&(ft0.details.acc.L||ft0.details.acc.R))||ft0.details.side==='L'||ft0.details.side==='R'?`${nextSide()?startOnHint('tmHint'):''}<div class="muted" style="text-align:center;margin-top:6px">Tap a side to keep track (optional)</div>
+    ${sidesOn()||(ft0.details.acc&&(ft0.details.acc.L||ft0.details.acc.R))||ft0.details.side==='L'||ft0.details.side==='R'?`${nextSide()&&ft0.details.side!=='L'&&ft0.details.side!=='R'&&!(ft0.details.acc&&(ft0.details.acc.L||ft0.details.acc.R))?startOnHint('tmHint'):''}<div class="muted" style="text-align:center;margin-top:6px">Tap a side to keep track (optional)</div>
     <div class="sides"><button class="side" data-s="L"><b>L<span class="sr"> (left side)</span></b><span class="tm" id="tmL">0:00</span></button><button class="side" data-s="R"><b>R<span class="sr"> (right side)</span></b><span class="tm" id="tmR">0:00</span></button></div>${sidesOn()?hideSidesLink('hideSidesT'):''}`:''}
     ${noteBlock('nFeed',ft0.details.note)}
     <div class="row" style="margin-top:12px"><button class="btn ghost" id="fPause">Pause</button><button class="btn peach" id="fSave">Done · Save</button></div>
     <button class="btn sm ghost full" id="fCancel" style="margin-top:10px">Discard timer</button>`,()=>{
     bindFeedSeg();bindHideSides('hideSidesT',()=>breastTimerSheet());
-    const paint=()=>{const ft=running('feed','breast');if(!ft)return;$('#tmT').textContent=clock(feedTotal(ft)*1000);['L','R'].forEach(s=>{if(!$('#tm'+s))return;$('#tm'+s).textContent=clock(feedSide(ft,s)*1000);$(`.side[data-s=${s}]`).classList.toggle('on',ft.details.side===s)});
+    const paint=()=>{const ft=running('feed','breast');if(!ft)return;const hh=$('.tmHint');if(hh)hh.style.display=(ft.details.side==='L'||ft.details.side==='R'||(ft.details.acc&&(ft.details.acc.L||ft.details.acc.R)))?'none':'';$('#tmT').textContent=clock(feedTotal(ft)*1000);['L','R'].forEach(s=>{if(!$('#tm'+s))return;$('#tm'+s).textContent=clock(feedSide(ft,s)*1000);$(`.side[data-s=${s}]`).classList.toggle('on',ft.details.side===s)});
       $('#fPause').textContent=!ft.details.side?'Resume':'Pause'};
     const bank=ft=>{const d=ft.details;if(d.side){d.acc=d.acc||{};d.acc[d.side]=(d.acc[d.side]||0)+(Date.now()-d.since)/1000;if(d.side!=='N')d.lastSide=d.side;d.side=null;d.since=null}};
     $$('.side').forEach(b=>b.onclick=()=>{const s=b.dataset.s,ft=running('feed','breast');if(!ft)return;
