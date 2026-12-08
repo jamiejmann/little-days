@@ -27,7 +27,7 @@ const MEASURE = (rootSels) => {
     // nothing runs off the left or right edge of the phone (scrolling strips excluded)
     r.querySelectorAll('*').forEach((el) => { if (!vis(el) || el.closest('svg')) return; for (let e = el.parentElement; e && e !== r; e = e.parentElement) { const ox = getComputedStyle(e).overflowX; if (ox === 'auto' || ox === 'scroll') return; } const b = el.getBoundingClientRect(); if (b.right > innerWidth + 1 || b.left < -1) off.push({ el: (el.id || el.className || el.tagName).toString().slice(0, 30), l: Math.round(b.left), r: Math.round(b.right) }); });
     // text that is cut off (ellipsis or hidden) where it should show in full
-    r.querySelectorAll('button,.tt,.tx,b,small,span,h2,h3,.muted,.daysum,.tmsg').forEach((el) => { if (!vis(el) || el.closest('svg')) return; const cs = getComputedStyle(el); if (cs.overflowX === 'auto' || el.closest('.suppChips')) return; if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !el.matches('#hname,#hage')) clipped.push((el.id || el.className || el.textContent).toString().trim().slice(0, 30)); });
+    r.querySelectorAll('button,.tt,.tx,b,small,span,h2,h3,.muted,.daysum,.tmsg').forEach((el) => { if (!vis(el) || el.closest('svg') || el.classList.contains('sr')) return; const cs = getComputedStyle(el); if (cs.overflowX === 'auto' || el.closest('.suppChips')) return; if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !el.matches('#hname,#hage')) clipped.push((el.id || el.className || el.textContent).toString().trim().slice(0, 30)); });
     // things that must stay on one line
     r.querySelectorAll('.hname,.hage,.banner .bt,.banner button,.act .tx b,.act .tx .ago,.act .tx small,.suppChip,.wk b,.wk .d,.wk.head span,.l24head h3,.l24head .muted,.l24t .v,.l24t .l,.logrow .tt b,.logrow .tt small,.toast.hasact .undo,.medBtn,.bigbtn b,.bigbtn small.ago,.due>span,.due small,.medrow .mtx b,.mcount .seg button,.mcount .msub,.who>label,.who>span,.mrow .go,.again>span,.again>b').forEach((el) => { if (vis(el) && lines(el) > 1) multi.push((el.id || el.className || el.textContent).toString().trim().slice(0, 30)); });
   });
@@ -90,6 +90,18 @@ const iosInit = (bodyPx) => `(() => {
     await p.click('#bDiaper'); await p.click('.dbtn[data-k=pee]'); await toastCheck('Wet diaper', /Wet diaper/, 2); await hideToast();
     // feed sheet + feed toast (Bottle, one tap)
     await p.click('#bFeed'); await p.waitForTimeout(250); await check('Feed sheet', ['#sheet']);
+    // web-v51: sides shown by default on the Breast tab (even 3-column chips, Start on hint, Hide sides link), the timer, and the Hide sides toast
+    ok(await p.$$eval('[data-bs]', (a) => a.length === 3 && a.every((x) => Math.abs(x.getBoundingClientRect().width - a[0].getBoundingClientRect().width) < 2 && x.getBoundingClientRect().height >= 43.5)) && /Start on (Left|Right)/.test(await p.textContent('#sheet .sideHead')) && await p.isVisible('#hideSidesB'), `${tag} Breast sheet: even 44pt Left/Right/Both, "Start on" hint, Hide sides link`);
+    await p.click('#fTimer'); await p.waitForSelector('#tmT'); await p.waitForTimeout(250); await check('Nursing timer with sides', ['#sheet']);
+    ok(await p.isVisible('.side[data-s=L]') && await p.isVisible('#hideSidesT') && /Start on/.test(await p.textContent('#sheet')), `${tag} timer: L/R, Start on hint, Hide sides link`);
+    await p.click('#fCancel'); await p.waitForTimeout(250); await p.evaluate(() => document.querySelector('#scrim').classList.remove('on'));
+    await p.click('#bFeed'); await p.waitForSelector('#hideSidesB'); await p.click('#hideSidesB'); await toastCheck('Sides hidden', /Sides hidden for this baby.*Undo/, 2); await check('Breast sheet, sides hidden', ['#sheet']);
+    ok(!(await p.$('[data-bs]')), `${tag} Hide sides removes the chips`); await p.click('#undoBtn'); await p.waitForTimeout(300); ok(!!(await p.$('[data-bs]')), `${tag} Undo brings the sides back`); await hideToast();
+    await p.evaluate(() => document.querySelector('#scrim').classList.remove('on'));
+    await p.click('nav [data-v=family]'); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#trackSideOn').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
+    await check('Family settings, Track nursing side', ['.view.on', '#trackSideHint']);
+    ok(await p.$eval('#trackSideOn', (c) => c.checked && c.closest('label').getBoundingClientRect().height >= 43.5), `${tag} Settings: Track nursing side is on by default and its row is 44pt`);
+    await p.click('nav [data-v=today]'); await p.waitForTimeout(200);
     const bottleTab = await p.$('#sheet [data-ft=bottle], #sheet [data-tab=bottle]'); if (bottleTab) { await bottleTab.click(); await p.waitForTimeout(200); await check('Bottle sheet', ['#sheet']); }
     await p.evaluate(() => { document.querySelector('#scrim').classList.remove('on'); });
     // medicine sheet + toast

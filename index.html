@@ -334,6 +334,10 @@ details.more[open]>summary::after{content:"\25B4"}
 .sideHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px}
 .sideHead .f{margin:0}.sideHead .f span{font-weight:600}
 .lastHint{font-size:0.7647rem;font-weight:800;color:var(--soft-t)}
+/* web-v51: "Start on Left/Right" next-side hint and the "Hide sides" link */
+.nextHint{font-size:0.7647rem;font-weight:800;color:var(--ink);background:var(--lav);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tmHint{display:block;width:max-content;max-width:100%;margin:10px auto 0}
+.hideSides{display:block;margin:2px auto 6px;border:none;background:none;font:inherit;font-size:0.7647rem;font-weight:800;color:var(--link);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px;cursor:pointer}
 .bigclock{text-align:center;font-size:2.1rem;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 0}
 .chips.wake{gap:8px}.chips.wake .chip{font-size:0.7647rem;padding:6px 4px;white-space:nowrap}
 .gentle{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:var(--lav);color:var(--ink);font-size:0.8235rem;font-weight:700;line-height:1.3;text-align:center}
@@ -669,7 +673,7 @@ div.mrow{cursor:default}
       <label class="f">Growth units</label>
       <div class="seg" id="gunitSeg"><button data-gu="imperial">lb · oz · in</button><button data-gu="metric">kg · cm</button></div>
       <label class="switch">Track nursing side<input type="checkbox" id="trackSideOn"></label>
-      <div class="muted" id="trackSideHint" style="margin-top:-4px;margin-bottom:8px">Adds an optional Left / Right / Both row when you log nursing or pumping. Off keeps logging as simple as it gets.</div>
+      <div class="muted" id="trackSideHint" style="margin-top:-4px;margin-bottom:8px">Shows an optional Left / Right / Both row when you log nursing or pumping, plus which side to start on next. Shared with every caregiver for this baby.</div>
       <div class="row" style="flex-wrap:wrap" id="settingsBtns"></div>
       <div class="legal" id="legalRow"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of Use</a> · <a href="mailto:hello@getbabyway.com">Contact us</a> · <button class="link" id="feedbackBtn">Send feedback</button><span id="delWrap"> · <button class="link" id="delAcct">Delete my account</button></span></div>
     </div>
@@ -712,7 +716,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v50'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v51'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -754,7 +758,7 @@ const babyPic=e=>(!e||e==='🐣')?BW_IMG:esc(e);
 const chipPic=e=>e==='🐣'?'<img class="bw" src="icons/icon-192.png" alt="Babyway chick">':e;
 const EMOJIS=['🐣','🌸','⭐','🌙','🐻','🐰','🦋','🍓'];
 
-let P=Object.assign({unit:'oz',night:false,trackSide:false},JSON.parse(localStorage.getItem(PREF_KEY)||'{}'));
+let P=Object.assign({unit:'oz',night:false},JSON.parse(localStorage.getItem(PREF_KEY)||'{}'));
 const savePrefs=()=>localStorage.setItem(PREF_KEY,JSON.stringify(P));
 let MODE=null;          // 'demo' | 'cloud'
 let D=null;             // current data: {baby, people:[{id,name,color,role}], me, entries:[]}
@@ -936,7 +940,7 @@ function startDemo(){
   if(!D.growth)D.growth=[]; // demo data saved by older versions
   if(D.autoBirth==null&&D.baby&&D.baby.id==='demo'&&D.baby.name==='Olive (sample)')D.autoBirth=true;
   if(demoSampleStale(D))refreshDemoSample(D);
-  saveDemo();show('app');render();
+  saveDemo();show('app');render();migrateSideSetting();
 }
 function saveDemo(){if(MODE==='demo')localStorage.setItem(DEMO_KEY,JSON.stringify(D))}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')maybeRefreshDemo()});
@@ -1001,7 +1005,7 @@ async function loadBaby(id){
   invite=(inv.data||[])[0]||null;
   await loadPeople(mem.data);
   applyQueueToView();
-  show('app');render();subscribe(id);flushQueue();
+  show('app');render();subscribe(id);flushQueue();migrateSideSetting();
 }
 async function loadPeople(members){
   if(!members){const r=await sb.from('baby_members').select('user_id,role').eq('baby_id',D.baby.id);members=r.data||[]}
@@ -1021,7 +1025,7 @@ function subscribe(id){
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'growth',filter:'baby_id=eq.'+id},p=>upsertG(p.new))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'growth'},p=>{const n=D.growth.length;D.growth=D.growth.filter(x=>x.id!==p.old.id);if(D.growth.length!==n)render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'baby_members',filter:'baby_id=eq.'+id},async()=>{await loadPeople();render()})
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'babies',filter:'id=eq.'+id},p=>{Object.assign(D.baby,p.new);render()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'babies',filter:'id=eq.'+id},p=>{Object.assign(D.baby,p.new);if(MODE==='cloud'&&P.sideLocal&&id in P.sideLocal&&'track_side' in p.new){delete P.sideLocal[id];savePrefs()}render()}) // another caregiver changed the shared baby row: their change wins
     .subscribe(st=>{live=st==='SUBSCRIBED';renderWho();if(st==='SUBSCRIBED')refreshEntries()});
 }
 async function refreshEntries(){
@@ -1350,7 +1354,7 @@ function renderFamily(){
     let col=me.color;$$('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;$$('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
     $('#saveMe').onclick=async()=>{const {error}=await sb.from('profiles').update({display_name:$('#meName').value.trim()||'Parent',color:col}).eq('id',user.id);if(error)return toast(friendly(error,"Couldn't save your name"));await loadPeople();render();toast('Saved 💜')};
   }else $('#meCard').innerHTML='';
-  if($('#trackSideOn'))$('#trackSideOn').checked=!!P.trackSide;
+  if($('#trackSideOn'))$('#trackSideOn').checked=sidesOn();
   $$('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===P.unit));
   $$('#gunitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.gu===GU()));
   $$('#sexSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sx===(D.baby.sex||'')));
@@ -1421,9 +1425,9 @@ function bindPicks(id,onPick,opt){opt=opt||{};
     onPick(+k)});
   $('#'+id+'Go').onclick=()=>{const v=+$('#'+id+'In').value;if(!(v>0))return;onPick(v)};
   if(opt.select)$('#'+id+'In').oninput=()=>{const v=+$('#'+id+'In').value;if(v>0)onPick(v,true)}}
-const sideRow=(attr,cur,force)=>{if(!P.trackSide&&!force)return '';const ls=lastSide();return `<div class="sideHead"><label class="f">Side <span>(optional)</span></label>${ls?`<span class="lastHint">Last: ${ls==='L'?'Left':'Right'}</span>`:''}</div>${sideChips(attr,cur)}`};
+const sideRow=(attr,cur,force,opt)=>{opt=opt||{};if(!sidesOn()&&!force)return '';return `<div class="sideHead"><label class="f">Side <span>(optional)</span></label>${opt.hint!==false&&nextSide()?startOnHint():''}</div>${sideChips(attr,cur)}${opt.hide&&sidesOn()?hideSidesLink(opt.hide):''}`};
 const moreLbl={diaper:'+ Color or note',bottle:'+ Milk type or note',pump:'+ Minutes or note',med:'+ How given or note'};
-const breastMore=force=>P.trackSide||force?'+ Side or note':'+ Note';
+const breastMore=force=>sidesOn()||force?'+ Side or note':'+ Note';
 const byField=e=>!e?'':MODE==='demo'?`<label class="f">Logged by</label><select id="eBy">${D.people.map(c=>`<option value="${c.id}" ${c.id===e.by?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:`<div class="muted" style="margin-top:8px">Logged by <b>${esc(person(e.by).name)}</b></div>`;
 const editRow=id=>`<div class="row" style="margin-top:14px"><button class="btn danger" id="eDel">Delete</button><button class="btn mint" id="${id}">Save</button></div>`;
 function markPick(id,val,list){const hit=list.some(x=>+x===+val)?String(val):'custom';
@@ -1467,13 +1471,13 @@ function breastSheet(edit){
   const split=!!(d0.left&&d0.right);
   let side=d0.left&&!d0.right?'L':d0.right&&!d0.left?'R':d0.sides==='both'?'both':d0.lastSide==='L'||d0.lastSide==='R'?d0.lastSide:null;
   let dm=edit?Math.round(nurseSecs(d0)/60):null,durTouched=false;
-  const showSide=P.trackSide||(edit&&hasSide),showSplit=P.trackSide||(edit&&split);
+  const showSide=sidesOn()||(edit&&hasSide),showSplit=sidesOn()||(edit&&split);
   openSheet(`<h2 style="text-align:center">${edit?'Edit feed':'Log a feed'}</h2>${edit?'':feedSeg('breast')}
     <label class="f">How long?</label>${sleepChips('data-fd',FEED_PICKS,true).replace('</div>','</div>'+customBox('fd','Minutes','e.g. 25','1',BREAST_MAX_MIN))}
-    ${whenRow('fw')}${sideRow('data-bs',side,edit&&hasSide)}<div class="perr" id="fErr"></div>
+    ${whenRow('fw')}${sideRow('data-bs',side,edit&&hasSide,{hide:edit?'':'hideSidesB'})}<div class="perr" id="fErr"></div>
     <details class="more"${edit&&(d0.note||split)?' open':''}><summary>${breastMore(edit&&hasSide)}</summary>${showSplit?`<label class="f">Minutes on each side</label><div class="row"><div><label class="f" for="fL">Left</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="fL" placeholder="0"${split?` value="${Math.round((d0.left||0)/60)}"`:''}></div><div><label class="f" for="fR">Right</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="fR" placeholder="0"${split?` value="${Math.round((d0.right||0)/60)}"`:''}></div></div>${edit?'':'<button class="btn ghost full" id="fSplit" style="margin-top:8px">Save left and right</button>'}`:''}${noteBlock('nFeed',d0.note||'')}${byField(edit)}</details>
     ${edit?editRow('fSaveEdit'):'<button class="btn ghost full" id="fTimer" style="margin-top:8px">⏱ Start a timer instead</button>'}`,()=>{
-    if(!edit)bindFeedSeg();
+    if(!edit)bindFeedSeg();if(!edit)bindHideSides('hideSidesB',()=>breastSheet());
     const w=bindWhen('fw',()=>{$('#fErr').textContent=''});if(showSide)bindSideChips('data-bs',()=>side,v=>{side=v});
     const pack=(secs,det)=>{const m=Math.round(secs/60);if(m<1){$('#fErr').textContent='Add how many minutes';return}if(m>BREAST_MAX_MIN){$('#fErr').textContent='That is over '+BREAST_MAX_MIN/60+' hours. Please check the minutes';return}
       const e=edit&&!w.touched()?edit.end:w.at(),st=e-secs*1e3,er=pastErr(st,e);if(er){$('#fErr').textContent=er;return}
@@ -1502,12 +1506,12 @@ function breastTimerSheet(){
   openSheet(`<h2 style="text-align:center">Feed</h2>${feedSeg('breast')}
     <div class="muted" style="text-align:center">Nursing · tap Done when they finish</div>
     <div class="bigclock" id="tmT" role="timer" aria-label="Nursing time so far">0:00</div>
-    ${P.trackSide||(ft0.details.acc&&(ft0.details.acc.L||ft0.details.acc.R))||ft0.details.side==='L'||ft0.details.side==='R'?`<div class="muted" style="text-align:center;margin-top:6px">Tap a side to keep track (optional)</div>
-    <div class="sides"><button class="side" data-s="L"><b>L<span class="sr"> (left side)</span></b><span class="tm" id="tmL">0:00</span></button><button class="side" data-s="R"><b>R<span class="sr"> (right side)</span></b><span class="tm" id="tmR">0:00</span></button></div>`:''}
+    ${sidesOn()||(ft0.details.acc&&(ft0.details.acc.L||ft0.details.acc.R))||ft0.details.side==='L'||ft0.details.side==='R'?`${nextSide()?startOnHint('tmHint'):''}<div class="muted" style="text-align:center;margin-top:6px">Tap a side to keep track (optional)</div>
+    <div class="sides"><button class="side" data-s="L"><b>L<span class="sr"> (left side)</span></b><span class="tm" id="tmL">0:00</span></button><button class="side" data-s="R"><b>R<span class="sr"> (right side)</span></b><span class="tm" id="tmR">0:00</span></button></div>${sidesOn()?hideSidesLink('hideSidesT'):''}`:''}
     ${noteBlock('nFeed',ft0.details.note)}
     <div class="row" style="margin-top:12px"><button class="btn ghost" id="fPause">Pause</button><button class="btn peach" id="fSave">Done · Save</button></div>
     <button class="btn sm ghost full" id="fCancel" style="margin-top:10px">Discard timer</button>`,()=>{
-    bindFeedSeg();
+    bindFeedSeg();bindHideSides('hideSidesT',()=>breastTimerSheet());
     const paint=()=>{const ft=running('feed','breast');if(!ft)return;$('#tmT').textContent=clock(feedTotal(ft)*1000);['L','R'].forEach(s=>{if(!$('#tm'+s))return;$('#tm'+s).textContent=clock(feedSide(ft,s)*1000);$(`.side[data-s=${s}]`).classList.toggle('on',ft.details.side===s)});
       $('#fPause').textContent=!ft.details.side?'Resume':'Pause'};
     const bank=ft=>{const d=ft.details;if(d.side){d.acc=d.acc||{};d.acc[d.side]=(d.acc[d.side]||0)+(Date.now()-d.since)/1000;if(d.side!=='N')d.lastSide=d.side;d.side=null;d.since=null}};
@@ -1537,10 +1541,10 @@ function pumpSheet(edit){
     ${pt?`<div class="muted" style="text-align:center">Pumping · tap Save when you’re done</div>
     <div class="sides" style="grid-template-columns:1fr"><button class="side pumpbtn on" id="pumpT"><b aria-hidden="true">🧴</b><span class="sr">Pumping timer </span><span class="tm" id="tmP"></span></button></div>`:''}
     <label class="f">How much?</label>${amtChips('pa')}
-    ${pt?'':whenRow('pw')}${sideRow('data-ps',side,edit&&side)}<div class="perr" id="pumpErr"></div>
+    ${pt?'':whenRow('pw')}${sideRow('data-ps',side,edit&&side,{hint:false})}<div class="perr" id="pumpErr"></div>
     <details class="more"${edit&&(d0.note||mins0)?' open':''}><summary>${moreLbl.pump}</summary>${pt?'':`<label class="f" for="pwMin">Minutes pumped (optional)</label><input type="number" inputmode="numeric" min="0" max="180" id="pwMin" placeholder="e.g. 15"${mins0!==''?` value="${mins0}"`:''}>`}${noteBlock('nPump',d0.note||'')}${byField(edit)}</details>
     ${edit?editRow('pSaveEdit'):pt?'<button class="btn peach full" id="pumpSave" style="background:var(--lav);margin-top:10px">Save pumping</button><button class="btn sm ghost full" id="pumpCancel" style="margin-top:10px">Discard timer</button>':'<button class="btn ghost full" id="pumpT" style="margin-top:8px">⏱ Start a timer instead</button>'}`,()=>{
-    if(!edit)bindFeedSeg();if(P.trackSide||(edit&&side))bindSideChips('data-ps',()=>side,v=>{side=v});
+    if(!edit)bindFeedSeg();if(sidesOn()||(edit&&side))bindSideChips('data-ps',()=>side,v=>{side=v});
     const w=pt?null:bindWhen('pw',()=>{$('#pumpErr').textContent=''});
     const fin=a=>{if(!(a>0)){$('#pumpErr').textContent='Pick how much first';return}
       const r=running('pump');P.lastPump=a;savePrefs();
@@ -1728,6 +1732,44 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 /* ---- every save gets a 5-second Undo ---- */
 function savedUndo(msg,undo){toastUndo(msg,()=>{undo();toast('Undone')})}
 function undoAdd(e){return ()=>delEntry(e.id)}
+/* SIDESET-START */
+/* ---- nursing side setting, shared for each baby (web-v51, option C) ----
+   babies.track_side: null/undefined = not set = ON, true = on, false = off ("Hide sides").
+   Demo and local mode keep it on the demo baby (this device only). Old device setting P.trackSide === true is
+   carried over once, so people who had turned sides on stay on. */
+const sideSetRaw=()=>{
+  if(D&&D.baby){
+    // a change saved on this phone that hasn't reached the shared baby row yet (offline) wins until it syncs
+    if(MODE==='cloud'&&P.sideLocal&&D.baby.id in P.sideLocal)return P.sideLocal[D.baby.id];
+    const b=D.baby.track_side;if(b===true||b===false)return b;
+  }
+  return P.trackSide===true?true:null};
+const sidesOn=()=>sideSetRaw()!==false;
+async function setSides(on,quiet){
+  if(!D||!D.baby)return;
+  D.baby.track_side=on;delete P.trackSide;
+  if(MODE==='demo'){savePrefs();saveDemo()}
+  else{
+    const {error}=await sb.from('babies').update({track_side:on}).eq('id',D.baby.id);
+    if(error){P.sideLocal=P.sideLocal||{};P.sideLocal[D.baby.id]=on;savePrefs();if(!quiet)toast("Saved on this phone. We'll share it with your family when you're back online")}
+    else{if(P.sideLocal)delete P.sideLocal[D.baby.id];savePrefs()}
+  }
+  render();
+  if(!quiet)toast(on?'Nursing side is on':'Sides hidden. Turn them back on in Family › Settings');
+}
+// after loading a baby: carry the old device setting (on) into the shared baby setting if nobody has set it yet
+async function migrateSideSetting(){
+  if(P.trackSide===true&&D&&D.baby&&(D.baby.track_side===null||D.baby.track_side===undefined)){await setSides(true,true);return}
+  if(MODE==='cloud'&&D&&D.baby&&P.sideLocal&&D.baby.id in P.sideLocal){
+    const v=P.sideLocal[D.baby.id];const {error}=await sb.from('babies').update({track_side:v}).eq('id',D.baby.id).select('id');
+    if(!error){delete P.sideLocal[D.baby.id];savePrefs()} // RLS lets any caregiver of this baby update it
+  }
+}
+const startOnHint=(cls)=>`<span class="nextHint${cls?' '+cls:''}">Start on ${nextSide()==='R'?'Right':'Left'}</span>`;
+const hideSidesLink=(id)=>`<button type="button" class="hideSides" id="${id}">Hide sides</button>`;
+function bindHideSides(id,reopen){const b=$('#'+id);if(!b)return;b.onclick=async()=>{await setSides(false,true);reopen();
+  toastActs('Sides hidden for this baby',[{label:'Undo',fn:async()=>{await setSides(true,true);reopen()}}])}}
+/* SIDESET-END */
 /* ---- which breast to start on: the other side from where the last feed ended ---- */
 function lastSide(){ // the most recent nursing that had a side said (feeds with no side are skipped)
   const sd=e=>{const d=e.details||{};if(d.lastSide==='L'||d.lastSide==='R')return d.lastSide;if(d.left&&!d.right)return 'L';if(d.right&&!d.left)return 'R';return null};
@@ -1901,7 +1943,7 @@ function editEntry(id){
   if(e.type==='sleep')f+=`<label class="f">Woke up</label><input type="datetime-local" id="eEnd" value="${e.end?toLocalInput(e.end):''}">`;
   const bd=d,bTwo=!!(bd.left&&bd.right),bSide0=bd.left&&!bd.right?'L':bd.right&&!bd.left?'R':bd.sides==='both'?'both':null;let bSide=bSide0;
   if(e.type==='feed'&&e.subtype==='breast')f+=bTwo?`<div class="row"><div><label class="f">Left (min)</label><input type="number" id="eL" value="${Math.round((d.left||0)/60)}"></div><div><label class="f">Right (min)</label><input type="number" id="eR" value="${Math.round((d.right||0)/60)}"></div></div>`
-    :`<label class="f" for="eMin">Minutes</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="eMin" value="${Math.round(nurseSecs(d)/60)}">${P.trackSide||bSide0?`<label class="f">Side <span style="font-weight:600">(optional)</span></label>${sideChips('data-es',bSide)}`:''}`;
+    :`<label class="f" for="eMin">Minutes</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="eMin" value="${Math.round(nurseSecs(d)/60)}">${sidesOn()||bSide0?`<label class="f">Side <span style="font-weight:600">(optional)</span></label>${sideChips('data-es',bSide)}`:''}`;
   if(e.type==='medicine')f+=`<label class="f">What</label><input id="eMName" maxlength="40" value="${esc(d.name||'')}"><label class="f">Dose (optional)</label><input id="eMDose" maxlength="40" value="${esc(d.dose||'')}">`;
   if(isSupp(e)){const hv=d.how==='bottle'?'bottle:'+(d.milk||''):d.how||'';f+=`<details class="more"${hv?' open':''}><summary>+ How given or note</summary><label class="f" for="eMHow">How it was given</label><select id="eMHow">${[['','Not noted'],['dropper','By dropper'],['bottle:Formula','Added to formula'],['bottle:Breast milk','Added to pumped milk'],['bottle:','Added to a bottle']].map(o=>`<option value="${o[0]}" ${o[0]===hv?'selected':''}>${o[1]}</option>`).join('')}</select></details>`}
   if(e.type==='pump')f+=`<label class="f">Minutes</label><input type="number" min="0" max="180" id="ePMin" value="${Math.round((e.end-e.start)/6e4)}">`;
@@ -2005,7 +2047,7 @@ function voiceConfirm(r){
   const chips=(name,opts,cur,label)=>`<div class="chips" style="--cols:${chipCols(opts.length)}" role="group" aria-label="${label}">${opts.map(([k,l])=>`<button class="chip ${cur===k?'on':''}" aria-pressed="${cur===k}" data-${name}="${k}">${l}</button>`).join('')}</div>`;
   let body='',title='';
   if(v.kind==='bottle'){title='🍼 Bottle';body=amountRow(v.amount,unit)+chips('vmilk',[['Formula','Formula'],['Breast milk','Breast milk']],v.milk||P.lastMilk||'Formula','Milk')+timeField('vT','Time',v.at)}
-  else if(v.kind==='breast'&&v.action==='start'){title='🤱 Start breastfeeding';body=chips('vside',[['L','Left'],['R','Right']],v.side||nextSide()||'L','Side')+timeField('vT','Started',v.at)}
+  else if(v.kind==='breast'&&v.action==='start'){title='🤱 Start breastfeeding';const vShow=sidesOn()||v.side==='L'||v.side==='R';body=(vShow?`<div class="sideHead"><label class="f">Side</label>${nextSide()?startOnHint():''}</div>`+chips('vside',[['L','Left'],['R','Right']],v.side||null,'Side'):'')+timeField('vT','Started',v.at)}
   else if(v.kind==='breast'){title='🤱 Breastfeed';body=`<div class="row"><div><label class="f" for="vL">Left (min)</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="vL" value="${v.left??''}"></div><div><label class="f" for="vR">Right (min)</label><input type="number" inputmode="numeric" min="0" max="${BREAST_MAX_MIN}" id="vR" value="${v.right??''}"></div></div>`+timeField('vT','Started at',v.at)}
   else if(v.kind==='pump'){title='🧴 Pumping';body=amountRow(v.amount,unit)+`<label class="f" for="vMin">Minutes (optional)</label><input type="number" inputmode="numeric" min="0" max="180" id="vMin" value="${v.minutes??''}">`+timeField('vT','Started at',v.at)}
   else if(v.kind==='diaper'){title='🧷 Diaper';body=chips('vdk',[['pee','💧 Pee'],['poop','💩 Poop'],['both','💧💩 Both']],v.subtype,'Diaper type')+timeField('vT','Time',v.at)}
@@ -2031,8 +2073,8 @@ function voiceConfirm(r){
     $('#vSave').onclick=()=>{let ne=null,msg='',upd=null;const t=tv('vT');
       if(v.kind==='bottle'){const amt=+$('#vAmt').value;if(!(amt>0))return err('Add the amount');const u=$('#vUnit').value,milk=on('vmilk')||'Formula',e=pastErr(t,t);if(e)return err(e);
         P.lastAmount=amt;P.lastMilk=milk;savePrefs();ne={type:'feed',subtype:'bottle',start:t,end:t,amount:amt,unit:u,details:{milk}};msg='Nice, logged · '+amt+' '+u+' 🍼'}
-      else if(v.kind==='breast'&&v.action==='start'){if(running('feed','breast'))return err('A breastfeeding timer is already running');const s=on('vside')||'L';const st=isNaN(t)?Date.now():t,e=pastErr(st,st);if(e)return err(e);
-        ne={type:'feed',subtype:'breast',start:st,end:null,details:{acc:{L:0,R:0},side:s,since:st}};msg='Feeding on the '+(s==='L'?'left':'right')+' ⏱'}
+      else if(v.kind==='breast'&&v.action==='start'){if(running('feed','breast'))return err('A breastfeeding timer is already running');const s=on('vside')||'N'; // nothing picked = no side (same as the timer started from the Breast sheet)const st=isNaN(t)?Date.now():t,e=pastErr(st,st);if(e)return err(e);
+        ne={type:'feed',subtype:'breast',start:st,end:null,details:s==='N'?{acc:{L:0,R:0,N:0},side:'N',since:st}:{acc:{L:0,R:0},side:s,since:st}};msg=s==='N'?'Feeding ⏱':'Feeding on the '+(s==='L'?'left':'right')+' ⏱'}
       else if(v.kind==='breast'){const L=Math.max(0,Math.round(+$('#vL').value||0)),R=Math.max(0,Math.round(+$('#vR').value||0));if(!(L+R))return err('Add the minutes for at least one side');if(L+R>BREAST_MAX_MIN)return err('That’s longer than '+durMin(BREAST_MAX_MIN));
         const end=t+(L+R)*6e4,e=pastErr(t,end);if(e)return err(e);ne={type:'feed',subtype:'breast',start:t,end,details:{left:L*60,right:R*60,acc:{L:L*60,R:R*60},lastSide:v.lastSide&&((v.lastSide==='L'&&L)||(v.lastSide==='R'&&R))?v.lastSide:(R&&!L?'R':(L&&!R?'L':null)),past:true}};msg='Nice, logged · Nursing '+durMin(L+R)+' 🤱'}
       else if(v.kind==='pump'){const amt=+$('#vAmt').value||0,u=$('#vUnit').value,mn=Math.round(+$('#vMin').value||0);if(mn<0||mn>180)return err('Minutes should be between 0 and 180');if(!amt)return err('Add the amount');
@@ -2071,7 +2113,7 @@ $('#logBack').onclick=()=>{viewOffset=0;logFrom='today';setView('reports','repor
 $('#saveProfile').onclick=()=>{const bd=$('#pBirth').value||null;if(MODE==='demo'&&bd!==(D.baby.birthdate||null))D.autoBirth=false;D.baby.name=$('#pName').value.trim()||'Baby';D.baby.birthdate=bd;D.baby.birth_time=$('#pBirthTime').value||null;if(!D.baby.birth_time||!D.baby.birthdate)D.baby.day_start='midnight';viewOffset=0;saveBaby();toast('Profile saved 💜')};
 $('#addCg').onclick=()=>{const n=$('#cgName').value.trim();if(!n)return toast('Type a name first');D.people.push({id:uuid(),name:n,role:'caregiver',color:COLORS[D.people.length%COLORS.length]});$('#cgName').value='';saveDemo();render();toast(n+' added')};
 $$('#unitSeg button').forEach(b=>b.onclick=()=>{P.unit=b.dataset.u;P.lastAmount=null;savePrefs();render()});
-$('#trackSideOn').onchange=e=>{P.trackSide=e.target.checked;savePrefs();toast(e.target.checked?'Nursing side is on':'Nursing side is off')};
+$('#trackSideOn').onchange=e=>{setSides(e.target.checked)};
 $$('#gunitSeg button').forEach(b=>b.onclick=()=>{P.gunit=b.dataset.gu;savePrefs();render()});
 $$('#sexSeg button').forEach(b=>b.onclick=()=>{D.baby.sex=b.dataset.sx||null;saveBaby();toast(D.baby.sex?'Saved. WHO percentiles are on 📏':'Saved. Percentiles are hidden')});
 $$('#gMetric button').forEach(b=>b.onclick=()=>{gMetric=b.dataset.g;renderGrowth()});

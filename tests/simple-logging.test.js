@@ -43,15 +43,16 @@ test('Feed has no chooser step: opens on the last type, tabs switch it', () => {
   assert.ok(/function feedStart\(\)\{feedSheet\(\)\}/.test(code) && !/id="cTimer"|id="cPast"|id="cBottle"|id="cPump"/.test(code));
   assert.ok(/tab=tab\|\|\(running\('feed','breast'\)\?'breast':running\('pump'\)\?'pump':\(P\.lastFeedTab\|\|'breast'\)\)/.test(code));
 });
-test('Breast sheet: How long? 5m 10m 15m 20m 30m Custom, When?, no side unless Track nursing side is on, timer link last', () => {
+test('Breast sheet: How long? 5m 10m 15m 20m 30m Custom, When?, optional side shown by default (v51) with Hide sides, timer link last', () => {
   assert.deepEqual(html.match(/const FEED_PICKS=\[([^\]]*)\]/)[1].split(',').map(Number), [5, 10, 15, 20, 30]);
   const b = code.slice(code.indexOf('function breastSheet'), code.indexOf('function breastTimerSheet'));
   assert.ok(/Log a feed/.test(b) && b.indexOf('How long?') < b.indexOf("whenRow('fw')") && b.indexOf("whenRow('fw')") < b.indexOf('<details class="more"') && b.indexOf('<details class="more"') < b.indexOf('id="fTimer"'));
   assert.ok(/Start a timer instead/.test(b) && /sideRow\('data-bs',side/.test(b));
-  assert.ok(/const sideRow=\(attr,cur,force\)=>\{if\(!P\.trackSide&&!force\)return ''/.test(html) && /Last: \$\{ls==='L'\?'Left':'Right'\}/.test(html), 'side row and Last hint only when the setting is on');
+  assert.ok(/const sideRow=\(attr,cur,force,opt\)=>\{opt=opt\|\|\{\};if\(!sidesOn\(\)&&!force\)return ''/.test(html) && /Start on \$\{nextSide\(\)==='R'\?'Right':'Left'\}/.test(html), 'side row shown unless sides are hidden; hint says which side to start on');
+  assert.ok(!/Last: \$\{/.test(html), 'the old "Last: X" hint is gone');
   assert.ok(/showSplit\?`<label class="f">Minutes on each side/.test(b), 'per-side minutes only when side tracking is on (or a split was already saved)');
   assert.ok(!/value="10"|placeholder="10"|minsField/.test(b), 'no prefilled minutes, no steppers');
-  assert.ok(/trackSide:false/.test(html) && /id="trackSideOn"/.test(html) && />Track nursing side</.test(html), 'Settings toggle, off by default');
+  assert.ok(!/trackSide:false/.test(html) && /id="trackSideOn"/.test(html) && />Track nursing side</.test(html), 'Settings toggle stays (to turn sides back on)');
 });
 test('Report never mentions a breastfeeding side', () => {
   const doc = code.slice(code.indexOf('function docText'), code.indexOf('function closeDoc'));
@@ -73,8 +74,8 @@ test('Medicine: name, dose, time and the Today checkbox stay; how given, which m
   assert.ok(m.indexOf('id="mDose"') > m.indexOf('</details>') && /Supplement · show on Today/.test(m) && /\['Vitamin D','Tylenol'\]/.test(code));
 });
 test('web-v49: version in step with the service worker', () => {
-  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v50');
-  assert.ok(/little-days-v50/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
+  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v51');
+  assert.ok(/little-days-v51/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
 });
 
 // ---- Today Sleep card wording (Jamie, t450u) ----
@@ -150,7 +151,7 @@ test('editing a saved breast, bottle, pump or diaper opens the same chip sheet',
 });
 test('per-sheet labels: short, no "More details", no pediatrician wording', () => {
   assert.ok(/diaper:'\+ Color or note'/.test(html) && /bottle:'\+ Milk type or note'/.test(html) && /pump:'\+ Minutes or note'/.test(html) && /med:'\+ How given or note'/.test(html));
-  assert.ok(/breastMore=force=>P\.trackSide\|\|force\?'\+ Side or note':'\+ Note'/.test(html));
+  assert.ok(/breastMore=force=>sidesOn\(\)\|\|force\?'\+ Side or note':'\+ Note'/.test(html));
   const sheets = ['function bottleSheet','function breastSheet','function pumpSheet','function diaperSheet','function medSheet'];
   // "More details" must not appear as a visible label in those sheets (comments are ok)
   for (const n of ['bottleSheet','breastSheet','pumpSheet','diaperSheet','medSheet','poopDetailsSheet']) {
