@@ -11,9 +11,9 @@ test('privacy: never-sell wording is the approved sentence, and the old "doesn\'
   assert.ok(text(privacy).includes(SELL));
   assert.ok(!/doesn.t sell or share/i.test(privacy) && !/doesn.t sell or share/i.test(html));
 });
-test('privacy: Resend is named as the sign-in email processor, in the processors list and the by-name list', () => {
-  assert.equal((privacy.match(/Resend/g) || []).length, 2);
-  assert.ok(/Resend[^.]*receives your email address for that purpose only/.test(text(privacy)));
+test('privacy: Resend is not named (no evidence custom SMTP through Resend is live); Supabase is named for sign-in emails', () => {
+  assert.ok(!/Resend/.test(privacy));
+  assert.ok(text(privacy).includes('Sign-in emails are sent by our hosting provider, Supabase.'));
 });
 test('privacy: breach wording has no fixed day count', () => {
   assert.ok(text(privacy).includes('we\'ll tell you without unreasonable delay and as the law requires.'));
