@@ -74,8 +74,8 @@ test('Medicine: name, dose, time and the Today checkbox stay; how given, which m
   assert.ok(m.indexOf('id="mDose"') > m.indexOf('</details>') && /Supplement · show on Today/.test(m) && /\['Vitamin D','Tylenol'\]/.test(code));
 });
 test('web-v49: version in step with the service worker', () => {
-  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v52');
-  assert.ok(/little-days-v52/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
+  assert.equal(html.match(/WEB_VERSION='(web-v\d+)'/)[1], 'web-v53');
+  assert.ok(/little-days-v53/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')));
 });
 
 // ---- Today Sleep card wording (Jamie, t450u) ----

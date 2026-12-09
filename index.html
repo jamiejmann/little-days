@@ -336,6 +336,10 @@ body.night .gs .p{background:rgba(0,0,0,.2)}
 /* web-v52: "Your color" swatches. 3 x 2 even grid of 48pt circles (6 in a row squeezed them under 44pt on a 320pt phone).
    Selected = ink ring with a gap (ink vs card is 9:1 light, 12:1 dark) + a dark check mark (dark ink on every pastel swatch, 6:1 or better), so not colour alone.
    The ring uses outline, so .chip.on no longer repaints the swatch lavender. */
+/* web-v53: "Save name" when there is nothing new to save: flat, outlined, dimmer than the lavender button but still AA (text vs fill 6.9:1 light, 10.2:1 dark). */
+#saveMe[aria-disabled=true]{background:var(--bg);color:var(--soft-t);box-shadow:inset 0 0 0 2px var(--line);cursor:default}
+body.night #saveMe[aria-disabled=true]{background:#1E1B2A}
+#meNameMsg{margin-top:8px}
 .chips.swatches{--cols:3;max-width:264px;margin-left:auto;margin-right:auto;row-gap:16px}
 .chips.swatches .chip{position:relative;width:48px;height:48px}
 .chips.swatches .chip.on{background:none;border-color:rgba(74,69,96,.18);outline:3px solid var(--ink);outline-offset:3px}
@@ -734,7 +738,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v52'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v53'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -1361,14 +1365,29 @@ async function pickMyColor(col){
   if(error){me.color=prev;render();paintMySwatches(prev);toast(friendly(error,"Couldn't save your color"));return}
   toast('Saved 💜');
 }
-async function saveMyName(){
-  const inp=$('#meName');if(!inp)return;const name=inp.value.trim()||'Parent';
-  if(name===person(D.me).name)return;
+let myNameSaving=false,saveMePointer=false
+// a press on "Save name" that ends without a click (finger slides off) must not swallow a later blur-save
+document.addEventListener('pointerup',()=>setTimeout(()=>{saveMePointer=false},0),true);
+async function saveMyName(src){
+  const inp=$('#meName');if(!inp)return;const name=inp.value.trim();
+  if(!name){showMyNameMsg('Type a name first.');updateSaveNameBtn();return}
+  if(name===person(D.me).name){if(src!=='blur')inp.value=name;updateSaveNameBtn();return} // unchanged (maybe only spaces added): nothing to save
+  if(myNameSaving)return; // one save at a time, so one toast
+  showMyNameMsg('');
   if(MODE!=='cloud'){const me=D.people.find(c=>c.id===D.me);if(me)me.name=name;saveDemo();render();toast('Saved 💜');return}
-  const {error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id);
+  myNameSaving=true;
+  let error;try{({error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id))}catch(e){error=e}
+  myNameSaving=false;
   if(error)return toast(friendly(error,"Couldn't save your name"));
   await loadPeople();render();toast('Saved 💜');
 }
+/* web-v53: "Save name" is dimmed (aria-disabled, still AA-legible) until the trimmed name differs from the saved one. */
+function updateSaveNameBtn(){
+  const inp=$('#meName'),b=$('#saveMe');if(!inp||!b)return;
+  const name=inp.value.trim();
+  b.setAttribute('aria-disabled',String(!!name&&name===person(D.me).name)); // empty stays tappable so the tap can show "Type a name first."
+}
+function showMyNameMsg(text){const m=$('#meNameMsg');if(!m)return;m.textContent=text;m.classList.toggle('hidden',!text)}
 function renderFamily(){
   renderAlarmCard();
   const isOwner=MODE==='cloud'&&(D.people.find(p=>p.id===D.me)||{}).role==='owner';
@@ -1402,11 +1421,21 @@ function renderFamily(){
     const email=String((user&&user.email)||'');
     // web-v52: Apple "Hide My Email" relay addresses confuse people, so name the sign-in instead of showing the raw relay address
     const signedIn=!email?'':/@privaterelay\.appleid\.com$/i.test(email)?'Signed in with Apple (private email)':'Signed in as '+email;
-    $('#meCard').innerHTML=`<h2>You</h2><div class="card"><label class="f" for="meName">Your name (shown on entries)</label><input id="meName" value="${esc(me.name)}"><div class="f" id="myColorLbl">Your color</div><div class="chips swatches" role="group" aria-labelledby="myColorLbl">${COLORS.map(c=>`<button type="button" class="chip ${c===me.color?'on':''}" data-c="${c}" aria-pressed="${c===me.color}" aria-label="${COLOR_NAMES[c]||'Color'}${c===me.color?', selected':''}" style="background:${c}"></button>`).join('')}</div><button class="btn full" id="saveMe">Save name</button>${signedIn?`<div class="muted" id="signedInAs" style="margin-top:8px">${esc(signedIn)}</div>`:''}</div>`;
+    $('#meCard').innerHTML=`<h2>You</h2><div class="card"><label class="f" for="meName">Your name (shown on entries)</label><input id="meName" value="${esc(me.name)}"><label class="f" id="myColorLbl">Your color</label><div class="chips swatches" role="group" aria-labelledby="myColorLbl">${COLORS.map(c=>`<button type="button" class="chip ${c===me.color?'on':''}" data-c="${c}" aria-pressed="${c===me.color}" aria-label="${COLOR_NAMES[c]||'Color'}${c===me.color?', selected':''}" style="background:${c}"></button>`).join('')}</div><button class="btn full" id="saveMe" aria-disabled="true">Save name</button><div class="msg err hidden" id="meNameMsg" role="status" aria-live="polite"></div>${signedIn?`<div class="muted" id="signedInAs" style="margin-top:8px">${esc(signedIn)}</div>`:''}</div>`;
     $$('#meCard [data-c]').forEach(b=>b.onclick=()=>pickMyColor(b.dataset.c));
-    $('#saveMe').onclick=saveMyName;
+    // Tapping "Save name" first blurs the name field. Skip that blur-save (it would rebuild this card and could swallow the tap);
+    // the click handler saves instead, so exactly one save and one toast happen.
+    $('#saveMe').onpointerdown=e=>{saveMePointer=true;if(document.activeElement===$('#meName'))e.preventDefault()};
+    $('#saveMe').onpointercancel=()=>{saveMePointer=false};
+    const saveFromButton=()=>{saveMePointer=false;return saveMyName('button')};
+    $('#saveMe').onclick=saveFromButton;
+    $('#meName').oninput=()=>{showMyNameMsg('');updateSaveNameBtn()};
     $('#meName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#meName').blur()}};
-    $('#meName').onblur=()=>{if($('#meName').value.trim()&&$('#meName').value.trim()!==person(D.me).name)saveMyName()};
+    $('#meName').onblur=()=>{
+      if(saveMePointer){saveMePointer=false;return}
+      const v=$('#meName').value.trim();if(!v){showMyNameMsg('Type a name first.');updateSaveNameBtn();return}
+      saveMyName('blur')};
+    updateSaveNameBtn();
   }else $('#meCard').innerHTML='';
   if($('#trackSideOn'))$('#trackSideOn').checked=sidesOn();
   $$('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===P.unit));

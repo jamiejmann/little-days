@@ -91,5 +91,5 @@ test('no service-role key in the app', () => {
   assert.ok(!/service_role/.test(html));
 });
 test('web-v51 version is in step with the service worker cache', () => {
-  assert.ok(/const WEB_VERSION='web-v52'/.test(html) && /little-days-v52/.test(sw));
+  assert.ok(/const WEB_VERSION='web-v53'/.test(html) && /little-days-v53/.test(sw));
 });
