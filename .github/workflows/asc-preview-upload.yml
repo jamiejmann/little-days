@@ -1,0 +1,30 @@
+# Manual helper: upload the approved no-Dad app preview to the version 1.0 en-US iPhone preview sets (IPHONE_67 and IPHONE_61)
+# and set the poster frame. inspect = read only (default). Never submits, never changes screenshots, metadata or pricing.
+name: ASC preview upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: inspect (read only) or apply
+        type: choice
+        options: [inspect, apply]
+        default: inspect
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography
+      - name: App Store Connect app preview
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MODE: ${{ inputs.mode }}
+        run: python3 ios-app/scripts/asc_preview_upload.py
