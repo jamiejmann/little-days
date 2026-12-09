@@ -13,6 +13,16 @@ on:
       build:
         description: Build number
         default: '13'
+      what_to_test:
+        description: Optional What to Test text for this build (en-US). Empty = leave existing / script default.
+        default: ''
+      groups:
+        description: Comma-separated beta groups to add the build to (apply only)
+        default: 'Public Beta'
+      keep_review_detail:
+        description: 'true = never rewrite the review contact / demo note (apply only)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,4 +41,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           MODE: ${{ inputs.mode }}
           BUILD_VERSION: ${{ inputs.build }}
+          WHAT_TO_TEST: ${{ inputs.what_to_test }}
+          GROUPS: ${{ inputs.groups }}
+          KEEP_REVIEW_DETAIL: ${{ inputs.keep_review_detail }}
         run: python3 ios-app/scripts/asc_beta_submit.py
