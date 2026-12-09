@@ -45,7 +45,7 @@ for v in (vs or {}).get("data", []):
             for x in lst:
                 xa = x["attributes"]
                 say("      ", xa.get("fileName"), xa.get("fileSize"), (xa.get("imageAsset") or {}).get("width"), "x", (xa.get("imageAsset") or {}).get("height"),
-                    xa.get("assetDeliveryState", {}).get("state") if xa.get("assetDeliveryState") else None)
+                    xa.get("assetDeliveryState", {}).get("state") if xa.get("assetDeliveryState") else None, (xa.get("imageAsset") or {}).get("templateUrl"))
         pset = get(f"/v1/appStoreVersionLocalizations/{l['id']}/appPreviewSets?limit=50")
         if not (pset or {}).get("data"): say("    NO APP PREVIEW SETS")
         for s in (pset or {}).get("data", []):
