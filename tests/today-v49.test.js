@@ -73,5 +73,5 @@ test('every entry records who logged it; with one caregiver it is that caregiver
 });
 test('web-v49 version is in step with the service worker cache', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.ok(/const WEB_VERSION='web-v53'/.test(html) && /little-days-v53/.test(sw));
+  assert.ok(/const WEB_VERSION='web-v54'/.test(html) && /little-days-v54/.test(sw));
 });
