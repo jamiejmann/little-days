@@ -738,7 +738,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v53'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v54'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -1318,7 +1318,8 @@ function renderDetail(){
   const now=Date.now(),t24=dayStats(now-864e5,now),t=dayStats(curWindow().getTime(),now),f={bottle:x=>bottleTotal(x),nursing:x=>durMin(x.breastMin),pumped:x=>x.pumpOz||x.pumpMl?pumpTotal(x):'0 '+P.unit}[detTopic];
   $('#detTotals').innerHTML=f?`<div class="totals">${[['Last 24 hours',f(t24)],[(useBirthDay()?windowTitle(curWindow()):'Today')+' so far',f(t)]].map((x,i)=>`<div class="tot" style="background:${detTopic==='nursing'||detTopic==='pumped'?'var(--lav)':'var(--peach)'}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div>`:'';
 }
-function setView(v,tab){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===tab));renderWho();window.scrollTo(0,0)}
+/* web-v54: leaving Family without saving reverts any typed-but-unsaved name/birth fields (discardNameDrafts) */
+function setView(v,tab){if(v!=='family')discardNameDrafts();$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===tab));renderWho();window.scrollTo(0,0)}
 let logFrom='today';
 function openLog(off,from){viewOffset=off||0;logFrom=from||'today';setView('today','today');render();const c=$('#dayLog');if(c&&logFrom==='reports')c.scrollIntoView({block:'start'})}
 function openDetail(t){detTopic=t;setView('detail','reports');render()}
@@ -1365,21 +1366,21 @@ async function pickMyColor(col){
   if(error){me.color=prev;render();paintMySwatches(prev);toast(friendly(error,"Couldn't save your color"));return}
   toast('Saved 💜');
 }
-let myNameSaving=false,saveMePointer=false
-// a press on "Save name" that ends without a click (finger slides off) must not swallow a later blur-save
-document.addEventListener('pointerup',()=>setTimeout(()=>{saveMePointer=false},0),true);
+/* web-v54: names save only on "Save name" (or Return/Done on the keyboard). Tapping away never saves: the typed text stays as an unsaved draft
+   (Save name stays enabled) until it is saved, or until you leave the Family screen, which puts the saved name back. */
+let myNameSaving=false,myNameDraft=null,profDirty=false
 async function saveMyName(src){
   const inp=$('#meName');if(!inp)return;const name=inp.value.trim();
   if(!name){showMyNameMsg('Type a name first.');updateSaveNameBtn();return}
-  if(name===person(D.me).name){if(src!=='blur')inp.value=name;updateSaveNameBtn();return} // unchanged (maybe only spaces added): nothing to save
+  if(name===person(D.me).name){inp.value=name;myNameDraft=null;showMyNameMsg('');updateSaveNameBtn();return} // unchanged (maybe only spaces added): nothing to save
   if(myNameSaving)return; // one save at a time, so one toast
   showMyNameMsg('');
-  if(MODE!=='cloud'){const me=D.people.find(c=>c.id===D.me);if(me)me.name=name;saveDemo();render();toast('Saved 💜');return}
+  if(MODE!=='cloud'){const me=D.people.find(c=>c.id===D.me);if(me)me.name=name;myNameDraft=null;saveDemo();render();toast('Saved 💜');return}
   myNameSaving=true;
   let error;try{({error}=await sb.from('profiles').update({display_name:name}).eq('id',user.id))}catch(e){error=e}
   myNameSaving=false;
-  if(error)return toast(friendly(error,"Couldn't save your name"));
-  await loadPeople();render();toast('Saved 💜');
+  if(error)return toast(friendly(error,"Couldn't save your name")); // the draft stays on screen so they can try again
+  myNameDraft=null;await loadPeople();render();toast('Saved 💜');
 }
 /* web-v53: "Save name" is dimmed (aria-disabled, still AA-legible) until the trimmed name differs from the saved one. */
 function updateSaveNameBtn(){
@@ -1387,11 +1388,19 @@ function updateSaveNameBtn(){
   const name=inp.value.trim();
   b.setAttribute('aria-disabled',String(!!name&&name===person(D.me).name)); // empty stays tappable so the tap can show "Type a name first."
 }
+// web-v54: called when the Family screen is left. Puts the saved values back in the name and birth fields.
+function discardNameDrafts(){
+  myNameDraft=null;profDirty=false;
+  const inp=$('#meName');
+  if(inp&&D){if(document.activeElement===inp)inp.blur();inp.value=person(D.me).name;showMyNameMsg('');updateSaveNameBtn()}
+  if(D&&D.baby&&$('#pName')){$('#pName').value=D.baby.name;$('#pBirth').value=D.baby.birthdate||'';$('#pBirthTime').value=String(D.baby.birth_time||'').slice(0,5);syncDtHints()}
+}
 function showMyNameMsg(text){const m=$('#meNameMsg');if(!m)return;m.textContent=text;m.classList.toggle('hidden',!text)}
 function renderFamily(){
   renderAlarmCard();
   const isOwner=MODE==='cloud'&&(D.people.find(p=>p.id===D.me)||{}).role==='owner';
-  if(document.activeElement!==$('#pName'))$('#pName').value=D.baby.name;if(document.activeElement!==$('#pBirth'))$('#pBirth').value=D.baby.birthdate||'';if(document.activeElement!==$('#pBirthTime'))$('#pBirthTime').value=String(D.baby.birth_time||'').slice(0,5);syncDtHints();
+  if(!profDirty){if(document.activeElement!==$('#pName'))$('#pName').value=D.baby.name;if(document.activeElement!==$('#pBirth'))$('#pBirth').value=D.baby.birthdate||'';if(document.activeElement!==$('#pBirthTime'))$('#pBirthTime').value=String(D.baby.birth_time||'').slice(0,5)} // web-v54: an unsaved draft stays until Save profile or leaving the screen
+  syncDtHints();
   $$('#dayStartSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ds===(D.baby.day_start||'midnight')));
   $('#dayStartHint').textContent=D.baby.day_start==='birth'?(D.baby.birth_time?'Each day runs '+fmtT(windowStart(Date.now()))+' to '+fmtT(windowStart(Date.now()))+', counted from birth. Shared with everyone in the family.':'Add a birth time above to use baby-days.'):'Days run midnight to midnight. Shared with everyone in the family.';
   $('#emojiChips').innerHTML=EMOJIS.map(e=>`<button class="chip ${e===D.baby.emoji?'on':''}" data-e="${e}" aria-label="Picture ${e==='🐣'?'Babyway chick':e}">${chipPic(e)}</button>`).join('');
@@ -1417,24 +1426,17 @@ function renderFamily(){
   $$('[data-rm]').forEach(b=>b.onclick=()=>removePerson(b.dataset.rm));
   $('#demoAdd').classList.toggle('hidden',MODE!=='demo');
   // me card
-  if(MODE==='cloud'){const me=person(D.me);
+  if(MODE==='cloud'&&document.activeElement===$('#meName')){updateSaveNameBtn()} // web-v54: don't rebuild the card (and drop the keyboard) while the name is being typed
+  else if(MODE==='cloud'){const me=person(D.me);
     const email=String((user&&user.email)||'');
     // web-v52: Apple "Hide My Email" relay addresses confuse people, so name the sign-in instead of showing the raw relay address
     const signedIn=!email?'':/@privaterelay\.appleid\.com$/i.test(email)?'Signed in with Apple (private email)':'Signed in as '+email;
-    $('#meCard').innerHTML=`<h2>You</h2><div class="card"><label class="f" for="meName">Your name (shown on entries)</label><input id="meName" value="${esc(me.name)}"><label class="f" id="myColorLbl">Your color</label><div class="chips swatches" role="group" aria-labelledby="myColorLbl">${COLORS.map(c=>`<button type="button" class="chip ${c===me.color?'on':''}" data-c="${c}" aria-pressed="${c===me.color}" aria-label="${COLOR_NAMES[c]||'Color'}${c===me.color?', selected':''}" style="background:${c}"></button>`).join('')}</div><button class="btn full" id="saveMe" aria-disabled="true">Save name</button><div class="msg err hidden" id="meNameMsg" role="status" aria-live="polite"></div>${signedIn?`<div class="muted" id="signedInAs" style="margin-top:8px">${esc(signedIn)}</div>`:''}</div>`;
+    $('#meCard').innerHTML=`<h2>You</h2><div class="card"><label class="f" for="meName">Your name (shown on entries)</label><input id="meName" value="${esc(myNameDraft!==null?myNameDraft:me.name)}" enterkeyhint="done" autocomplete="name"><label class="f" id="myColorLbl">Your color</label><div class="chips swatches" role="group" aria-labelledby="myColorLbl">${COLORS.map(c=>`<button type="button" class="chip ${c===me.color?'on':''}" data-c="${c}" aria-pressed="${c===me.color}" aria-label="${COLOR_NAMES[c]||'Color'}${c===me.color?', selected':''}" style="background:${c}"></button>`).join('')}</div><button class="btn full" id="saveMe" aria-disabled="true">Save name</button><div class="msg err hidden" id="meNameMsg" role="status" aria-live="polite"></div>${signedIn?`<div class="muted" id="signedInAs" style="margin-top:8px">${esc(signedIn)}</div>`:''}</div>`;
     $$('#meCard [data-c]').forEach(b=>b.onclick=()=>pickMyColor(b.dataset.c));
-    // Tapping "Save name" first blurs the name field. Skip that blur-save (it would rebuild this card and could swallow the tap);
-    // the click handler saves instead, so exactly one save and one toast happen.
-    $('#saveMe').onpointerdown=e=>{saveMePointer=true;if(document.activeElement===$('#meName'))e.preventDefault()};
-    $('#saveMe').onpointercancel=()=>{saveMePointer=false};
-    const saveFromButton=()=>{saveMePointer=false;return saveMyName('button')};
-    $('#saveMe').onclick=saveFromButton;
-    $('#meName').oninput=()=>{showMyNameMsg('');updateSaveNameBtn()};
-    $('#meName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#meName').blur()}};
-    $('#meName').onblur=()=>{
-      if(saveMePointer){saveMePointer=false;return}
-      const v=$('#meName').value.trim();if(!v){showMyNameMsg('Type a name first.');updateSaveNameBtn();return}
-      saveMyName('blur')};
+    // web-v54: tapping away (blur) does NOT save. Only this button, or Return/Done on the keyboard, saves.
+    $('#saveMe').onclick=()=>saveMyName('button');
+    $('#meName').oninput=()=>{myNameDraft=$('#meName').value;showMyNameMsg('');updateSaveNameBtn()};
+    $('#meName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#meName').blur();saveMyName('return')}};
     updateSaveNameBtn();
   }else $('#meCard').innerHTML='';
   if($('#trackSideOn'))$('#trackSideOn').checked=sidesOn();
@@ -2193,7 +2195,8 @@ $$('#dayStartSeg button').forEach(b=>b.onclick=()=>{const ds=b.dataset.ds;
   D.baby.day_start=ds;viewOffset=0;saveBaby();toast(ds==='birth'?'Days now start at '+fmtT(windowStart(Date.now()))+' 🌙':'Days now start at midnight')});
 $$('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='today'){viewOffset=0;logFrom='today'}setView(b.dataset.v,b.dataset.v);render()});
 $('#logBack').onclick=()=>{viewOffset=0;logFrom='today';setView('reports','reports');render()};$('#detailBack').onclick=()=>{setView('reports','reports');render()};
-$('#saveProfile').onclick=()=>{const bd=$('#pBirth').value||null;if(MODE==='demo'&&bd!==(D.baby.birthdate||null))D.autoBirth=false;D.baby.name=$('#pName').value.trim()||'Baby';D.baby.birthdate=bd;D.baby.birth_time=$('#pBirthTime').value||null;if(!D.baby.birth_time||!D.baby.birthdate)D.baby.day_start='midnight';viewOffset=0;saveBaby();toast('Profile saved 💜')};
+['pName','pBirth','pBirthTime'].forEach(id=>$('#'+id).addEventListener('input',()=>{profDirty=true}));
+$('#saveProfile').onclick=()=>{profDirty=false;const bd=$('#pBirth').value||null;if(MODE==='demo'&&bd!==(D.baby.birthdate||null))D.autoBirth=false;D.baby.name=$('#pName').value.trim()||'Baby';D.baby.birthdate=bd;D.baby.birth_time=$('#pBirthTime').value||null;if(!D.baby.birth_time||!D.baby.birthdate)D.baby.day_start='midnight';viewOffset=0;saveBaby();toast('Profile saved 💜')};
 $('#addCg').onclick=()=>{const n=$('#cgName').value.trim();if(!n)return toast('Type a name first');D.people.push({id:uuid(),name:n,role:'caregiver',color:COLORS[D.people.length%COLORS.length]});$('#cgName').value='';saveDemo();render();toast(n+' added')};
 $$('#unitSeg button').forEach(b=>b.onclick=()=>{P.unit=b.dataset.u;P.lastAmount=null;savePrefs();render()});
 $('#trackSideOn').onchange=e=>{setSides(e.target.checked)};
