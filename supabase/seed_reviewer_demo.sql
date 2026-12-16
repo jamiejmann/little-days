@@ -23,8 +23,9 @@
 --      if that account is already on a baby, or if a baby named
 --      "Olive (review sample)" already exists for them.
 --   5. Put the same email and password only in App Store Connect, not in chat.
---   6. The Family screen will show invite code REVIEW. It lasts 1 year; you
---      can run the UPDATE at the bottom to refresh it.
+--   6. The Family screen will show invite code REVIEW. It lasts 48 hours and
+--      works for one new person, the same rules as a code made in the app.
+--      Use a fresh demo login and run this script again if you need another.
 --
 -- This script does not read or print anyone else's data. It looks up only the
 -- email you type in.
@@ -84,7 +85,7 @@ begin
   -- Invite code REVIEW is only set because this runs in the SQL editor (auth.uid() is null),
   -- so the app-user trigger that rewrites codes does not fire. Do not insert codes from the app.
   insert into public.invites (code, baby_id, created_by, expires_at)
-  values ('REVIEW', bid, uid, now() + interval '1 year');
+  values ('REVIEW', bid, uid, now() + interval '48 hours');
 
   -- Fake sample log, all times in the past, clearly a demo baby.
   insert into public.entries (baby_id, type, subtype, start_at, end_at, amount, unit, details, logged_by) values

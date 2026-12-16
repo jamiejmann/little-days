@@ -8,5 +8,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - node_modules
-  - vendor
   - tests
+# The database library is part of the website. Include it even if a host excludes the vendor folder.
+include:
+  - vendor/supabase.js
