@@ -151,6 +151,7 @@ svg text{fill:var(--soft);font-family:inherit}
 .cg:last-child{border-bottom:none}
 .cg .ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#4A4560}
 .code{font-size:30px;letter-spacing:6px;font-weight:800;text-align:center;background:var(--bg);border-radius:18px;padding:12px;margin:8px 0;font-variant-numeric:tabular-nums}
+.code.long{font-size:22px;letter-spacing:1px;line-height:1.35;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:calc(var(--navh,84px) + 8px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:22px;font-weight:700;font-size:0.8235rem;line-height:1.3;max-width:calc(100vw - 24px);width:max-content;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .hidden{display:none!important}
@@ -561,8 +562,8 @@ div.mrow{cursor:default}
     <div class="or">or</div>
     <div class="card">
       <h3>💌 Join with an invite code</h3>
-      <div class="muted">Your partner can find it on their Family screen.</div>
-      <input id="sCode" placeholder="ABC123" maxlength="7" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center;margin-top:10px">
+      <div class="muted">Your partner can find it on their Family screen. A code works once.</div>
+      <input id="sCode" placeholder="ABCD-EFGH-2345" maxlength="18" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:1px;font-weight:800;text-align:center;margin-top:10px">
       <button class="btn mint full" id="sJoin" style="margin-top:10px">Join baby</button>
     </div>
     <div class="msg hidden" id="sMsg"></div>
@@ -729,7 +730,7 @@ div.mrow{cursor:default}
 /* ======== CONFIG (public values only: the publishable key is safe in a web page; RLS protects the data) ======== */
 const SUPABASE_URL='https://dpuzbskjivrbfapadewy.supabase.co';
 const SUPABASE_KEY='sb_publishable_D4r76K6cH2xcEhwnJYyNMw_JSJKhg4k';
-const SUPABASE_CDN='https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_CDN='./vendor/supabase.js';
 const VAPID_PUBLIC_KEY='BJbwZLxJLiYgjQ9YIhb3STsQ8kFhXaZN_hD685Vziz6kq-byEsmx1TZjdokl0Gk9sLCPB9bLlUfDjSTrkK7aSwo'; // public half only; the private key lives in Supabase Vault
 const ALARM_FN=SUPABASE_URL+'/functions/v1/feed-alarm';
 const APPLE_FN=SUPABASE_URL+'/functions/v1/apple-auth';
@@ -738,7 +739,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v54'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v55'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -829,7 +830,7 @@ function authFriendly(err,signUp){logErr('auth',err);const c=(err&&(err.code||er
   if(c==='email_not_confirmed'||/not confirmed/i.test(m))return 'Please tap the link in your confirmation email first, then sign in.';
   if(signUp)return "We couldn't create an account with those details. If you already have an account, tap Sign in, or use “Email me a sign-in link” below.";
   return "That email and password don't match. Try again, or use “Email me a sign-in link” below."}
-const JOIN_FAIL="That code didn't work. Check the 6 letters, or ask for a new code (codes last 7 days).";
+const JOIN_FAIL="That code didn't work. Check it, or ask for a new one. A code works once.";
 
 /* ======================= DEMO MODE (this device only) ======================= */
 function demoSeed(){
@@ -1343,6 +1344,7 @@ function bars(labels,data,suffix='',fmt){
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}</svg>`;
 }
 function inviteLink(code){return appLinkBase()+'?invite='+code}
+function prettyCode(code){const c=String(code||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();return c.length===12?c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8):c}
 /* web-v52: "Tap to pick" hint on empty birthdate/birth time boxes (iOS draws empty date/time inputs blank). .filled hides the hint and shows the value. */
 const DT_HINT_IDS=['sBirth','sBirthTime','pBirth','pBirthTime'];
 function syncDtHints(){DT_HINT_IDS.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('filled',!!el.value)})}
@@ -1413,12 +1415,13 @@ function renderFamily(){
     $('#goReal2').onclick=leaveDemo;
   }else{
     const valid=invite&&Date.parse(invite.expires_at)>Date.now();
+    const shown=prettyCode(invite&&invite.code),long=String(invite&&invite.code||'').replace(/[^A-Za-z0-9]/g,'').length>6;
     $('#inviteCard').innerHTML=`<div class="muted">Invite your partner, grandparents or nanny. They sign in with <b>their own account</b> and see everything live.</div>
-      ${valid?`<div class="code" id="shareCode">${invite.code}</div><div class="muted" style="text-align:center;margin-bottom:10px">Expires ${new Date(invite.expires_at).toLocaleDateString([], {month:'short',day:'numeric'})}</div>
+      ${valid?`<div class="code${long?' long':''}" id="shareCode">${esc(shown)}</div><div class="muted" style="text-align:center;margin-bottom:10px">Works once · expires ${esc(new Date(invite.expires_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div>
       <div class="row"><button class="btn peach" id="copyLink">Copy invite link</button><button class="btn ghost" id="newCode">New code</button></div>`
       :`<button class="btn peach full" id="newCode" style="margin-top:12px">💌 Make an invite code</button>`}`;
     $('#newCode').onclick=makeInvite;
-    if(valid)$('#copyLink').onclick=()=>copy(`Join ${D.baby.name} on Babyway 🍼 Open ${inviteLink(invite.code)} (or enter code ${invite.code})`,'Invite link copied');
+    if(valid)$('#copyLink').onclick=()=>copy(`Join ${D.baby.name} on Babyway 🍼 Open ${inviteLink(invite.code)} (or enter code ${shown}). This code works once.`,'Invite link copied');
   }
   $('#cgList').innerHTML=D.people.map(c=>{const n=D.entries.filter(e=>e.by===c.id).length;
     const canRm=MODE==='demo'?D.people.length>1:(isOwner&&c.id!==D.me);
@@ -2227,7 +2230,11 @@ async function allGrowth(){
 function csvText(entries,growth){
   const rows=[['date','time','day_of_life','day_window','type','details','note','logged_by']].concat(entries.slice().sort((a,b)=>a.start-b.start).map(e=>{const x=describe(e),ws=windowStart(e.start);return [new Date(e.start).toLocaleDateString(),fmtT(e.start),lifeDay(ws)??'',useBirthDay()?ws.toLocaleDateString()+' '+fmtT(ws)+' – '+shiftWindow(ws,1).toLocaleDateString()+' '+fmtT(shiftWindow(ws,1)):ws.toLocaleDateString(),x.t.replace(/<[^>]+>/g,''),x.d,(e.details&&e.details.note)||'',person(e.by).name]}));
   growth.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(g=>{const d=[g.w!=null?'weight '+g.w+' g':'',g.l!=null?'length '+g.l+' cm':'',g.h!=null?'head '+g.h+' cm':''].filter(Boolean).join(', ');rows.push([g.date,'','','','Growth',d,'',person(g.by).name])});
-  return '\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')}
+  return '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n')}
+/* A cell that starts with = + - @ tab or CR is a formula in Excel, Numbers and Sheets.
+   A leading apostrophe keeps every character, and those apps show the text instead of running it.
+   The same guard applies when spaces, tabs or returns sit in front of one of those characters. */
+function csvCell(c){let s=String(c);if(/^[=\+\-@\t\r]/.test(s)||/^\s+[=\+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 $('#csvBtn').onclick=async()=>{
   const b=$('#csvBtn');if(b.disabled)return;b.disabled=true;
   try{
@@ -2564,7 +2571,7 @@ $('#sCreate').onclick=async()=>{const name=$('#sName').value.trim(),m=$('#sMsg')
   const emoji=($('#sEmoji .chip.on')||{}).dataset?.e||'🐣';
   const {data,error}=await sb.rpc('create_baby',{p_name:name,p_birthdate:$('#sBirth').value||null,p_emoji:emoji,p_birth_time:$('#sBirthTime').value||null});
   if(error)return setMsg(m,friendly(error,"Couldn't create the baby"));myBabies.push(data);toast('Welcome, '+data.name+'! 🎉');loadBaby(data.id)};
-$('#sJoin').onclick=async()=>{const code=$('#sCode').value.trim(),m=$('#sMsg');if(!code)return setMsg(m,'Type the 6-letter code.');
+$('#sJoin').onclick=async()=>{const code=$('#sCode').value.trim(),m=$('#sMsg');if(!code)return setMsg(m,'Type the invite code.');
   const {data,error}=await sb.rpc('join_baby_with_code',{code});if(error)return setMsg(m,/too many tries/i.test(errText(error))?(logErr('join',error),'Too many tries. Please wait 15 minutes and try again.'):friendly(error,"Couldn't join"));if(!data)return setMsg(m,JOIN_FAIL);
   localStorage.setItem(BABY_KEY,data);toast('You joined the family! 💜');startCloud()};
 $('#sBack').onclick=()=>startCloud();
