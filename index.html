@@ -739,7 +739,7 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v55'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v56'; // keep in step with the CACHE number in sw.js
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -1950,8 +1950,8 @@ function poopDetailsSheet(e){ // shown right after a poop is saved; every detail
 /* ---- Feed opens straight on the last type used (Breast, Bottle or Pump); the tabs at the top switch it ---- */
 function feedStart(){feedSheet()}
 /* ---- sleep: log a past sleep first (pick how long, wake-up time defaults to just now), the live timer is the second option ---- */
-const SLEEP_PICKS=[30,45,60,90,120];
-const sleepChips=(attr,mins,custom)=>`<div class="chips" style="--cols:3">${mins.map(m=>`<button class="chip" ${attr}="${m}">${durMin(m)}</button>`).join('')}${custom?`<button class="chip" ${attr}="custom">Custom</button>`:''}</div>`;
+const SLEEP_PICKS=[15,30,45,60,90,120];
+const sleepChips=(attr,mins,custom)=>`<div class="chips" style="--cols:3">${mins.map(m=>`<button class="chip" ${attr}="${m}">${durMin(m)}</button>`).join('')}${custom?`<button class="chip" ${attr}="custom"${attr==='data-sd'?' style="grid-column:1/-1"':''}>Custom</button>`:''}</div>`;
 function showGentle(g,onFix){const el=$('#sGentle');if(!el)return;if(!g){el.classList.add('hidden');el.innerHTML='';return}
   el.innerHTML=`<span>${esc(g.msg)}</span>${g.fix?`<button class="chip" id="sFix">${esc(g.fix.label)}</button>`:''}`;el.classList.remove('hidden');
   if(g.fix)$('#sFix').onclick=()=>onFix(g.fix)}

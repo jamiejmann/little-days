@@ -53,9 +53,9 @@ test('poop sheet: colors in a 2-column grid ordered by how common, texture and a
   assert.ok(/\.pchips \.chip\{[^}]*min-height:44px/.test(html));
 });
 
-test('sleep sheet: duration chips first (30m, 45m, 1h, 1h 30m, 2h, Custom), timer second, long-timer offer thresholds', () => {
+test('sleep sheet: duration chips first (15m, 30m, 45m, 1h, 1h 30m, 2h, Custom), timer second, long-timer offer thresholds', () => {
   const picks = html.match(/const SLEEP_PICKS=\[([^\]]*)\]/)[1].split(',').map(Number);
-  assert.deepEqual(picks, [30, 45, 60, 90, 120]);
+  assert.deepEqual(picks, [15, 30, 45, 60, 90, 120]);
   const sheet = code.slice(code.indexOf('function sleepStart'), code.indexOf('function sleepStart') + 3400);
   assert.ok(sheet.indexOf('sleepChips(') < sheet.indexOf('id="sNow"'), 'chips come before the timer button');
   assert.ok(/data-sd/.test(sheet) && /Custom|custom/.test(sheet));
