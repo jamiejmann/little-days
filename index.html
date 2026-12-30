@@ -622,6 +622,7 @@ div.mrow{cursor:default}
     <button class="again hidden" id="todayAgain" aria-label="Log the same bottle again"></button>
     <div id="trialNote" class="trialNote hidden"></div>
     <div id="day10Card" class="day10 hidden"></div>
+    <div id="unlockPrompt" class="day10 hidden"></div>
     <div id="readOnlyNote" class="trialNote hidden"></div>
     <div class="card mcount" id="countCard">
       <div class="seg" role="tablist" aria-label="Counts for"><button role="tab" class="on" id="cntToday" data-cnt="today" aria-selected="true" aria-controls="cntGrid">Today</button><button role="tab" id="cnt24" data-cnt="24h" aria-selected="false" aria-controls="cntGrid" tabindex="-1">Last 24h</button></div>
@@ -868,6 +869,7 @@ const JOIN_FAIL="That code didn't work. Check it, or ask for a new one. A code w
 const PW=window.BabywayPaywall;
 let ACCESS=null, IAP_PRODUCTS=[], paywallView=null;
 const DAY10_KEY='littledays.day10Dismissed', ENDED_KEY='littledays.endedDismissed';
+const CAREGIVER_PROMPT_KEY='littledays.caregiverPrompt', CHECKUP_PROMPT_KEY='littledays.checkupPrompt', CHECKUP_MADE_KEY='littledays.checkupMade';
 const isNativeIap=()=>!!(window.LDNative&&LDNative.iapProducts);
 function paywallPreviewName(){
   const q=new URLSearchParams(location.search).get('paywallPreview')||localStorage.getItem(PW.PREVIEW_KEY)||'';
@@ -997,7 +999,7 @@ function guardLog(){
   return false;
 }
 function renderPaywallBits(){
-  const note=$('#trialNote'), day=$('#day10Card'), ro=$('#readOnlyNote'), fam=$('#familyUnlock');
+  const note=$('#trialNote'), day=$('#day10Card'), prompt=$('#unlockPrompt'), ro=$('#readOnlyNote'), fam=$('#familyUnlock');
   if(!note)return;
   const preview=paywallPreviewName();
   const price=priceOrEmpty();
@@ -1006,7 +1008,7 @@ function renderPaywallBits(){
   const pending=ACCESS&&ACCESS.state==='pending';
   const trial=ACCESS&&ACCESS.state==='trial';
   const expired=ACCESS&&ACCESS.state==='expired';
-  note.classList.add('hidden');day.classList.add('hidden');ro.classList.add('hidden');
+  note.classList.add('hidden');day.classList.add('hidden');if(prompt)prompt.classList.add('hidden');ro.classList.add('hidden');
   if(fam)fam.innerHTML='';
   if(MODE==='demo'&&!preview)return;
   if(expired){
@@ -1030,6 +1032,22 @@ function renderPaywallBits(){
     day.innerHTML=`<h3>${PW.COPY.day10Title} ${left} day${left===1?'':'s'}</h3><p>${PW.COPY.day10Body} ${price?esc(price)+' once':'a one-time purchase'} for your household. ${PW.COPY.noSub}</p><button class="btn peach full" id="d10see">See Family Unlock</button><button class="btn ghost full" id="d10no" style="margin-top:8px">${PW.COPY.notNow}</button>`;
     $('#d10see').onclick=()=>showPaywall(price?'unlock':'priceUnavailable');
     $('#d10no').onclick=()=>{localStorage.setItem(DAY10_KEY+(D&&D.baby?D.baby.id:''),'1');day.classList.add('hidden')};
+  }else if(prompt){
+    const baby=D&&D.baby?D.baby.id:'';
+    const caregivers=(ACCESS&&ACCESS.caregiver_count)|| (D&&D.people?D.people.length:0);
+    const caregiverShown=localStorage.getItem(CAREGIVER_PROMPT_KEY+baby);
+    const checkupMade=preview==='checkup'||localStorage.getItem(CHECKUP_MADE_KEY+baby);
+    const checkupShown=localStorage.getItem(CHECKUP_PROMPT_KEY+baby);
+    const showCaregiver=preview==='caregiver'||PW.shouldShowCaregiverPrompt(ACCESS,caregivers,caregiverShown,night);
+    const showCheckup=!showCaregiver&&(preview==='checkup'||PW.shouldShowCheckupPrompt(ACCESS,checkupMade,checkupShown,night));
+    if(showCaregiver||showCheckup){
+      const title=showCaregiver?PW.COPY.caregiverTitle:PW.COPY.checkupTitle;
+      const body=showCaregiver?PW.COPY.caregiverBody:PW.COPY.checkupBody;
+      prompt.classList.remove('hidden');
+      prompt.innerHTML=`<h3>${title}</h3><p>${body} ${price?'Family Unlock is '+esc(price)+' once. ':''}${PW.COPY.noSub}</p><button class="btn peach full" id="upSee">See Family Unlock</button><button class="btn ghost full" id="upNo" style="margin-top:8px">${PW.COPY.notNow}</button>`;
+      $('#upSee').onclick=()=>showPaywall(price?'unlock':'priceUnavailable');
+      $('#upNo').onclick=()=>{localStorage.setItem((showCaregiver?CAREGIVER_PROMPT_KEY:CHECKUP_PROMPT_KEY)+baby,'1');prompt.classList.add('hidden')};
+    }
   }
   if(fam&&!unlocked){
     fam.innerHTML=`<button class="unlockRow" id="famUnlock"><span><b>${PW.COPY.familyRow}${price?', '+esc(price)+' once':''}</b><small>${PW.COPY.familyRowSub}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -1045,7 +1063,7 @@ async function maybeShowPaywallScreens(){
   if(preview==='ended')return showPaywall('ended');
   if(preview==='unlock')return showPaywall('unlock');
   if(preview==='priceUnavailable')return showPaywall('priceUnavailable');
-  if(preview==='day10'||preview==='today'||preview==='family'||preview==='beforeFirst'||preview==='readOnly'){
+  if(preview==='day10'||preview==='today'||preview==='family'||preview==='beforeFirst'||preview==='readOnly'||preview==='caregiver'||preview==='checkup'){
     if(preview==='family'){show('app');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='family'));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-family'));}
     return;
   }
@@ -2676,8 +2694,8 @@ function renderDoc(){
   $('#docFine').innerHTML=`Logged at home by ${esc(who||'family')} with Babyway. A “wet” or “dirty” count includes diapers that were both.${gRows?' Percentiles compare with the WHO Child Growth Standards (birth to 2 years)'+(b.sex?'':' and need the baby’s sex to be set')+'. They are for information only and are not medical advice.':''}`;
   if(document.activeElement!==$('#docNotes')&&!notesDirty){$('#docNotes').value=b.doctor_notes||'';$('#docNotesPrint').textContent=b.doctor_notes||''}
 }
-async function openDoc(){try{if(D.baby.sex&&D.baby.birthdate)await loadWHO()}catch(e){}renderDoc();$('#docView').classList.add('on');$('#docView').scrollTop=0;document.body.style.overflow='hidden'}
-function closeDoc(){if(notesDirty){clearTimeout(notesT);saveNotes()}$('#docView').classList.remove('on');document.body.style.overflow='';resetZoom()}
+async function openDoc(){try{if(D.baby.sex&&D.baby.birthdate)await loadWHO()}catch(e){}renderDoc();$('#docView').classList.add('on');$('#docView').scrollTop=0;document.body.style.overflow='hidden';if(D&&D.baby)localStorage.setItem(CHECKUP_MADE_KEY+D.baby.id,'1')}
+function closeDoc(){if(notesDirty){clearTimeout(notesT);saveNotes()}$('#docView').classList.remove('on');document.body.style.overflow='';resetZoom();if(typeof renderPaywallBits==='function')renderPaywallBits()}
 function resetZoom(){ // if someone pinch-zoomed, snap the page back to normal size
   const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.content;
   if(!/maximum-scale/.test(c)){m.content=c+', maximum-scale=1';setTimeout(()=>{m.content=c},400)}window.scrollTo(0,window.scrollY)}

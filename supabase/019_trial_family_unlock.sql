@@ -1,6 +1,8 @@
 -- Babyway migration 019: 14-day trial + Family Unlock.
 -- Additive. Existing babies, entries, growth, members and invites are not deleted or rewritten
 -- except for a one-time backfill of profiles.trial_started_at from each owner's first logged entry.
+-- Every household that already owns a baby when this file is applied is beta-comped in the same
+-- migration, so applying 019 does not make any current household read-only.
 -- Do not apply this file from the app. Jamie applies it by hand after a fresh database backup.
 --
 -- Access (server is the source of truth):
@@ -218,6 +220,14 @@ from (
 ) s
 where p.id = s.owner_id and p.trial_started_at is null;
 
+-- Comp every household that already owns a baby. New owners created after this
+-- migration are not included; they get the 14-day trial. No review or survey condition.
+insert into private.purchases (original_transaction_id, product_id, user_id, owner_id, environment, source)
+select 'beta_comp:' || b.created_by::text, 'beta_comp', b.created_by, b.created_by, 'beta', 'beta_comp'
+from public.babies b
+group by b.created_by
+on conflict (original_transaction_id) do nothing;
+
 -- ---------------------------------------------------------------------------
 -- 5. RLS: expired households can read, not insert. Updates/deletes of existing
 --    rows stay allowed so a parent can still fix a mistaken entry they can see.
@@ -420,11 +430,7 @@ revoke execute on function private.delete_my_account(text) from public, anon;
 grant execute on function private.delete_my_account(text) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 9. Helper Jamie can run later (commented). Does not run as part of this migration.
---    Comp every current owner. Use after the beta, with no review or survey condition.
+-- 9. Existing households are already beta-comped above. Later comps, if needed,
+--    can reuse the same insert shape. The App Review demo account is comped
+--    separately after that login exists; see 019b_beta_comp.sql.
 -- ---------------------------------------------------------------------------
--- insert into private.purchases (original_transaction_id, product_id, user_id, owner_id, environment, source)
--- select 'beta_comp:' || p.id::text, 'beta_comp', p.id, p.id, 'beta', 'beta_comp'
--- from public.profiles p
--- where exists (select 1 from public.babies b where b.created_by = p.id)
--- on conflict (original_transaction_id) do nothing;

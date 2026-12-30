@@ -59,6 +59,40 @@ const contrast = async (page, sel) => page.evaluate((s) => {
   await p.click('#tryDemo'); await p.waitForSelector('#famUnlock', { timeout: 5000 });
   ok(/Unlock Babyway/.test(await p.innerText('#famUnlock')), 'quiet Unlock row on Family');
 
+  const cardCheck = async (preview, needle) => {
+    await p.goto(URL + '?paywallPreview=' + preview); await p.evaluate(() => localStorage.clear()); await p.reload();
+    await p.click('#tryDemo'); await p.waitForSelector('#unlockPrompt:not(.hidden)', { timeout: 5000 });
+    const info = await p.evaluate(() => {
+      const card = document.querySelector('#unlockPrompt');
+      const feed = document.querySelector('#bFeed');
+      const see = document.querySelector('#upSee'), no = document.querySelector('#upNo');
+      const box = (el) => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), top: r.top }; };
+      const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2] }; };
+      const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+      const ratio = (a, b) => { const L1 = lum(a), L2 = lum(b); return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); };
+      const fg = parse(getComputedStyle(card.querySelector('p')).color), bg = parse(getComputedStyle(card).backgroundColor);
+      return { text: card.innerText, below: box(card).top >= feed.getBoundingClientRect().bottom - 1, see: box(see), no: box(no), contrast: Math.round(ratio(fg, bg) * 100) / 100 };
+    });
+    ok(info.below && needle.test(info.text), preview + ' prompt sits below the logging buttons');
+    ok(info.see.h >= 44 && info.no.h >= 44, preview + ' buttons are 44pt');
+    ok(info.contrast >= 4.5, preview + ' card contrast ' + info.contrast);
+    await p.click('#upNo');
+    ok(await p.$eval('#unlockPrompt', (el) => el.classList.contains('hidden')), preview + ' prompt dismisses');
+  };
+  await cardCheck('caregiver', /second caregiver joined/);
+  await cardCheck('checkup', /checkup summary/);
+  await p.goto(URL + '?paywallPreview=caregiver'); await p.evaluate(() => localStorage.clear()); await p.reload();
+  await p.click('#tryDemo'); await p.waitForSelector('#unlockPrompt:not(.hidden)', { timeout: 5000 });
+  await p.evaluate(() => document.body.classList.add('night'));
+  const nightContrast = await p.evaluate(() => {
+    const card = document.querySelector('#unlockPrompt');
+    const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2] }; };
+    const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const fg = parse(getComputedStyle(card.querySelector('p')).color), bg = parse(getComputedStyle(card).backgroundColor);
+    const L1 = lum(fg), L2 = lum(bg); return Math.round(((Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05)) * 100) / 100;
+  });
+  ok(nightContrast >= 4.5, 'caregiver card night contrast ' + nightContrast);
+
   await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.click('#tryDemo'); await p.waitForSelector('#app:not(.hidden)');
   await p.evaluate(() => { document.querySelector('#setupScreen') && document.querySelector('#setupScreen').classList.add('hidden'); });

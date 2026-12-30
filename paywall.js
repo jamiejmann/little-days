@@ -48,7 +48,11 @@
     restored: 'Purchases restored.',
     restoreNone: 'No Family Unlock was found for this Apple ID.',
     daycare: 'Running a daycare or care business? Email us at hello@getbabyway.com',
-    beforeFirst: 'Your 14-day free trial starts when you log your first entry. Then Family Unlock is a one-time purchase, with no subscription and no ads.'
+    beforeFirst: 'Your 14-day free trial starts when you log your first entry. Then Family Unlock is a one-time purchase, with no subscription and no ads.',
+    caregiverTitle: 'A second caregiver joined',
+    caregiverBody: 'Family Unlock covers every baby and every caregiver in your household.',
+    checkupTitle: 'Your first checkup summary is ready',
+    checkupBody: 'Family Unlock keeps adding entries open for every caregiver in your household.'
   };
 
   function isNightHour(d) {
@@ -83,6 +87,7 @@
     if (name === 'day10') return Object.assign({}, base, { state: 'trial', trial_started_at: day10, trial_ends_at: new Date(Date.parse(day10) + 14 * DAY).toISOString() });
     if (name === 'ended' || name === 'readOnly') return Object.assign({}, base, { state: 'expired', can_log: false, trial_started_at: ended, trial_ends_at: new Date(Date.parse(ended) + 14 * DAY).toISOString() });
     if (name === 'unlock' || name === 'priceUnavailable') return Object.assign({}, base, { state: 'trial', trial_started_at: started, trial_ends_at: new Date(Date.parse(started) + 14 * DAY).toISOString() });
+    if (name === 'caregiver' || name === 'checkup') return Object.assign({}, base, { state: 'trial', caregiver_count: name === 'caregiver' ? 2 : 1, trial_started_at: started, trial_ends_at: new Date(Date.parse(started) + 14 * DAY).toISOString() });
     return null;
   }
 
@@ -108,10 +113,22 @@
     if (access.can_log === false || access.state === 'expired') return false;
     return true;
   }
+  function householdUnlocked(access) {
+    return !!(access && (access.unlocked || access.state === 'unlocked'));
+  }
+  function shouldShowCaregiverPrompt(access, caregiverCount, shown, night) {
+    if (!access || householdUnlocked(access) || night || shown) return false;
+    return (caregiverCount || access.caregiver_count || 0) >= 2;
+  }
+  function shouldShowCheckupPrompt(access, summaryMade, shown, night) {
+    if (!access || householdUnlocked(access) || night || shown) return false;
+    return !!summaryMade;
+  }
 
   root.BabywayPaywall = {
     TRIAL_ID, UNLOCK_ID, COPY, PREVIEW_KEY,
     isNightHour, daysLeft, trialDayNumber, priceText, unlockPrice, canStartTrial,
-    previewState, shouldShowIntro, shouldShowDay10, shouldShowEnded, canLog
+    previewState, shouldShowIntro, shouldShowDay10, shouldShowEnded, canLog,
+    householdUnlocked, shouldShowCaregiverPrompt, shouldShowCheckupPrompt
   };
 })(typeof window !== 'undefined' ? window : globalThis);

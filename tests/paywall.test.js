@@ -40,6 +40,19 @@ test('owners see the trial screen; caregivers, beta comps and people who already
   assert.equal(P.shouldShowIntro({ is_owner: true, trial_intro_seen: true, state: 'pending' }), false);
   assert.equal(P.shouldShowIntro({ is_owner: true, unlocked: true, state: 'unlocked' }), false);
 });
+test('caregiver and checkup prompts show once, never at night, never when unlocked', () => {
+  const trial = { state: 'trial', unlocked: false, caregiver_count: 2 };
+  assert.equal(P.shouldShowCaregiverPrompt(trial, 2, false, false), true);
+  assert.equal(P.shouldShowCaregiverPrompt(trial, 1, false, false), false);
+  assert.equal(P.shouldShowCaregiverPrompt(trial, 2, true, false), false);
+  assert.equal(P.shouldShowCaregiverPrompt(trial, 2, false, true), false);
+  assert.equal(P.shouldShowCaregiverPrompt({ state: 'unlocked', unlocked: true }, 2, false, false), false);
+  assert.equal(P.shouldShowCheckupPrompt(trial, true, false, false), true);
+  assert.equal(P.shouldShowCheckupPrompt(trial, false, false, false), false);
+  assert.equal(P.shouldShowCheckupPrompt(trial, true, true, false), false);
+  assert.equal(P.shouldShowCheckupPrompt(trial, true, false, true), false);
+  assert.equal(P.shouldShowCheckupPrompt({ state: 'unlocked', unlocked: true }, true, false, false), false);
+});
 test('day 10 reminder and end screen stay off at night and after dismiss', () => {
   const ends = new Date(Date.now() + 3 * 864e5).toISOString();
   assert.equal(P.shouldShowDay10({ state: 'trial', trial_ends_at: ends }, false, false), true);
@@ -59,6 +72,7 @@ test('migration keeps read-only households able to read, and old insert shape st
   assert.ok(/private.baby_can_log\(baby_id\)/.test(mig));
   assert.ok(/force_unlock/.test(mig));
   assert.ok(/beta_comp/.test(mig));
+  assert.ok(/insert into private\.purchases/.test(mig) && /beta_comp:' \|\| b\.created_by/.test(mig));
   assert.ok(/hello@getbabyway.com/.test(mig));
 });
 test('PrivacyInfo lists Purchase History, linked, app functionality only', () => {
