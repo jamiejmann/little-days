@@ -11,7 +11,7 @@
   const C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   const P = C.Plugins || {};
-  const FS = P.Filesystem, SH = P.Share, PN = P.PushNotifications, LN = P.LocalNotifications, H = P.Haptics, SB = P.StatusBar, App = P.App, IR = P.InAppReview, AS = P.AppleSignIn;
+  const FS = P.Filesystem, SH = P.Share, PN = P.PushNotifications, LN = P.LocalNotifications, H = P.Haptics, SB = P.StatusBar, App = P.App, IR = P.InAppReview, AS = P.AppleSignIn, IAP = P.BabywayPurchases;
   document.documentElement.classList.add('native');
 
   async function appleSignIn(hashedNonce) {
@@ -363,5 +363,26 @@
     }
   }
 
-  window.LDNative = { shareDoc, printDoc, shareFile, refreshPushStatus, pushOn, enableAlerts, test, dropThisDevice, scheduleLocal, reset, onLogged, onAlarmChanged, appleSignIn, _state: st, _plan: plan };
+  async function iapProducts() {
+    if (!IAP || !IAP.products) return { products: [], error: 'unavailable' };
+    try { return await IAP.products(); } catch (e) { log('iap products', e); return { products: [], error: 'failed' }; }
+  }
+  async function iapPurchase(id) {
+    if (!IAP || !IAP.purchase) return { status: 'unavailable' };
+    try { return await IAP.purchase({ id }); } catch (e) {
+      const msg = String((e && (e.message || e)) || '');
+      if (/cancel/i.test(msg)) return { status: 'cancelled' };
+      log('iap purchase', e); return { status: 'failed', message: msg };
+    }
+  }
+  async function iapRestore() {
+    if (!IAP || !IAP.restore) return { status: 'unavailable', transactions: [] };
+    try { return await IAP.restore(); } catch (e) { log('iap restore', e); return { status: 'failed', transactions: [] }; }
+  }
+  async function launchPreview() {
+    if (!IAP || !IAP.launchPreview) return { preview: '' };
+    try { return await IAP.launchPreview(); } catch (e) { return { preview: '' }; }
+  }
+
+  window.LDNative = { shareDoc, printDoc, shareFile, refreshPushStatus, pushOn, enableAlerts, test, dropThisDevice, scheduleLocal, reset, onLogged, onAlarmChanged, appleSignIn, iapProducts, iapPurchase, iapRestore, launchPreview, _state: st, _plan: plan };
 })();

@@ -40,4 +40,5 @@ test('iOS Info.plist declares no non-exempt encryption', () => {
 test('the service worker caches the legal pages and its version moved with this change', () => {
   assert.ok(/'\.\/privacy\.html', '\.\/terms\.html'/.test(sw));
   assert.ok(/little-days-v(5\d|[6-9]\d)/.test(sw));
+  assert.ok(/paywall\.js/.test(sw));
 });

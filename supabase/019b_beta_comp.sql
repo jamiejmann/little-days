@@ -1,0 +1,21 @@
+-- Optional follow-up, NOT part of migration 019. Run only after 019 is applied,
+-- and only when Jamie decides the TestFlight beta families should be comped.
+-- Public promise: families who join the TestFlight beta get Family Unlock free at launch.
+-- It does not depend on a review or rating.
+--
+-- This insert does not read baby logs. It comps every account that currently owns a baby.
+-- Review the owner count first:
+--   select count(distinct created_by) from public.babies;
+--
+-- insert into private.purchases (original_transaction_id, product_id, user_id, owner_id, environment, source)
+-- select 'beta_comp:' || b.created_by::text, 'beta_comp', b.created_by, b.created_by, 'beta', 'beta_comp'
+-- from public.babies b
+-- group by b.created_by
+-- on conflict (original_transaction_id) do nothing;
+--
+-- App Review demo account (after the demo login exists and seed_reviewer_demo.sql has been run):
+-- insert into private.purchases (original_transaction_id, product_id, user_id, owner_id, environment, source)
+-- select 'beta_comp:' || u.id::text, 'beta_comp', u.id, u.id, 'beta', 'beta_comp'
+-- from auth.users u
+-- where u.email = 'REVIEWER_DEMO_EMAIL@example.com' -- CHANGE ME
+-- on conflict (original_transaction_id) do nothing;

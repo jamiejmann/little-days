@@ -67,11 +67,11 @@ test('every entry records who logged it; with one caregiver it is that caregiver
   assert.ok(/if\(MODE==='demo'&&D\.people\.length&&!D\.people\.some\(c=>c\.id===D\.me\)\)D\.me=D\.people\[0\]\.id;/.test(a));
   assert.ok(/e\.by=D\.me/.test(a));
   // run it: one caregiver, stale "me" -> tagged with the only caregiver
-  const c2 = { MODE: 'demo', D: { me: 'gone', people: [{ id: 'c1', name: 'Mom' }], entries: [] }, uuid: () => 'id1', saveDemo() {}, render() {}, Q: [], saveQ() {}, flushQueue() {}, window: {} };
+  const c2 = { MODE: 'demo', D: { me: 'gone', people: [{ id: 'c1', name: 'Mom' }], entries: [] }, uuid: () => 'id1', saveDemo() {}, render() {}, Q: [], saveQ() {}, flushQueue() {}, window: {}, guardLog() { return true; } };
   vm.createContext(c2); vm.runInContext(a.replace(/\n$/, '').match(/function addEntry[\s\S]*?\n\}|function addEntry[^\n]*\n[^\n]*\n[^\n]*/)[0] + '\naddEntry({type:"diaper",start:1,end:1});', c2);
   assert.equal(c2.D.entries[0].by, 'c1');
 });
 test('web-v49 version is in step with the service worker cache', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.ok(/const WEB_VERSION='web-v56'/.test(html) && /little-days-v56/.test(sw));
+  assert.ok(/const WEB_VERSION='web-v57'/.test(html) && /little-days-v57/.test(sw));
 });
