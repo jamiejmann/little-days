@@ -131,9 +131,9 @@ You can run the workflow again any time. Each run uploads a new build number aut
 1. First, in App Store Connect, go to **Business** (or **Agreements, Tax, and Banking**). Accept the **Paid Apps Agreement** and add your bank account and tax forms. In-app purchases can't go on sale until this shows "Active".
 2. Open **Apps → Babyway → Pricing and Availability**. Leave the app itself **Free**.
 3. Availability: **United States, Canada, Australia and New Zealand only.** No UK and no EU at first launch.
-4. In-app purchases (created in December with the paywall build; see /workspace/little-days-marketing/plans/trial-family-unlock-tech-plan.md):
+4. In-app purchases already exist in App Store Connect (created Dec 1, 2026). Use these products; do not create new ones:
    - `com.jamiejmann.littledays.trial14`: non-consumable, **Free**, display name **14-day Trial** (Apple guideline 3.1.1 naming).
-   - `com.jamiejmann.littledays.familyunlock`: non-consumable, **$9.99**, display name **Babyway Family Unlock**. Turn on **Family Sharing** (it can't be turned off later).
+   - `com.jamiejmann.littledays.family_unlock`: non-consumable, **$9.99**, display name **Babyway Family Unlock**. Family Sharing is on and can't be turned off later.
    - Do **not** schedule any price change. $9.99 is permanent (Nov 28, 2026).
 5. Price wording anywhere (site, emails, listing, videos): Babyway is free to download, with a 14-day free trial, then an optional one-time **Babyway Family Unlock** for **$9.99, paid once**. After the trial the app stays read-only until unlocked. No subscription and no ads. Do not describe it as a paid download with no in-app purchases. The 14-day trial starts at the first logged entry. One Family Unlock covers the whole household, every baby and every caregiver, whoever buys it. Never write "regular price", "launch price" or a future price.
 

@@ -22,7 +22,7 @@
     {
       "displayPrice" : "9.99",
       "familyShareable" : true,
-      "internalID" : "familyunlock",
+      "internalID" : "family_unlock",
       "localizations" : [
         {
           "description" : "One-time Family Unlock for every baby and every caregiver in the household.",
@@ -30,7 +30,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.jamiejmann.littledays.familyunlock",
+      "productID" : "com.jamiejmann.littledays.family_unlock",
       "referenceName" : "Babyway Family Unlock",
       "type" : "NonConsumable"
     }

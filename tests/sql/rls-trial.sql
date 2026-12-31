@@ -78,7 +78,7 @@ reset role;
 -- caregiver purchase credited to the owner
 select public.record_iap_purchase(
   'orig-caregiver-1',
-  'com.jamiejmann.littledays.familyunlock',
+  'com.jamiejmann.littledays.family_unlock',
   '22222222-2222-2222-2222-222222222222',
   '11111111-1111-1111-1111-111111111111',
   'Sandbox',

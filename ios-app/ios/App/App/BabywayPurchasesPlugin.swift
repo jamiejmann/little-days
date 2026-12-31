@@ -17,7 +17,7 @@ public class BabywayPurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private let productIds: Set<String> = [
         "com.jamiejmann.littledays.trial14",
-        "com.jamiejmann.littledays.familyunlock"
+        "com.jamiejmann.littledays.family_unlock"
     ]
 
     @objc func products(_ call: CAPPluginCall) {

@@ -12,9 +12,10 @@ const P = ctx.window.BabywayPaywall;
 
 test('product IDs match the approved plan, StoreKit config, and migration', () => {
   assert.equal(P.TRIAL_ID, 'com.jamiejmann.littledays.trial14');
-  assert.equal(P.UNLOCK_ID, 'com.jamiejmann.littledays.familyunlock');
+  assert.equal(P.UNLOCK_ID, 'com.jamiejmann.littledays.family_unlock');
   assert.ok(storekit.includes(P.TRIAL_ID) && storekit.includes(P.UNLOCK_ID));
   assert.ok(mig.includes(P.TRIAL_ID) && mig.includes(P.UNLOCK_ID));
+  assert.ok(!/com\.jamiejmann\.littledays\.familyunlock/.test(html + pw + mig + storekit + read('ios-app/ios/App/App/BabywayPurchasesPlugin.swift') + read('supabase/functions/_shared/apple-jws.ts') + read('APP_STORE_STEPS.md')));
   assert.ok(/"familyShareable" : true/.test(storekit));
 });
 test('pricing wording stays on the approved promise and never mentions a future price', () => {

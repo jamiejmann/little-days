@@ -3,7 +3,7 @@
    Web visitors are not sold anything; an expired household is told to unlock in the iPhone app. */
 (function (root) {
   const TRIAL_ID = 'com.jamiejmann.littledays.trial14';
-  const UNLOCK_ID = 'com.jamiejmann.littledays.familyunlock';
+  const UNLOCK_ID = 'com.jamiejmann.littledays.family_unlock';
   const DAY = 864e5;
   const PREVIEW_KEY = 'littledays.paywallPreview';
 

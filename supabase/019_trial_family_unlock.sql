@@ -16,7 +16,7 @@
 -- Soft cap: 6 children and 10 caregivers per household, with optional per-owner overrides.
 -- Product IDs (must match App Store Connect and the iOS StoreKit config):
 --   com.jamiejmann.littledays.trial14
---   com.jamiejmann.littledays.familyunlock
+--   com.jamiejmann.littledays.family_unlock
 
 -- ---------------------------------------------------------------------------
 -- 1. Owner trial clock, intro flag, hidden comp, optional cap overrides
@@ -47,7 +47,7 @@ create table if not exists private.purchases (
   original_transaction_id text not null,
   product_id text not null check (product_id in (
     'com.jamiejmann.littledays.trial14',
-    'com.jamiejmann.littledays.familyunlock',
+    'com.jamiejmann.littledays.family_unlock',
     'beta_comp'
   )),
   user_id uuid references auth.users(id) on delete set null,          -- buyer
@@ -103,7 +103,7 @@ language sql stable security definer set search_path = '' as $$
         select 1 from private.purchases p
         where p.owner_id = p_owner
           and p.revoked_at is null
-          and p.product_id in ('com.jamiejmann.littledays.familyunlock', 'beta_comp')
+          and p.product_id in ('com.jamiejmann.littledays.family_unlock', 'beta_comp')
       )
 $$;
 

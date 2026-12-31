@@ -19,7 +19,7 @@ at+qIxUCMG1mihDK1A3UT82NQz60imOlM27jbdoXt2QfyFMm+YhidDkLF1vLUagM
 
 export const BUNDLE_ID = "com.jamiejmann.littledays";
 export const TRIAL_PRODUCT = "com.jamiejmann.littledays.trial14";
-export const UNLOCK_PRODUCT = "com.jamiejmann.littledays.familyunlock";
+export const UNLOCK_PRODUCT = "com.jamiejmann.littledays.family_unlock";
 
 const te = new TextEncoder();
 const OID_P256 = "1.2.840.10045.3.1.7";
