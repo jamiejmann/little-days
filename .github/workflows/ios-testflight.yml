@@ -43,7 +43,7 @@ jobs:
     name: Build and upload to TestFlight
     needs: check-secrets
     if: needs.check-secrets.outputs.ready == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     defaults:
       run:
@@ -69,8 +69,18 @@ jobs:
       - name: Bundle the website into the app and sync the iOS project
         run: npm run sync
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - name: Select Xcode 27
+        run: |
+          for x in /Applications/Xcode_27.2.app /Applications/Xcode_27.1.app /Applications/Xcode_27.app /Applications/Xcode.app; do
+            if [ -d "$x" ]; then sudo xcode-select -s "$x/Contents/Developer"; break; fi
+          done
+          xcodebuild -version
+          sdk="$(xcodebuild -showsdks | awk '/iphoneos/ {print $NF; exit}')"
+          echo "iOS SDK: $sdk"
+          case "$sdk" in
+            iphoneos27*) ;;
+            *) echo "::error::Need the iOS 27 SDK or later (found $sdk)"; exit 1 ;;
+          esac
 
       - name: Build and upload with fastlane
         env:

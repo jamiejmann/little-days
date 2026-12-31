@@ -123,6 +123,7 @@ test('the iOS privacy manifest is in the app target, tracking is off, and the de
     'NSPrivacyCollectedDataTypeUserID',
     'NSPrivacyCollectedDataTypeDeviceID',
     'NSPrivacyCollectedDataTypeOtherDiagnosticData',
+    'NSPrivacyCollectedDataTypePurchaseHistory',
   ]) assert.match(plist, new RegExp(type));
   assert.match(plist, /NSPrivacyAccessedAPICategoryFileTimestamp/);
   assert.match(plist, /<string>C617\.1<\/string>/);

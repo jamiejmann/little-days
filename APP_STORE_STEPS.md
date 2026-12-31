@@ -131,9 +131,9 @@ You can run the workflow again any time. Each run uploads a new build number aut
 1. First, in App Store Connect, go to **Business** (or **Agreements, Tax, and Banking**). Accept the **Paid Apps Agreement** and add your bank account and tax forms. In-app purchases can't go on sale until this shows "Active".
 2. Open **Apps → Babyway → Pricing and Availability**. Leave the app itself **Free**.
 3. Availability: **United States, Canada, Australia and New Zealand only.** No UK and no EU at first launch.
-4. In-app purchases (created in December with the paywall build; see /workspace/little-days-marketing/plans/trial-family-unlock-tech-plan.md):
+4. In-app purchases already exist in App Store Connect (created Dec 1, 2026). Use these products; do not create new ones:
    - `com.jamiejmann.littledays.trial14`: non-consumable, **Free**, display name **14-day Trial** (Apple guideline 3.1.1 naming).
-   - `com.jamiejmann.littledays.family_unlock`: non-consumable, **$9.99**, display name **Babyway Family Unlock**. Turn on **Family Sharing** (it can't be turned off later).
+   - `com.jamiejmann.littledays.family_unlock`: non-consumable, **$9.99**, display name **Babyway Family Unlock**. Family Sharing is on and can't be turned off later.
    - Do **not** schedule any price change. $9.99 is permanent (Nov 28, 2026).
 5. Price wording anywhere (site, emails, listing, videos): Babyway is free to download, with a 14-day free trial, then an optional one-time **Babyway Family Unlock** for **$9.99, paid once**. After the trial the app stays read-only until unlocked. No subscription and no ads. Do not describe it as a paid download with no in-app purchases. The 14-day trial starts at the first logged entry. One Family Unlock covers the whole household, every baby and every caregiver, whoever buys it. Never write "regular price", "launch price" or a future price.
 
@@ -153,7 +153,8 @@ Go to **Apps → Little Days → App Privacy**, then **Get Started**.
 
 - For each type, the purpose is **App Functionality** only. Don't tick Analytics, Advertising, Product Personalization, or Other.
 - **Tracking:** No. The app has no ads, no analytics, and no third-party SDKs. Data is stored in your Supabase database and shared only with the family members you invite.
-- Don't tick these: Location, Contacts, Photos, Purchases, Financial info, Browsing history, Search history, Diagnostics, Usage data, or Device ID. The push-notification token is used only to deliver your alerts, and Apple doesn't count it as a "Device ID".
+- Also tick **Purchases → Purchase History** (linked to the user, App Functionality only). Babyway stores a record that Family Unlock or the 14-day Trial was bought.
+- Don't tick these: Location, Contacts, Photos, Financial info, Browsing history, Search history, Diagnostics, Usage data, or Device ID. The push-notification token is used only to deliver your alerts, and Apple doesn't count it as a "Device ID".
 - **Privacy Policy URL (current):** `https://getbabyway.com/privacy.html` (marketing site) or `https://jamiejmann.github.io/little-days/privacy.html` (in-app copy). Both are drafts for a lawyer to review.
 - **Terms of Use URL (current):** `https://getbabyway.com/terms.html` or `https://jamiejmann.github.io/little-days/terms.html`. Add this link in the App Store listing (description or the Terms of Use field). These pages are also drafts for a lawyer to review.
 - **Support URL / contact:** https://getbabyway.com/support.html and hello@getbabyway.com.

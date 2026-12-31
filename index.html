@@ -138,6 +138,9 @@ label.f{display:block;font-size:0.7647rem;font-weight:700;color:var(--soft);marg
 #magicSlotUp .or{margin-top:8px}.auth .btn{min-height:44px}
 .daysub:empty{display:none}
 input,select,textarea{width:100%;border:2px solid var(--line);border-radius:16px;padding:11px 14px;font:inherit;background:var(--bg);color:var(--ink)}
+/* Placeholder text must meet WCAG AA on the field background (invite code was 4.31:1 light / 3.66:1 night). */
+input::placeholder,textarea::placeholder{color:var(--soft-t);opacity:1}
+body.night input::placeholder,body.night textarea::placeholder{color:var(--soft-t);opacity:1}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lav-d)}
 /* reports */
 .totals{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -498,6 +501,27 @@ body.night .bigbtn .em{background:rgba(255,255,255,.08)}
 div.mrow{cursor:default}
 .mrow .chev{flex:none;font-size:1.5rem;color:var(--soft-t);font-weight:700}
 .msheet .mnote{font-size:0.7059rem;text-align:center;margin-top:8px}
+/* Trial + Family Unlock (option A). Quiet notes sit below the logging buttons. No prompts at night or above Feed/Diaper/Sleep. */
+.paywall{padding-bottom:24px}
+.paywall h1{font-size:1.4118rem;margin:8px 0 10px;line-height:1.2}
+.paywall .lead{color:var(--soft-t);font-weight:600;margin:0 0 14px;line-height:1.4}
+.paywall .card h3{margin-bottom:6px}
+.paywall .price{font-size:1.2941rem;font-weight:800;margin:8px 0}
+.paywall .btn{min-height:44px}
+.paywall .legal{margin-top:16px}
+.trialNote,.day10{background:var(--card);border-radius:18px;padding:12px 14px;margin:0 0 14px;box-shadow:var(--shadow)}
+.trialNote{font-size:0.8235rem;color:var(--soft-t);font-weight:600;line-height:1.4}
+.trialNote a,.trialNote .link{color:var(--link);font-weight:800}
+.day10{background:var(--yellow)}
+.day10 h3{margin:0 0 6px}
+.day10 p{margin:0 0 10px;font-size:0.8235rem;font-weight:600;color:var(--ink);line-height:1.4}
+.day10 .row{gap:8px}
+.day10 .btn{min-height:44px}
+.unlockRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:var(--card);border-radius:18px;padding:12px 14px;margin:0 0 14px;box-shadow:var(--shadow);font:inherit;color:var(--ink);cursor:pointer;min-height:44px}
+.unlockRow .chev{margin-left:auto;color:var(--soft-t);font-size:1.5rem;font-weight:700}
+.unlockRow small{display:block;color:var(--soft-t);font-weight:700;margin-top:2px}
+.roTag{display:inline-block;margin-top:4px;font-size:0.7059rem;font-weight:800;color:var(--soft-t)}
+.bigbtn[aria-disabled=true]{opacity:.72}
 </style>
 </head>
 <body>
@@ -572,6 +596,8 @@ div.mrow{cursor:default}
   </div>
 </div>
 
+<div class="wrap hidden paywall" id="paywallScreen"></div>
+
 <div class="wrap hidden" id="app">
   <header>
     <div class="avatar" id="avatar"><img src="icons/icon-192.png" alt=""></div>
@@ -594,6 +620,10 @@ div.mrow{cursor:default}
     <button class="fixend hidden" id="fixEnd"></button>
     <button class="medrow" id="medRow" aria-label="Meds and supplements. Opens the list."><span class="mi" aria-hidden="true">💊</span><span class="mtx"><b>Meds &amp; supplements</b><small id="medSub">Log a medicine or supplement</small></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="again hidden" id="todayAgain" aria-label="Log the same bottle again"></button>
+    <div id="trialNote" class="trialNote hidden"></div>
+    <div id="day10Card" class="day10 hidden"></div>
+    <div id="unlockPrompt" class="day10 hidden"></div>
+    <div id="readOnlyNote" class="trialNote hidden"></div>
     <div class="card mcount" id="countCard">
       <div class="seg" role="tablist" aria-label="Counts for"><button role="tab" class="on" id="cntToday" data-cnt="today" aria-selected="true" aria-controls="cntGrid">Today</button><button role="tab" id="cnt24" data-cnt="24h" aria-selected="false" aria-controls="cntGrid" tabindex="-1">Last 24h</button></div>
       <div class="msub hidden" id="cntSub"></div>
@@ -643,6 +673,7 @@ div.mrow{cursor:default}
   </section>
 
   <section class="view" id="v-family">
+    <div id="familyUnlock"></div>
     <h2>Baby profile</h2>
     <div class="card">
       <div id="babySwitch"></div>
@@ -725,6 +756,7 @@ div.mrow{cursor:default}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="alarmBannerWrap"></div>
 <script src="voice.js"></script>
+<script src="paywall.js"></script>
 <script>
 (function(){
 /* ======== CONFIG (public values only: the publishable key is safe in a web page; RLS protects the data) ======== */
@@ -739,7 +771,8 @@ const WEB_APP_URL='https://jamiejmann.github.io/little-days/'; // where email an
 const appLinkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:WEB_APP_URL;
 const FEEDBACK_EMAIL='hello@getbabyway.com';
 const BETA_SURVEY_URL=''; // TODO(Jamie): paste the Google Form link for the beta survey here; the button stays hidden while this is empty
-const WEB_VERSION='web-v56'; // keep in step with the CACHE number in sw.js
+const WEB_VERSION='web-v57'; // keep in step with the CACHE number in sw.js
+const IAP_FN=SUPABASE_URL+'/functions/v1/iap-verify';
 const appVersion=()=>window.__ldBuild?('ios '+__ldBuild.version+' '+__ldBuild.web):WEB_VERSION;
 
 /* ---------- private error log (migration 012) ----------
@@ -811,7 +844,7 @@ function toastUndo(m,fn){toastActs(m,[{label:'Undo',fn}])}
 function ageText(b){if(!b)return'';const days=Math.floor((Date.now()-new Date(b+'T00:00'))/864e5);if(days<0)return'Arriving soon';if(days<14)return days+' days old';if(days<90)return Math.floor(days/7)+' weeks old';const mo=Math.floor(days/30.44);return mo<24?mo+' months old':Math.floor(mo/12)+' years old'}
 const person=id=>(D&&D.people.find(c=>c.id===id))||{name:'Former caregiver',color:'#eee'};
 const running=(type,sub)=>D.entries.find(e=>e.type===type&&!e.end&&(!sub||e.subtype===sub));
-function show(id){['offlineScreen','authScreen','setupScreen','app'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));$('#nav').classList.toggle('hidden',id!=='app');window.scrollTo(0,0)}
+function show(id){['offlineScreen','authScreen','setupScreen','app','paywallScreen'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));$('#nav').classList.toggle('hidden',id!=='app');window.scrollTo(0,0)}
 function setMsg(el,text,ok){el.textContent=text;el.className='msg '+(ok?'ok':'err');el.classList.toggle('hidden',!text)}
 // Friendly, generic error text for people; the technical details only go to the console.
 function logErr(where,err){try{console.error('[Babyway] '+where,err)}catch(_){}}
@@ -831,6 +864,214 @@ function authFriendly(err,signUp){logErr('auth',err);const c=(err&&(err.code||er
   if(signUp)return "We couldn't create an account with those details. If you already have an account, tap Sign in, or use “Email me a sign-in link” below.";
   return "That email and password don't match. Try again, or use “Email me a sign-in link” below."}
 const JOIN_FAIL="That code didn't work. Check it, or ask for a new one. A code works once.";
+
+/* ======================= TRIAL + FAMILY UNLOCK ======================= */
+const PW=window.BabywayPaywall;
+let ACCESS=null, IAP_PRODUCTS=[], paywallView=null;
+const DAY10_KEY='littledays.day10Dismissed', ENDED_KEY='littledays.endedDismissed';
+const CAREGIVER_PROMPT_KEY='littledays.caregiverPrompt', CHECKUP_PROMPT_KEY='littledays.checkupPrompt', CHECKUP_MADE_KEY='littledays.checkupMade';
+const isNativeIap=()=>!!(window.LDNative&&LDNative.iapProducts);
+function paywallPreviewName(){
+  const q=new URLSearchParams(location.search).get('paywallPreview')||localStorage.getItem(PW.PREVIEW_KEY)||'';
+  return q;
+}
+function nightNow(){return !!(P.night||PW.isNightHour())}
+function priceOrEmpty(){return PW.unlockPrice(IAP_PRODUCTS)}
+function priceBit(){const p=priceOrEmpty();return p?p+' once':'a one-time purchase'}
+async function loadStoreProducts(){
+  if(!isNativeIap()){IAP_PRODUCTS=[];return IAP_PRODUCTS}
+  const r=await LDNative.iapProducts();
+  IAP_PRODUCTS=(r&&r.products)||[];
+  return IAP_PRODUCTS;
+}
+async function refreshAccess(){
+  const preview=paywallPreviewName();
+  if(preview&&PW.previewState(preview)){ACCESS=PW.previewState(preview);if(preview!=='priceUnavailable')IAP_PRODUCTS=[{id:PW.UNLOCK_ID,displayPrice:'$9.99'}];else IAP_PRODUCTS=[];return ACCESS}
+  if(MODE!=='cloud'||!D||!D.baby||!sb){ACCESS={state:'unlocked',can_log:true,is_owner:true,unlocked:true,trial_intro_seen:true};return ACCESS}
+  try{
+    const {data,error}=await sb.rpc('baby_access',{p_baby:D.baby.id});
+    if(error){ACCESS={state:'unlocked',can_log:true,is_owner:(D.people.find(p=>p.id===D.me)||{}).role==='owner',unlocked:true,trial_intro_seen:true,fallback:true};return ACCESS}
+    ACCESS=data||ACCESS;
+  }catch(e){ACCESS={state:'unlocked',can_log:true,unlocked:true,trial_intro_seen:true,fallback:true}}
+  return ACCESS;
+}
+function legalLinks(){return `<div class="legal"><a href="terms.html">${PW.COPY.terms}</a> · <a href="privacy.html">${PW.COPY.privacy}</a></div>`}
+function paywallHead(){
+  const name=D&&D.baby?D.baby.name:'Babyway', age=D&&D.baby?ageText(D.baby.birthdate):'', pic=D&&D.baby?babyPic(D.baby.emoji):'';
+  return `<header><div class="avatar">${pic}</div><div><div class="hname">${esc(name)}</div><div class="hage">${esc(age)}</div></div><button class="iconbtn" id="pwNight" title="Night mode (dim for night feeds)" aria-label="Night mode">${P.night?'☀️':'🌙'}</button></header>`;
+}
+function showPaywall(view){
+  paywallView=view;
+  const price=priceOrEmpty(), C=PW.COPY, native=isNativeIap()||!!paywallPreviewName();
+  const screen=$('#paywallScreen');
+  if(view==='trialStart'){
+    const can=PW.canStartTrial(IAP_PRODUCTS);
+    screen.innerHTML=paywallHead()+`<h1>${C.trialTitle}</h1><p class="lead">${C.trialLead}</p>
+      <div class="card"><h3>${C.freeDownload}</h3><div class="muted">${C.trialStarts}</div></div>
+      <div class="card"><h3>${C.after14}</h3><div class="muted">${C.after14Body}</div></div>
+      <div class="card"><h3>${C.unlockName}${price?': '+esc(price)+' once':''}</h3><div class="muted">${C.unlockHousehold}</div></div>
+      ${can?'':`<div class="card"><h3>${C.priceMissing}</h3><div class="muted">${C.priceMissingBody}</div><button class="btn peach full" id="pwRetry">${C.tryAgain}</button></div>`}
+      <button class="btn peach full" id="pwStart" ${can?'':'disabled aria-disabled="true"'}>${C.startTrial}</button>
+      <button class="btn ghost full" id="pwSkip" style="margin-top:10px">${C.notNow}</button>
+      <button class="textlink" id="pwRestore">${C.restore}</button>${legalLinks()}`;
+  }else if(view==='ended'){
+    screen.innerHTML=paywallHead()+`<h1>${C.endedTitle}</h1><p class="lead">${C.endedBody}</p>
+      ${price?`<div class="price">${esc(price)} once</div>`:`<div class="card"><h3>${C.priceMissing}</h3><div class="muted">${C.priceMissingBody}</div></div>`}
+      <div class="muted" style="margin-bottom:14px">${C.unlockFine}</div>
+      ${native?`<button class="btn peach full" id="pwBuy" ${price?'':'disabled'}>${price?'Unlock for '+esc(price):C.priceMissing}</button>`:`<div class="card"><div class="muted">${C.webUnlock}</div></div>`}
+      <button class="btn mint full" id="pwExport" style="margin-top:10px">Export my log</button>
+      <button class="btn ghost full" id="pwSkip" style="margin-top:10px">${C.notNow}</button>
+      ${native?`<button class="textlink" id="pwRestore">${C.restore}</button>`:''}${legalLinks()}`;
+  }else if(view==='unlock'){
+    screen.innerHTML=paywallHead()+`<h1>${C.unlockTitle}</h1><p class="lead">${C.unlockLead}</p>
+      ${price?`<div class="price">${esc(price)} once</div><div class="muted">${C.unlockFine}</div><div class="muted" style="margin:10px 0 14px">${C.unlockTrialNote}</div>`
+        :`<div class="card"><h3>${C.priceMissing}</h3><div class="muted">${C.priceMissingBody}</div><button class="btn peach full" id="pwRetry">${C.tryAgain}</button></div><div class="muted" style="margin:10px 0 14px">Family Unlock is a one-time purchase. ${C.noSub}</div>`}
+      ${native&&price?`<button class="btn peach full" id="pwBuy">Unlock for ${esc(price)}</button>`:native?'':`<div class="card"><div class="muted">${C.webUnlock}</div></div>`}
+      <button class="btn ghost full" id="pwSkip" style="margin-top:10px">${C.notNow}</button>
+      ${native?`<button class="textlink" id="pwRestore">${C.restore}</button>`:''}${legalLinks()}`;
+  }else if(view==='priceUnavailable'){
+    screen.innerHTML=paywallHead()+`<h1>${C.unlockTitle}</h1><p class="lead">${C.unlockLead}</p>
+      <div class="card"><h3>${C.priceMissing}</h3><div class="muted">${C.priceMissingBody}</div></div>
+      <div class="muted" style="margin-bottom:14px">Family Unlock is a one-time purchase. ${C.noSub}</div>
+      <button class="btn peach full" id="pwRetry">${C.tryAgain}</button>
+      <button class="btn ghost full" id="pwSkip" style="margin-top:10px">${C.notNow}</button>
+      ${native?`<button class="textlink" id="pwRestore">${C.restore}</button>`:''}${legalLinks()}`;
+  }
+  show('paywallScreen');
+  const start=$('#pwStart'); if(start)start.onclick=()=>startTrial();
+  const buy=$('#pwBuy'); if(buy)buy.onclick=()=>buyUnlock();
+  const skip=$('#pwSkip'); if(skip)skip.onclick=()=>dismissPaywall();
+  const rest=$('#pwRestore'); if(rest)rest.onclick=()=>restorePurchases();
+  const retry=$('#pwRetry'); if(retry)retry.onclick=async()=>{await loadStoreProducts();showPaywall(view==='priceUnavailable'?'unlock':view)};
+  const exp=$('#pwExport'); if(exp)exp.onclick=()=>{dismissPaywall();$('#csvBtn')&&$('#csvBtn').click()};
+  const night=$('#pwNight'); if(night)night.onclick=()=>{P.night=!P.night;savePrefs();document.body.classList.toggle('night',!!P.night);showPaywall(view)};
+}
+async function dismissPaywall(){
+  if(paywallView==='trialStart'&&MODE==='cloud'&&sb){try{await sb.rpc('mark_trial_intro_seen')}catch(e){} if(ACCESS)ACCESS.trial_intro_seen=true}
+  if(paywallView==='ended')localStorage.setItem(ENDED_KEY+(D&&D.baby?D.baby.id:''),'1');
+  paywallView=null; if(D){show('app');render()}
+}
+async function startTrial(){
+  if(!PW.canStartTrial(IAP_PRODUCTS))return toast(PW.COPY.priceMissing);
+  if(!isNativeIap()){toast('The 14-day trial starts in the iPhone app.');return}
+  const r=await LDNative.iapPurchase(PW.TRIAL_ID);
+  if(!r||r.status==='cancelled')return toast(PW.COPY.cancelled);
+  if(r.status==='pending'){toast(PW.COPY.pendingAsk);return}
+  if(r.status!=='purchased')return toast(PW.COPY.failed);
+  await verifyTransactions([r.jws]);
+  if(MODE==='cloud'&&sb){try{await sb.rpc('mark_trial_intro_seen')}catch(e){}}
+  if(ACCESS)ACCESS.trial_intro_seen=true;
+  paywallView=null;show('app');render();
+}
+async function buyUnlock(){
+  if(!priceOrEmpty())return showPaywall('priceUnavailable');
+  if(!isNativeIap())return toast(PW.COPY.webUnlock);
+  const r=await LDNative.iapPurchase(PW.UNLOCK_ID);
+  if(!r||r.status==='cancelled')return toast(PW.COPY.cancelled);
+  if(r.status==='pending'){toast(PW.COPY.pendingAsk);return}
+  if(r.status!=='purchased')return toast(PW.COPY.failed);
+  await verifyTransactions([r.jws]);
+  await refreshAccess();
+  paywallView=null;show('app');render();toast('Family Unlock is on for your household');
+}
+async function restorePurchases(){
+  if(!isNativeIap())return toast(PW.COPY.webUnlock);
+  const r=await LDNative.iapRestore();
+  const txs=(r&&r.transactions)||[];
+  if(!txs.length)return toast(PW.COPY.restoreNone);
+  await verifyTransactions(txs.map(t=>t.jws).filter(Boolean));
+  await refreshAccess();
+  if(ACCESS&&ACCESS.state==='unlocked'){paywallView=null;show('app');render();toast(PW.COPY.restored)}
+  else toast(PW.COPY.restoreNone);
+}
+async function verifyTransactions(list){
+  if(!list.length||MODE!=='cloud'||!sb||!D)return;
+  try{
+    const session=(await sb.auth.getSession()).data.session;
+    if(!session)return;
+    await fetch(IAP_FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},body:JSON.stringify({baby_id:D.baby.id,transactions:list})});
+  }catch(e){ /* grace: StoreKit succeeded; retry on next launch via restore */ localStorage.setItem('littledays.iapPending',JSON.stringify(list)); }
+}
+function guardLog(){
+  if(PW.canLog(ACCESS))return true;
+  toast(isNativeIap()?PW.COPY.readOnlyNote:PW.COPY.webUnlock);
+  if(!nightNow())showPaywall(priceOrEmpty()?'ended':'priceUnavailable');
+  return false;
+}
+function renderPaywallBits(){
+  const note=$('#trialNote'), day=$('#day10Card'), prompt=$('#unlockPrompt'), ro=$('#readOnlyNote'), fam=$('#familyUnlock');
+  if(!note)return;
+  const preview=paywallPreviewName();
+  const price=priceOrEmpty();
+  const night=nightNow();
+  const unlocked=ACCESS&&(ACCESS.state==='unlocked'||ACCESS.unlocked);
+  const pending=ACCESS&&ACCESS.state==='pending';
+  const trial=ACCESS&&ACCESS.state==='trial';
+  const expired=ACCESS&&ACCESS.state==='expired';
+  note.classList.add('hidden');day.classList.add('hidden');if(prompt)prompt.classList.add('hidden');ro.classList.add('hidden');
+  if(fam)fam.innerHTML='';
+  if(MODE==='demo'&&!preview)return;
+  if(expired){
+    ro.classList.remove('hidden');
+    ro.innerHTML=`${PW.COPY.readOnlyNote} ${isNativeIap()||preview?`<button class="link" id="roUnlock">${PW.COPY.seeUnlock}</button>`:PW.COPY.webUnlock}`;
+    if($('#roUnlock'))$('#roUnlock').onclick=()=>showPaywall(price?'unlock':'priceUnavailable');
+    ['#bFeed','#bDiaper','#bSleep','#medRow','#todayAgain'].forEach(s=>{const el=$(s);if(el){el.setAttribute('aria-disabled','true');const sm=el.querySelector('small.ago');if(sm)sm.textContent=PW.COPY.readOnly}});
+  }else{
+    ['#bFeed','#bDiaper','#bSleep'].forEach(s=>{const el=$(s);if(el)el.removeAttribute('aria-disabled')});
+  }
+  if(!unlocked&&(pending||trial)){
+    note.classList.remove('hidden');
+    const line=pending?PW.COPY.beforeFirst:`${PW.COPY.quietTrial}${price?' ('+price+' once)':''}. ${PW.COPY.noSub}`;
+    note.innerHTML=`${esc(line)} <button class="link" id="seeUnlock">${PW.COPY.seeUnlock}</button>`;
+    if($('#seeUnlock'))$('#seeUnlock').onclick=()=>showPaywall(price?'unlock':'priceUnavailable');
+  }
+  const dismissed10=localStorage.getItem(DAY10_KEY+(D&&D.baby?D.baby.id:''));
+  if(PW.shouldShowDay10(ACCESS,dismissed10,night)){
+    const left=PW.daysLeft(ACCESS.trial_ends_at);
+    day.classList.remove('hidden');
+    day.innerHTML=`<h3>${PW.COPY.day10Title} ${left} day${left===1?'':'s'}</h3><p>${PW.COPY.day10Body} ${price?esc(price)+' once':'a one-time purchase'} for your household. ${PW.COPY.noSub}</p><button class="btn peach full" id="d10see">See Family Unlock</button><button class="btn ghost full" id="d10no" style="margin-top:8px">${PW.COPY.notNow}</button>`;
+    $('#d10see').onclick=()=>showPaywall(price?'unlock':'priceUnavailable');
+    $('#d10no').onclick=()=>{localStorage.setItem(DAY10_KEY+(D&&D.baby?D.baby.id:''),'1');day.classList.add('hidden')};
+  }else if(prompt){
+    const baby=D&&D.baby?D.baby.id:'';
+    const caregivers=(ACCESS&&ACCESS.caregiver_count)|| (D&&D.people?D.people.length:0);
+    const caregiverShown=localStorage.getItem(CAREGIVER_PROMPT_KEY+baby);
+    const checkupMade=preview==='checkup'||localStorage.getItem(CHECKUP_MADE_KEY+baby);
+    const checkupShown=localStorage.getItem(CHECKUP_PROMPT_KEY+baby);
+    const showCaregiver=preview==='caregiver'||PW.shouldShowCaregiverPrompt(ACCESS,caregivers,caregiverShown,night);
+    const showCheckup=!showCaregiver&&(preview==='checkup'||PW.shouldShowCheckupPrompt(ACCESS,checkupMade,checkupShown,night));
+    if(showCaregiver||showCheckup){
+      const title=showCaregiver?PW.COPY.caregiverTitle:PW.COPY.checkupTitle;
+      const body=showCaregiver?PW.COPY.caregiverBody:PW.COPY.checkupBody;
+      prompt.classList.remove('hidden');
+      prompt.innerHTML=`<h3>${title}</h3><p>${body} ${price?'Family Unlock is '+esc(price)+' once. ':''}${PW.COPY.noSub}</p><button class="btn peach full" id="upSee">See Family Unlock</button><button class="btn ghost full" id="upNo" style="margin-top:8px">${PW.COPY.notNow}</button>`;
+      $('#upSee').onclick=()=>showPaywall(price?'unlock':'priceUnavailable');
+      $('#upNo').onclick=()=>{localStorage.setItem((showCaregiver?CAREGIVER_PROMPT_KEY:CHECKUP_PROMPT_KEY)+baby,'1');prompt.classList.add('hidden')};
+    }
+  }
+  if(fam&&!unlocked){
+    fam.innerHTML=`<button class="unlockRow" id="famUnlock"><span><b>${PW.COPY.familyRow}${price?', '+esc(price)+' once':''}</b><small>${PW.COPY.familyRowSub}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    $('#famUnlock').onclick=()=>showPaywall(price?'unlock':'priceUnavailable');
+  }else if(fam&&unlocked){
+    fam.innerHTML=`<div class="trialNote">Family Unlock is on for every baby and every caregiver in your household.</div>`;
+  }
+}
+async function maybeShowPaywallScreens(){
+  if(!ACCESS||paywallView)return;
+  const preview=paywallPreviewName();
+  if(preview==='trialStart')return showPaywall('trialStart');
+  if(preview==='ended')return showPaywall('ended');
+  if(preview==='unlock')return showPaywall('unlock');
+  if(preview==='priceUnavailable')return showPaywall('priceUnavailable');
+  if(preview==='day10'||preview==='today'||preview==='family'||preview==='beforeFirst'||preview==='readOnly'||preview==='caregiver'||preview==='checkup'){
+    if(preview==='family'){show('app');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='family'));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-family'));}
+    return;
+  }
+  if(nightNow())return;
+  if(PW.shouldShowIntro(ACCESS)){await loadStoreProducts();return showPaywall('trialStart')}
+  const dismissed=localStorage.getItem(ENDED_KEY+(D&&D.baby?D.baby.id:''));
+  if(PW.shouldShowEnded(ACCESS,dismissed,nightNow())){await loadStoreProducts();return showPaywall(priceOrEmpty()||!isNativeIap()?'ended':'priceUnavailable')}
+}
 
 /* ======================= DEMO MODE (this device only) ======================= */
 function demoSeed(){
@@ -963,7 +1204,13 @@ function startDemo(){
   if(!D.growth)D.growth=[]; // demo data saved by older versions
   if(D.autoBirth==null&&D.baby&&D.baby.id==='demo'&&D.baby.name==='Olive (sample)')D.autoBirth=true;
   if(demoSampleStale(D))refreshDemoSample(D);
-  saveDemo();show('app');render();migrateSideSetting();
+  saveDemo();
+  ACCESS={state:'unlocked',can_log:true,is_owner:true,unlocked:true,trial_intro_seen:true};
+  show('app');render();migrateSideSetting();
+  Promise.resolve().then(async()=>{
+    if(window.LDNative&&LDNative.launchPreview){try{const lp=await LDNative.launchPreview();if(lp&&lp.preview)localStorage.setItem(PW.PREVIEW_KEY,lp.preview);if(lp&&(lp.preview||lp.night||lp.largeText)){P.night=!!lp.night;document.body.classList.toggle('night',!!P.night)}if(lp&&lp.largeText)document.documentElement.style.fontSize='24px'}catch(e){}}
+    await refreshAccess();render();maybeShowPaywallScreens();
+  });
 }
 function saveDemo(){if(MODE==='demo')localStorage.setItem(DEMO_KEY,JSON.stringify(D))}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')maybeRefreshDemo()});
@@ -1028,7 +1275,10 @@ async function loadBaby(id){
   invite=(inv.data||[])[0]||null;
   await loadPeople(mem.data);
   applyQueueToView();
+  await loadStoreProducts();
+  await refreshAccess();
   show('app');render();subscribe(id);flushQueue();migrateSideSetting();
+  maybeShowPaywallScreens();
 }
 async function loadPeople(members){
   if(!members){const r=await sb.from('baby_members').select('user_id,role').eq('baby_id',D.baby.id);members=r.data||[]}
@@ -1095,6 +1345,7 @@ setInterval(flushQueue,15000);
 
 /* ======================= DATA OPERATIONS (both modes) ======================= */
 function addEntry(e){
+  if(!guardLog())return;
   if(MODE==='demo'&&D.people.length&&!D.people.some(c=>c.id===D.me))D.me=D.people[0].id;
   e.id=uuid();e.by=D.me;e.details=e.details||{};D.entries.push(e);
   if(MODE==='demo')saveDemo();else{Q.push({op:'insert',baby:D.baby.id,row:toRow(e)});saveQ();flushQueue()}
@@ -1112,7 +1363,7 @@ function delEntry(id){
   render();
 }
 
-function addGrowth(g){g.id=uuid();g.by=D.me;D.growth=D.growth||[];D.growth.push(g);
+function addGrowth(g){if(!guardLog())return;g.id=uuid();g.by=D.me;D.growth=D.growth||[];D.growth.push(g);
   if(MODE==='demo')saveDemo();else{Q.push({op:'insert',t:'growth',baby:D.baby.id,row:toG(g)});saveQ();flushQueue()}render()}
 function updGrowth(g){if(MODE==='demo')saveDemo();else{Q.push({op:'update',t:'growth',baby:D.baby.id,row:toG(g)});saveQ();flushQueue()}render()}
 function delGrowth(id){D.growth=(D.growth||[]).filter(x=>x.id!==id);
@@ -1198,7 +1449,7 @@ function render(){
   const hasSample=MODE==='demo'&&D.entries.some(e=>e.sample);
   $('#banner').innerHTML=MODE==='demo'?`<div class="banner"><span class="bt">✨ <b>Demo mode</b></span><button class="btn sm" id="goReal">Make it real</button></div>`:'';
   if(MODE==='demo')$('#goReal').onclick=leaveDemo;
-  renderToday();renderReports();renderFamily();
+  renderToday();renderReports();renderFamily();renderPaywallBits();
 }
 function renderWho(){
   if(!D||!$('#whoBar'))return;
@@ -1255,6 +1506,7 @@ function renderToday(){
     return `<li data-id="${e.id}"><div class="dot" style="background:${x.bg}">${x.i}</div><div><div class="t">${x.t}${e.sample?'<span class="sample">sample</span>':''}</div><div class="d">${esc(x.d)} <span class="by" style="background:${c.color}">${esc(c.name)}</span></div>${e.details&&e.details.note?`<div class="nt">📝 ${esc(e.details.note)}</div>`:''}</div><div class="time">${fmtT(e.start)}</div></li>`}).join('')
     :`<div class="empty"><img class="chick" src="icons/icon-192.png" alt="" width="56" height="56">${isToday?'Nothing logged yet. Tap Feed, Diaper or Sleep above 🍼':'Nothing logged this day'}</div>`;
   $$('#timeline li').forEach(li=>li.onclick=()=>editEntry(li.dataset.id));
+  if(typeof renderPaywallBits==='function')renderPaywallBits();
 }
 /* COUNTS-START: the Today / Last 24h card (unit-tested in tests/today-v49.test.js). Same four tiles either way, so the grid stays an even 2x2. */
 function countTiles(r,sleepTxt){return [['🍼','Feeds',r.feeds,'var(--peach)'],['💧','Wet',r.pee+r.both,'var(--mint)'],['💩','Dirty',r.poop+r.both,'var(--mint)'],['🌙','Sleep',sleepTxt(r.sleepMs),'var(--blue)']]}
@@ -2442,8 +2694,8 @@ function renderDoc(){
   $('#docFine').innerHTML=`Logged at home by ${esc(who||'family')} with Babyway. A “wet” or “dirty” count includes diapers that were both.${gRows?' Percentiles compare with the WHO Child Growth Standards (birth to 2 years)'+(b.sex?'':' and need the baby’s sex to be set')+'. They are for information only and are not medical advice.':''}`;
   if(document.activeElement!==$('#docNotes')&&!notesDirty){$('#docNotes').value=b.doctor_notes||'';$('#docNotesPrint').textContent=b.doctor_notes||''}
 }
-async function openDoc(){try{if(D.baby.sex&&D.baby.birthdate)await loadWHO()}catch(e){}renderDoc();$('#docView').classList.add('on');$('#docView').scrollTop=0;document.body.style.overflow='hidden'}
-function closeDoc(){if(notesDirty){clearTimeout(notesT);saveNotes()}$('#docView').classList.remove('on');document.body.style.overflow='';resetZoom()}
+async function openDoc(){try{if(D.baby.sex&&D.baby.birthdate)await loadWHO()}catch(e){}renderDoc();$('#docView').classList.add('on');$('#docView').scrollTop=0;document.body.style.overflow='hidden';if(D&&D.baby)localStorage.setItem(CHECKUP_MADE_KEY+D.baby.id,'1')}
+function closeDoc(){if(notesDirty){clearTimeout(notesT);saveNotes()}$('#docView').classList.remove('on');document.body.style.overflow='';resetZoom();if(typeof renderPaywallBits==='function')renderPaywallBits()}
 function resetZoom(){ // if someone pinch-zoomed, snap the page back to normal size
   const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.content;
   if(!/maximum-scale/.test(c)){m.content=c+', maximum-scale=1';setTimeout(()=>{m.content=c},400)}window.scrollTo(0,window.scrollY)}
@@ -2570,9 +2822,9 @@ $('#tryDemo').onclick=startDemo;
 $('#sCreate').onclick=async()=>{const name=$('#sName').value.trim(),m=$('#sMsg');if(!name)return setMsg(m,"Please type your baby's name.");
   const emoji=($('#sEmoji .chip.on')||{}).dataset?.e||'🐣';
   const {data,error}=await sb.rpc('create_baby',{p_name:name,p_birthdate:$('#sBirth').value||null,p_emoji:emoji,p_birth_time:$('#sBirthTime').value||null});
-  if(error)return setMsg(m,friendly(error,"Couldn't create the baby"));myBabies.push(data);toast('Welcome, '+data.name+'! 🎉');loadBaby(data.id)};
+  if(error)return setMsg(m,/daycare|care business/i.test(errText(error))?PW.COPY.daycare:friendly(error,"Couldn't create the baby"));myBabies.push(data);toast('Welcome, '+data.name+'! 🎉');loadBaby(data.id)};
 $('#sJoin').onclick=async()=>{const code=$('#sCode').value.trim(),m=$('#sMsg');if(!code)return setMsg(m,'Type the invite code.');
-  const {data,error}=await sb.rpc('join_baby_with_code',{code});if(error)return setMsg(m,/too many tries/i.test(errText(error))?(logErr('join',error),'Too many tries. Please wait 15 minutes and try again.'):friendly(error,"Couldn't join"));if(!data)return setMsg(m,JOIN_FAIL);
+  const {data,error}=await sb.rpc('join_baby_with_code',{code});if(error)return setMsg(m,/too many tries/i.test(errText(error))?(logErr('join',error),'Too many tries. Please wait 15 minutes and try again.'):/daycare|care business/i.test(errText(error))?PW.COPY.daycare:friendly(error,"Couldn't join"));if(!data)return setMsg(m,JOIN_FAIL);
   localStorage.setItem(BABY_KEY,data);toast('You joined the family! 💜');startCloud()};
 $('#sBack').onclick=()=>startCloud();
 $('#feedbackBtn').onclick=()=>{

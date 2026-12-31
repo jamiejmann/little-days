@@ -1,0 +1,54 @@
+# Builds the Babyway iOS app with Xcode 27 / the iOS 27 SDK. Does not upload to TestFlight
+# or App Store Connect. Safe to run on pull requests.
+name: iOS build (Xcode 27)
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build with the iOS 27 SDK
+    runs-on: xcode-27
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ios-app/package-lock.json
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Bundle the website into the app and sync the iOS project
+        run: npm run sync
+
+      - name: Select Xcode 27
+        run: |
+          for x in /Applications/Xcode_27.2.app /Applications/Xcode_27.1.app /Applications/Xcode_27.app /Applications/Xcode.app; do
+            if [ -d "$x" ]; then sudo xcode-select -s "$x/Contents/Developer"; break; fi
+          done
+          xcodebuild -version
+          sdk="$(xcodebuild -showsdks | awk '/iphoneos/ {print $NF; exit}')"
+          echo "iOS SDK: $sdk"
+          case "$sdk" in
+            iphoneos27*) ;;
+            *) echo "::error::Need the iOS 27 SDK or later (found $sdk)"; exit 1 ;;
+          esac
+
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build

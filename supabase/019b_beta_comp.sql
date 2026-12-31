@@ -1,0 +1,11 @@
+-- Follow-up after migration 019. Existing households that already owned a baby
+-- when 019 was applied were beta-comped in that same migration, so they stay
+-- able to log. This file is only for accounts created later, such as the App
+-- Review demo login.
+--
+-- App Review demo account (after the demo login exists and seed_reviewer_demo.sql has been run):
+-- insert into private.purchases (original_transaction_id, product_id, user_id, owner_id, environment, source)
+-- select 'beta_comp:' || u.id::text, 'beta_comp', u.id, u.id, 'beta', 'beta_comp'
+-- from auth.users u
+-- where u.email = 'REVIEWER_DEMO_EMAIL@example.com' -- CHANGE ME
+-- on conflict (original_transaction_id) do nothing;

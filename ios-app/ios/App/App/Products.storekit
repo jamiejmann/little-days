@@ -1,0 +1,55 @@
+{
+  "identifier" : "BabywayStoreKit",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "0.00",
+      "familyShareable" : false,
+      "internalID" : "trial14",
+      "localizations" : [
+        {
+          "description" : "14-day free trial of Babyway. Starts when the first entry is logged.",
+          "displayName" : "14-day Trial",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.jamiejmann.littledays.trial14",
+      "referenceName" : "14-day Trial",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : true,
+      "internalID" : "family_unlock",
+      "localizations" : [
+        {
+          "description" : "One-time Family Unlock for every baby and every caregiver in the household.",
+          "displayName" : "Babyway Family Unlock",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.jamiejmann.littledays.family_unlock",
+      "referenceName" : "Babyway Family Unlock",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "Babyway",
+    "_developerTeamID" : "TEAMID",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
