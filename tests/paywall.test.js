@@ -76,6 +76,15 @@ test('migration keeps read-only households able to read, and old insert shape st
   assert.ok(/insert into private\.purchases/.test(mig) && /beta_comp:' \|\| b\.created_by/.test(mig));
   assert.ok(/hello@getbabyway.com/.test(mig));
 });
+test('account deletion moves Family Unlock only for babies the deleting user owns', () => {
+  const fn = mig.slice(mig.indexOf('create or replace function private.delete_my_account'));
+  assert.ok(/select b\.created_by = uid into owned/.test(fn));
+  assert.ok(/if owned then/.test(fn));
+  assert.ok(/unlock_moved/.test(fn));
+  const second = fn.slice(fn.indexOf('Babies this user still owns after leaving'));
+  assert.ok(/force_unlock = dst\.force_unlock or src\.force_unlock/.test(second));
+  assert.ok(/trial_started_at = coalesce\(dst\.trial_started_at, src\.trial_started_at\)/.test(second));
+});
 test('PrivacyInfo lists Purchase History, linked, app functionality only', () => {
   assert.ok(/NSPrivacyCollectedDataTypePurchaseHistory/.test(privacyPlist));
   const block = privacyPlist.slice(privacyPlist.indexOf('NSPrivacyCollectedDataTypePurchaseHistory'), privacyPlist.indexOf('NSPrivacyCollectedDataTypePurchaseHistory') + 500);

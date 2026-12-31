@@ -374,6 +374,8 @@ declare
   r record;
   heir uuid;
   heir_name text;
+  owned boolean;
+  unlock_moved boolean := false;
   done jsonb := '[]'::jsonb;
 begin
   if uid is null then raise exception 'Not signed in'; end if;
@@ -383,7 +385,12 @@ begin
   for r in select b.id, b.name, m.role from public.baby_members m join public.babies b on b.id = m.baby_id
            where m.user_id = uid order by b.created_at for update of b loop
     heir := private.baby_heir(r.id, uid);
+    -- Household unlock follows babies.created_by, not membership role. An invited
+    -- caregiver leaving must not move this account's purchases onto the other family.
+    select b.created_by = uid into owned from public.babies b where b.id = r.id;
     if heir is null then
+      -- Same as main: the last remaining member removes the baby, even if they
+      -- are not created_by. That only happens when nobody else is left on it.
       delete from public.babies where id = r.id;
       done := done || jsonb_build_object('baby', r.name, 'action', 'deleted');
     else
@@ -394,24 +401,38 @@ begin
       else
         done := done || jsonb_build_object('baby', r.name, 'action', 'left');
       end if;
-      update public.babies set created_by = heir where id = r.id and created_by = uid;
-      -- Keep Family Unlock with the household when ownership moves.
-      update private.purchases set owner_id = heir where owner_id = uid;
-      update public.profiles dst
-        set trial_started_at = coalesce(dst.trial_started_at, src.trial_started_at),
-            force_unlock = dst.force_unlock or src.force_unlock
-        from public.profiles src
-        where src.id = uid and dst.id = heir;
+      if owned then
+        update public.babies set created_by = heir where id = r.id and created_by = uid;
+        if not unlock_moved then
+          update private.purchases set owner_id = heir where owner_id = uid;
+          update public.profiles dst
+            set trial_started_at = coalesce(dst.trial_started_at, src.trial_started_at),
+                force_unlock = dst.force_unlock or src.force_unlock
+            from public.profiles src
+            where src.id = uid and dst.id = heir;
+          unlock_moved := true;
+        end if;
+      end if;
       delete from public.baby_members where baby_id = r.id and user_id = uid;
     end if;
   end loop;
 
+  -- Babies this user still owns after leaving. Move created_by, and the household
+  -- unlock if it has not already moved with an earlier owned baby.
   for r in select b.id from public.babies b where b.created_by = uid for update loop
     heir := private.baby_heir(r.id, uid);
     if heir is null then delete from public.babies where id = r.id;
     else
       update public.babies set created_by = heir where id = r.id;
-      update private.purchases set owner_id = heir where owner_id = uid;
+      if not unlock_moved then
+        update private.purchases set owner_id = heir where owner_id = uid;
+        update public.profiles dst
+          set trial_started_at = coalesce(dst.trial_started_at, src.trial_started_at),
+              force_unlock = dst.force_unlock or src.force_unlock
+          from public.profiles src
+          where src.id = uid and dst.id = heir;
+        unlock_moved := true;
+      end if;
     end if;
   end loop;
 
